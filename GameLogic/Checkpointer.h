@@ -1,10 +1,10 @@
-// Checkpoints of the world: copied on the tick thread, encoded and saved on one worker, so a slow disk never stalls a tick
+// Checkpoints of the universe: copied on the tick thread, encoded and saved on one worker, so a slow disk never stalls a tick
 // (Design/MVP-Mining.md §2, ADR-022).
 #pragma once
 
 #include "TickStatistics.h"
-#include "WorldRecord.h"
-#include "WorldStore.h"
+#include "UniverseRecord.h"
+#include "UniverseStore.h"
 
 #include <atomic>
 #include <condition_variable>
@@ -20,23 +20,23 @@
 namespace Game
 {
 
-/// How often the server checkpoints the world: every 5 s at 60 Hz. A crash loses at most this much (Design/MVP-Mining.md §0, 11).
+/// How often the server checkpoints the universe: every 5 s at 60 Hz. A crash loses at most this much (Design/MVP-Mining.md §0, 11).
 inline constexpr int CHECKPOINT_TICKS = 300;
 
 /// What the checkpoints have cost and done so far. Times are in nanoseconds on a steady clock.
 struct CheckpointStatistics
 {
   Neuron::TickStatistics tickThreadNs; // each checkpoint handed over: the capture and the hand-off, on the tick thread
-  Neuron::TickStatistics encodeNs;     // each write: EncodeWorld
+  Neuron::TickStatistics encodeNs;     // each write: EncodeUniverse
   Neuron::TickStatistics saveNs;       // each write: the store's Save, for a file the write, the flush and the rename
   Neuron::TickStatistics workerNs;     // each write: the two together
   std::uint64_t written = 0;           // saves that succeeded
   std::uint64_t failed = 0;            // saves that failed or threw
   std::uint64_t skipped = 0;           // checkpoints not taken because the previous write had not finished
-  std::size_t lastBytes = 0;           // the size of the last world written
+  std::size_t lastBytes = 0;           // the size of the last universe written
 };
 
-/// Takes a checkpoint every _intervalTicks and writes it through a WorldStore on one worker thread of its own. If the
+/// Takes a checkpoint every _intervalTicks and writes it through a UniverseStore on one worker thread of its own. If the
 /// previous write is still running when the next checkpoint is due, that checkpoint is skipped and counted, not queued:
 /// a disk that cannot keep up loses checkpoints, never ticks. Nothing the worker does throws out of it; a failed or
 /// throwing save is counted and its message kept in LastError. Tick, Checkpoint and Flush are called from one thread, the
@@ -45,9 +45,9 @@ class Checkpointer
 {
 public:
   /// Builds the record to write. Called on the tick thread, so it may read the server directly.
-  using Capture = std::function<WorldRecord()>;
+  using Capture = std::function<UniverseRecord()>;
 
-  explicit Checkpointer(WorldStore& _store, int _intervalTicks = CHECKPOINT_TICKS);
+  explicit Checkpointer(UniverseStore& _store, int _intervalTicks = CHECKPOINT_TICKS);
 
   /// Lets the worker finish what it has been handed, then stops it. Writes nothing new: Flush does that.
   ~Checkpointer() = default;
@@ -65,9 +65,9 @@ public:
   /// the record here and the worker encodes and saves it. True when a record was handed to the worker.
   bool Checkpoint(const Capture& _capture);
 
-  /// Waits until the worker has finished, then encodes and saves _world on this thread: the last checkpoint, on a clean
+  /// Waits until the worker has finished, then encodes and saves _universe on this thread: the last checkpoint, on a clean
   /// exit. False when the save failed, LastError saying why.
-  [[nodiscard]] bool Flush(const WorldRecord& _world);
+  [[nodiscard]] bool Flush(const UniverseRecord& _universe);
 
   /// Waits until the worker has finished what it was handed, if anything, and writes nothing itself.
   void WaitForWorker();
@@ -81,17 +81,17 @@ public:
 private:
   /// The worker: waits for a record, writes it, and repeats until it is asked to stop with nothing left to write.
   void Work(const std::stop_token& _stop);
-  /// Encodes and saves _world on the calling thread and records how it went. Throws nothing: a failure that cannot even be
+  /// Encodes and saves _universe on the calling thread and records how it went. Throws nothing: a failure that cannot even be
   /// recorded is still counted.
-  bool Write(const WorldRecord& _world) noexcept;
-  bool WriteOrThrow(const WorldRecord& _world);
+  bool Write(const UniverseRecord& _universe) noexcept;
+  bool WriteOrThrow(const UniverseRecord& _universe);
 
-  WorldStore& m_store;
+  UniverseStore& m_store;
   std::uint32_t m_intervalTicks;
   mutable std::mutex m_mutex;
   std::condition_variable_any m_wake; // the worker waits on it for a record, or to stop
   std::condition_variable m_idle;     // Flush waits on it for the worker to finish
-  std::optional<WorldRecord> m_pending;
+  std::optional<UniverseRecord> m_pending;
   bool m_busy = false; // from the hand-off until the worker has finished writing it
   CheckpointStatistics m_statistics;
   std::string m_lastError;

@@ -44,7 +44,7 @@ class RockView
 {
 public:
   /// Applies _snapshot's rock records. Each rock that changed size or went starts a puff where it is at _tick.
-  void Apply(const WorldSnapshot& _snapshot, double _tick);
+  void Apply(const SectorSnapshot& _snapshot, double _tick);
 
   /// Every rock at _tick, which may fall between two ticks, in the order they entered.
   [[nodiscard]] std::vector<DrawnRock> RocksAt(double _tick) const;

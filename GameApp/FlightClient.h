@@ -37,7 +37,7 @@ public:
   /// does not send, closes the connection: the client has no way to know what else it got wrong. The commands the
   /// snapshot says were applied are forgotten, its rock records are applied to the belt (Rocks), and the player's own Miners
   /// in it are kept (OwnMiners). A Stockpile that arrived before it is kept too (StockpileOre).
-  [[nodiscard]] bool Receive(WorldSnapshot& _outSnapshot);
+  [[nodiscard]] bool Receive(SectorSnapshot& _outSnapshot);
 
   /// Every command sent and not yet applied by the server, as of the last snapshot received, oldest first.
   [[nodiscard]] std::span<const ShipCommand> UnappliedCommands() const noexcept

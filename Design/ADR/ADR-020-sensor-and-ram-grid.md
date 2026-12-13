@@ -73,11 +73,11 @@ Clustered, 200 sessions:
  10.64      0.21     0.10 25196324     0.00     0.00  Neuron::ByteWriter::WriteUint32(unsigned int)
  10.64      0.31     0.10   211231     0.00     0.00  Game::LaserShots::Travel(...)
   7.45      0.38     0.07 55583000     0.00     0.00  Neuron::ByteReader::ReadUint8(unsigned char&)       (client)
-  7.45      0.45     0.07    80000     0.00     0.00  Game::Encode(Game::WorldSnapshot const&, std::span<...>)
+  7.45      0.45     0.07    80000     0.00     0.00  Game::Encode(Game::SectorSnapshot const&, std::span<...>)
   7.45      0.52     0.07     1200     0.06     0.06  Game::FlightServer::PassOn()
   6.38      0.58     0.06 34003000     0.00     0.00  Neuron::ByteReader::ReadUint32(unsigned int&)       (client)
-  5.32      0.63     0.05   239400     0.00     0.00  Game::SimulatedPilot::Next(Game::WorldSnapshot const&)  (client)
-  5.32      0.68     0.05    79800     0.00     0.00  Game::Decode(std::span<std::byte const>, Game::WorldSnapshot&)  (client)
+  5.32      0.63     0.05   239400     0.00     0.00  Game::SimulatedPilot::Next(Game::SectorSnapshot const&)  (client)
+  5.32      0.68     0.05    79800     0.00     0.00  Game::Decode(std::span<std::byte const>, Game::SectorSnapshot&)  (client)
   3.19      0.71     0.03     1200     0.03     0.03  Game::FlightServer::ResolveRams()
 ```
 
@@ -93,7 +93,7 @@ Spread, 200 sessions:
   6.94      0.38     0.05 52298675     0.00     0.00  Neuron::ByteReader::ReadUint8(unsigned char&)       (client)
   6.94      0.43     0.05 13755507     0.00     0.00  Neuron::ByteReader::ReadUint32(unsigned int&)       (client)
   6.94      0.48     0.05      400     0.12     0.62  Game::FlightServer::SendSnapshots()
-  5.56      0.52     0.04   239400     0.00     0.00  Game::SimulatedPilot::Next(Game::WorldSnapshot const&)  (client)
+  5.56      0.52     0.04   239400     0.00     0.00  Game::SimulatedPilot::Next(Game::SectorSnapshot const&)  (client)
   5.56      0.56     0.04     1200     0.03     0.03  Game::FlightServer::ResolveRams()
   2.78      0.62     0.02     1200     0.02     0.03  Game::SensorCoverage::InRange(...)
 ```

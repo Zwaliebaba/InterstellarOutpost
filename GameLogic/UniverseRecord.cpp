@@ -1,6 +1,6 @@
 #include "pch.h"
 
-#include "WorldRecord.h"
+#include "UniverseRecord.h"
 
 #include "ByteReader.h"
 #include "ByteWriter.h"
@@ -25,7 +25,7 @@ namespace
          static_cast<std::uint32_t>(_letters[2]) << 16 | static_cast<std::uint32_t>(_letters[3]) << 24;
 }
 
-constexpr std::uint32_t MAGIC = Tag("IOWD");
+constexpr std::uint32_t MAGIC = Tag("IOUD");
 constexpr std::uint32_t TICK_SECTION = Tag("TICK");
 constexpr std::uint32_t PLAYERS_SECTION = Tag("PLYR");
 constexpr std::uint32_t DRONES_SECTION = Tag("DRON");
@@ -159,7 +159,7 @@ template <typename Fn>
   std::uint32_t lengthBytes = 0;
   if (!head.ReadUint32(tag) || !head.ReadUint32(lengthBytes))
   {
-    _outReason = "the world ends where its " + SectionName(_tag) + " section should start";
+    _outReason = "the universe ends where its " + SectionName(_tag) + " section should start";
     return false;
   }
   if (tag != _tag)
@@ -170,7 +170,7 @@ template <typename Fn>
   _offset += SECTION_HEAD_BYTES;
   if (lengthBytes > _payload.size() - _offset)
   {
-    _outReason = "its " + SectionName(_tag) + " section runs past the end of the world";
+    _outReason = "its " + SectionName(_tag) + " section runs past the end of the universe";
     return false;
   }
   Neuron::ByteReader body(_payload.subspan(_offset, lengthBytes));
@@ -204,17 +204,17 @@ template <typename T, typename Fn>
 
 } // namespace
 
-std::vector<std::byte> EncodeWorld(const WorldRecord& _world)
+std::vector<std::byte> EncodeUniverse(const UniverseRecord& _universe)
 {
   Neuron::ByteWriter payload;
-  payload.Reserve(4 * SECTION_HEAD_BYTES + 4 + 4 + _world.players.size() * PLAYER_RECORD_BYTES + 4 +
-                  _world.drones.size() * DRONE_RECORD_BYTES);
-  WriteSection(payload, TICK_SECTION, [&](Neuron::ByteWriter& _body) { _body.WriteUint32(_world.tick); });
+  payload.Reserve(4 * SECTION_HEAD_BYTES + 4 + 4 + _universe.players.size() * PLAYER_RECORD_BYTES + 4 +
+                  _universe.drones.size() * DRONE_RECORD_BYTES);
+  WriteSection(payload, TICK_SECTION, [&](Neuron::ByteWriter& _body) { _body.WriteUint32(_universe.tick); });
   WriteSection(payload, PLAYERS_SECTION,
                [&](Neuron::ByteWriter& _body)
                {
-                 _body.WriteUint32(static_cast<std::uint32_t>(_world.players.size()));
-                 for (const PlayerRecord& player : _world.players)
+                 _body.WriteUint32(static_cast<std::uint32_t>(_universe.players.size()));
+                 for (const PlayerRecord& player : _universe.players)
                  {
                    player.id.Write(_body);
                    _body.WriteUint8(player.faction);
@@ -230,30 +230,30 @@ std::vector<std::byte> EncodeWorld(const WorldRecord& _world)
   WriteSection(payload, DRONES_SECTION,
                [&](Neuron::ByteWriter& _body)
                {
-                 _body.WriteUint32(static_cast<std::uint32_t>(_world.drones.size()));
-                 for (const DroneRecord& drone : _world.drones)
+                 _body.WriteUint32(static_cast<std::uint32_t>(_universe.drones.size()));
+                 for (const DroneRecord& drone : _universe.drones)
                  {
                    WriteShip(_body, drone.ship);
                  }
                });
-  WriteSection(payload, BELT_SECTION, [&](Neuron::ByteWriter& _body) { EncodeBelt(_body, _world.belt); });
+  WriteSection(payload, BELT_SECTION, [&](Neuron::ByteWriter& _body) { EncodeBelt(_body, _universe.belt); });
 
   Neuron::ByteWriter file;
   file.Reserve(HEADER_BYTES + payload.Bytes().size() + CHECKSUM_BYTES);
   file.WriteUint32(MAGIC);
-  file.WriteUint32(WORLD_FORMAT_VERSION);
+  file.WriteUint32(UNIVERSE_FORMAT_VERSION);
   file.WriteUint32(static_cast<std::uint32_t>(payload.Bytes().size()));
   file.WriteBytes(payload.Bytes());
   file.WriteUint32(Neuron::Crc32(file.Bytes()));
   return file.TakeBytes();
 }
 
-bool DecodeWorld(std::span<const std::byte> _bytes, WorldRecord& _outWorld, std::string& _outReason)
+bool DecodeUniverse(std::span<const std::byte> _bytes, UniverseRecord& _outUniverse, std::string& _outReason)
 {
   // The header and the checksum first: nothing in the payload is read until the file is known to be whole.
   if (_bytes.size() < HEADER_BYTES + CHECKSUM_BYTES)
   {
-    _outReason = "it is " + std::to_string(_bytes.size()) + " bytes long, too short to be a world";
+    _outReason = "it is " + std::to_string(_bytes.size()) + " bytes long, too short to be a universe";
     return false;
   }
   Neuron::ByteReader header(_bytes.first(HEADER_BYTES));
@@ -263,19 +263,19 @@ bool DecodeWorld(std::span<const std::byte> _bytes, WorldRecord& _outWorld, std:
   static_cast<void>(header.ReadUint32(magic) && header.ReadUint32(version) && header.ReadUint32(payloadBytes));
   if (magic != MAGIC)
   {
-    _outReason = "it is not a world file: it does not start with IOWD";
+    _outReason = "it is not a universe file: it does not start with IOUD";
     return false;
   }
-  if (version != WORLD_FORMAT_VERSION)
+  if (version != UNIVERSE_FORMAT_VERSION)
   {
-    _outReason =
-      "it is in format version " + std::to_string(version) + ", and this build reads only version " + std::to_string(WORLD_FORMAT_VERSION);
+    _outReason = "it is in format version " + std::to_string(version) + ", and this build reads only version " +
+                 std::to_string(UNIVERSE_FORMAT_VERSION);
     return false;
   }
   const std::size_t wholeBytes = _bytes.size() - HEADER_BYTES - CHECKSUM_BYTES;
   if (payloadBytes != wholeBytes)
   {
-    _outReason = "it says it holds " + std::to_string(payloadBytes) + " bytes of world but holds " + std::to_string(wholeBytes) +
+    _outReason = "it says it holds " + std::to_string(payloadBytes) + " bytes of universe data but holds " + std::to_string(wholeBytes) +
                  (payloadBytes > wholeBytes ? ": it was cut short" : ": it has bytes it should not");
     return false;
   }
@@ -290,16 +290,16 @@ bool DecodeWorld(std::span<const std::byte> _bytes, WorldRecord& _outWorld, std:
 
   const std::span<const std::byte> payload = _bytes.subspan(HEADER_BYTES, payloadBytes);
   std::size_t offset = 0;
-  WorldRecord world;
+  UniverseRecord universe;
   if (!ReadSection(
-        payload, offset, TICK_SECTION, [&](Neuron::ByteReader& _body) { return _body.ReadUint32(world.tick); }, _outReason) ||
+        payload, offset, TICK_SECTION, [&](Neuron::ByteReader& _body) { return _body.ReadUint32(universe.tick); }, _outReason) ||
       !ReadSection(
         payload, offset, PLAYERS_SECTION,
-        [&](Neuron::ByteReader& _body) { return ReadRecords(_body, PLAYER_RECORD_BYTES, world.players, ReadPlayer); }, _outReason) ||
+        [&](Neuron::ByteReader& _body) { return ReadRecords(_body, PLAYER_RECORD_BYTES, universe.players, ReadPlayer); }, _outReason) ||
       !ReadSection(
         payload, offset, DRONES_SECTION,
-        [&](Neuron::ByteReader& _body) { return ReadRecords(_body, DRONE_RECORD_BYTES, world.drones, ReadDrone); }, _outReason) ||
-      !ReadSection(payload, offset, BELT_SECTION, [&](Neuron::ByteReader& _body) { return DecodeBelt(_body, world.belt); }, _outReason))
+        [&](Neuron::ByteReader& _body) { return ReadRecords(_body, DRONE_RECORD_BYTES, universe.drones, ReadDrone); }, _outReason) ||
+      !ReadSection(payload, offset, BELT_SECTION, [&](Neuron::ByteReader& _body) { return DecodeBelt(_body, universe.belt); }, _outReason))
   {
     return false;
   }
@@ -309,16 +309,16 @@ bool DecodeWorld(std::span<const std::byte> _bytes, WorldRecord& _outWorld, std:
     return false;
   }
 
-  // The belt runs on the world's tick: every rock in it entered by then. One from later would be out of step with the ships.
-  if (std::ranges::any_of(world.belt.rocks, [&world](const Rock& _rock) { return _rock.entryTick > world.tick; }))
+  // The belt runs on the universe's tick: every rock in it entered by then. One from later would be out of step with the ships.
+  if (std::ranges::any_of(universe.belt.rocks, [&universe](const Rock& _rock) { return _rock.entryTick > universe.tick; }))
   {
-    _outReason = "its belt holds a rock that enters after the world's tick";
+    _outReason = "its belt holds a rock that enters after the universe's tick";
     return false;
   }
 
   std::vector<PlayerId> ids;
-  ids.reserve(world.players.size());
-  for (const PlayerRecord& player : world.players)
+  ids.reserve(universe.players.size());
+  for (const PlayerRecord& player : universe.players)
   {
     if (player.id.IsNil())
     {
@@ -333,7 +333,7 @@ bool DecodeWorld(std::span<const std::byte> _bytes, WorldRecord& _outWorld, std:
     _outReason = "it holds player " + twice->Hex() + " twice";
     return false;
   }
-  _outWorld = std::move(world);
+  _outUniverse = std::move(universe);
   return true;
 }
 

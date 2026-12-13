@@ -59,10 +59,10 @@
     <ClCompile Include="SpatialGridTests.cpp">
       <Filter>Simulation</Filter>
     </ClCompile>
-    <ClCompile Include="WorldRecordTests.cpp">
+    <ClCompile Include="UniverseRecordTests.cpp">
       <Filter>Persistence</Filter>
     </ClCompile>
-    <ClCompile Include="WorldStoreTests.cpp">
+    <ClCompile Include="UniverseStoreTests.cpp">
       <Filter>Persistence</Filter>
     </ClCompile>
     <ClCompile Include="pch.cpp">

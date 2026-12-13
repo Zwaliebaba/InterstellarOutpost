@@ -25,7 +25,7 @@ bool FlightClient::SendCommand(const ShipCommand& _command)
   return true;
 }
 
-bool FlightClient::Receive(WorldSnapshot& _outSnapshot)
+bool FlightClient::Receive(SectorSnapshot& _outSnapshot)
 {
   std::vector<std::byte> message;
   while (m_transport->Receive(message))
@@ -38,7 +38,7 @@ bool FlightClient::Receive(WorldSnapshot& _outSnapshot)
       continue;
     }
     // Anything else, a command included, is never something a server sends.
-    const bool decoded = KindOf(message) == MessageKind::WorldSnapshot && Decode(message, _outSnapshot);
+    const bool decoded = KindOf(message) == MessageKind::SectorSnapshot && Decode(message, _outSnapshot);
     if (!decoded)
     {
       m_transport->Close();

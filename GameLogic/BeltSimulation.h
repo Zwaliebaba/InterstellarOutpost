@@ -16,7 +16,7 @@ namespace Game
 /// The seed of the MVP sector's belt when there is no saved one to restore.
 inline constexpr std::uint64_t MVP_BELT_SEED = 0x4265'6C74'0000'0001ULL;
 
-/// Everything a BeltSimulation is: enough to rebuild one exactly, which is what the world store keeps (§2). A belt
+/// Everything a BeltSimulation is: enough to rebuild one exactly, which is what the universe store keeps (§2). A belt
 /// restored from it goes on as the one captured would have.
 struct BeltState
 {
@@ -87,7 +87,7 @@ private:
   BeltEvents m_events;
 };
 
-/// Writes _state for the world store: the generator's state, the next id and refill tick, then each rock.
+/// Writes _state for the universe store: the generator's state, the next id and refill tick, then each rock.
 void EncodeBelt(Neuron::ByteWriter& _writer, const BeltState& _state);
 
 /// Reads what EncodeBelt wrote. False, with _outState untouched, unless it reads a whole, sound belt: each rock's size the

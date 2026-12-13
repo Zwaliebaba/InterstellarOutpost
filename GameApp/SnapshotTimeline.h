@@ -41,7 +41,7 @@ class SnapshotTimeline
 public:
   /// Keeps _snapshot's ships, less the own ship, and its events, and moves the server tick estimate toward its tick. A
   /// snapshot no newer than the newest kept is the server's word on nothing new and is ignored.
-  void Add(const WorldSnapshot& _snapshot);
+  void Add(const SectorSnapshot& _snapshot);
 
   /// One client tick has passed: so has one of the server's.
   void AdvanceTick() noexcept;

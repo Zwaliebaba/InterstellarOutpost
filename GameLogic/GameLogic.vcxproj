@@ -90,8 +90,8 @@
     <ClInclude Include="SafeZones.h" />
     <ClInclude Include="SensorRange.h" />
     <ClInclude Include="SpatialGrid.h" />
-    <ClInclude Include="WorldRecord.h" />
-    <ClInclude Include="WorldStore.h" />
+    <ClInclude Include="UniverseRecord.h" />
+    <ClInclude Include="UniverseStore.h" />
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
@@ -106,8 +106,8 @@
     <ClCompile Include="SafeZones.cpp" />
     <ClCompile Include="SensorRange.cpp" />
     <ClCompile Include="SpatialGrid.cpp" />
-    <ClCompile Include="WorldRecord.cpp" />
-    <ClCompile Include="WorldStore.cpp" />
+    <ClCompile Include="UniverseRecord.cpp" />
+    <ClCompile Include="UniverseStore.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>

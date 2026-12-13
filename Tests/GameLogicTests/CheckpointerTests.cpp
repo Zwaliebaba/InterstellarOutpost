@@ -1,8 +1,8 @@
 #include "pch.h"
 
 #include "Checkpointer.h"
-#include "WorldRecord.h"
-#include "WorldStore.h"
+#include "UniverseRecord.h"
+#include "UniverseStore.h"
 
 #include <condition_variable>
 #include <mutex>
@@ -19,7 +19,7 @@ namespace
 {
 
 /// A store whose saves wait at a gate until the test opens it: a disk slower than the checkpoints.
-class GatedStore final : public Game::WorldStore
+class GatedStore final : public Game::UniverseStore
 {
 public:
   [[nodiscard]] bool Save(std::span<const std::byte> _bytes, std::string&) override
@@ -33,11 +33,11 @@ public:
     return true;
   }
 
-  [[nodiscard]] Game::WorldLoadOutcome Load(std::vector<std::byte>& _outBytes, std::string&) override
+  [[nodiscard]] Game::UniverseLoadOutcome Load(std::vector<std::byte>& _outBytes, std::string&) override
   {
     const std::scoped_lock lock(m_mutex);
     _outBytes = m_saved;
-    return m_finished > 0 ? Game::WorldLoadOutcome::Loaded : Game::WorldLoadOutcome::Empty;
+    return m_finished > 0 ? Game::UniverseLoadOutcome::Loaded : Game::UniverseLoadOutcome::Empty;
   }
 
   /// Waits until _count saves have started, and are waiting at the gate if it is shut.
@@ -70,7 +70,7 @@ private:
 };
 
 /// A store that refuses every save, with a reason, or throws.
-class BrokenStore final : public Game::WorldStore
+class BrokenStore final : public Game::UniverseStore
 {
 public:
   explicit BrokenStore(bool _throws)
@@ -88,32 +88,32 @@ public:
     return false;
   }
 
-  [[nodiscard]] Game::WorldLoadOutcome Load(std::vector<std::byte>& _outBytes, std::string&) override
+  [[nodiscard]] Game::UniverseLoadOutcome Load(std::vector<std::byte>& _outBytes, std::string&) override
   {
     _outBytes.clear();
-    return Game::WorldLoadOutcome::Empty;
+    return Game::UniverseLoadOutcome::Empty;
   }
 
 private:
   bool m_throws = false;
 };
 
-[[nodiscard]] Game::WorldRecord WorldAtTick(std::uint32_t _tick)
+[[nodiscard]] Game::UniverseRecord UniverseAtTick(std::uint32_t _tick)
 {
-  Game::WorldRecord world;
-  world.tick = _tick;
-  return world;
+  Game::UniverseRecord universe;
+  universe.tick = _tick;
+  return universe;
 }
 
-/// The tick of the world _store holds.
-[[nodiscard]] std::uint32_t SavedTick(Game::WorldStore& _store)
+/// The tick of the universe _store holds.
+[[nodiscard]] std::uint32_t SavedTick(Game::UniverseStore& _store)
 {
   std::vector<std::byte> bytes;
   std::string error;
-  Assert::IsTrue(_store.Load(bytes, error) == Game::WorldLoadOutcome::Loaded);
-  Game::WorldRecord world;
-  Assert::IsTrue(Game::DecodeWorld(bytes, world, error));
-  return world.tick;
+  Assert::IsTrue(_store.Load(bytes, error) == Game::UniverseLoadOutcome::Loaded);
+  Game::UniverseRecord universe;
+  Assert::IsTrue(Game::DecodeUniverse(bytes, universe, error));
+  return universe.tick;
 }
 
 } // namespace
@@ -123,7 +123,7 @@ TEST_CLASS(CheckpointerTests)
 public:
   TEST_METHOD(ItCheckpointsOnEveryMultipleOfItsInterval)
   {
-    Game::MemoryWorldStore store;
+    Game::MemoryUniverseStore store;
     Game::Checkpointer checkpointer(store, 10);
     int captures = 0;
     const auto capture = [&captures](std::uint32_t _tick)
@@ -131,21 +131,21 @@ public:
       return [&captures, _tick]
       {
         ++captures;
-        return WorldAtTick(_tick);
+        return UniverseAtTick(_tick);
       };
     };
     for (std::uint32_t tick = 1; tick <= 25; ++tick)
     {
       const bool handed = checkpointer.Tick(tick, capture(tick));
       Assert::AreEqual(tick % 10 == 0, handed);
-      Assert::IsTrue(checkpointer.Flush(WorldAtTick(tick))); // waits for the worker, so none is skipped
+      Assert::IsTrue(checkpointer.Flush(UniverseAtTick(tick))); // waits for the worker, so none is skipped
     }
     Assert::AreEqual(2, captures);
     const Game::CheckpointStatistics statistics = checkpointer.Statistics();
     Assert::AreEqual(std::uint64_t{0}, statistics.skipped);
     Assert::AreEqual(std::size_t{2}, statistics.tickThreadNs.Count());
     Assert::AreEqual(std::uint64_t{2 + 25}, statistics.written); // two checkpoints and every flush
-    Assert::AreEqual(Game::EncodeWorld(WorldAtTick(25)).size(), statistics.lastBytes);
+    Assert::AreEqual(Game::EncodeUniverse(UniverseAtTick(25)).size(), statistics.lastBytes);
     Assert::AreEqual(std::size_t{27}, statistics.workerNs.Count());
     Assert::IsTrue(checkpointer.LastError().empty());
   }
@@ -159,7 +159,7 @@ public:
       [&captures]
       {
         ++captures;
-        return WorldAtTick(1);
+        return UniverseAtTick(1);
       }));
     store.WaitForSaves(1); // the worker is stuck in the first save
     for (int attempt = 0; attempt < 3; ++attempt)
@@ -168,10 +168,10 @@ public:
         [&captures]
         {
           ++captures;
-          return WorldAtTick(2);
+          return UniverseAtTick(2);
         }));
     }
-    Assert::AreEqual(1, captures); // a skipped checkpoint does not even copy the world
+    Assert::AreEqual(1, captures); // a skipped checkpoint does not even copy the universe
     Assert::AreEqual(std::uint64_t{3}, checkpointer.Statistics().skipped);
     Assert::AreEqual(0, store.Finished());
 
@@ -179,17 +179,17 @@ public:
     checkpointer.WaitForWorker();
     Assert::AreEqual(1, store.Finished());
     Assert::AreEqual(1u, SavedTick(store));
-    Assert::IsTrue(checkpointer.Flush(WorldAtTick(3)));
+    Assert::IsTrue(checkpointer.Flush(UniverseAtTick(3)));
     Assert::AreEqual(2, store.Finished()); // the first, then the flush: nothing was queued between them
     Assert::AreEqual(3u, SavedTick(store));
   }
 
   TEST_METHOD(FlushWritesTheLatestAfterTheWorkerIsDone)
   {
-    Game::MemoryWorldStore store;
+    Game::MemoryUniverseStore store;
     Game::Checkpointer checkpointer(store, 1);
-    Assert::IsTrue(checkpointer.Checkpoint([] { return WorldAtTick(100); }));
-    Assert::IsTrue(checkpointer.Flush(WorldAtTick(101)));
+    Assert::IsTrue(checkpointer.Checkpoint([] { return UniverseAtTick(100); }));
+    Assert::IsTrue(checkpointer.Flush(UniverseAtTick(101)));
     Assert::AreEqual(std::size_t{2}, store.SaveCount());
     Assert::AreEqual(101u, SavedTick(store));
   }
@@ -199,7 +199,7 @@ public:
     GatedStore store;
     {
       Game::Checkpointer checkpointer(store, 1);
-      Assert::IsTrue(checkpointer.Checkpoint([] { return WorldAtTick(7); }));
+      Assert::IsTrue(checkpointer.Checkpoint([] { return UniverseAtTick(7); }));
       store.Open();
     }
     Assert::AreEqual(1, store.Finished());
@@ -210,8 +210,8 @@ public:
   {
     BrokenStore store(false);
     Game::Checkpointer checkpointer(store, 1);
-    Assert::IsTrue(checkpointer.Checkpoint([] { return WorldAtTick(1); }));
-    Assert::IsFalse(checkpointer.Flush(WorldAtTick(2)));
+    Assert::IsTrue(checkpointer.Checkpoint([] { return UniverseAtTick(1); }));
+    Assert::IsFalse(checkpointer.Flush(UniverseAtTick(2)));
     const Game::CheckpointStatistics statistics = checkpointer.Statistics();
     Assert::AreEqual(std::uint64_t{2}, statistics.failed);
     Assert::AreEqual(std::uint64_t{0}, statistics.written);
@@ -222,8 +222,8 @@ public:
   {
     BrokenStore store(true);
     Game::Checkpointer checkpointer(store, 1);
-    Assert::IsTrue(checkpointer.Checkpoint([] { return WorldAtTick(1); }));
-    Assert::IsFalse(checkpointer.Flush(WorldAtTick(2))); // on this thread too, nothing escapes
+    Assert::IsTrue(checkpointer.Checkpoint([] { return UniverseAtTick(1); }));
+    Assert::IsFalse(checkpointer.Flush(UniverseAtTick(2))); // on this thread too, nothing escapes
     Assert::AreEqual(std::uint64_t{2}, checkpointer.Statistics().failed);
     Assert::IsTrue(checkpointer.LastError().find("the disk caught fire") != std::string::npos);
   }

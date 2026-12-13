@@ -297,7 +297,7 @@ void FlightScene::Tick(const ShipCommand& _command)
   m_muzzleStartMs = m_renderClockMs;
 }
 
-void FlightScene::ApplySnapshot(const WorldSnapshot& _snapshot, std::span<const ShipCommand> _unapplied)
+void FlightScene::ApplySnapshot(const SectorSnapshot& _snapshot, std::span<const ShipCommand> _unapplied)
 {
   m_timeline.Add(_snapshot);
 

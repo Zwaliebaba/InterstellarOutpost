@@ -5,7 +5,7 @@
 namespace Game
 {
 
-/// How often a player is sent the world: 20 snapshots a second against the 60 Hz tick (MVP-Combat.md §2). The client
+/// How often a player is sent their sector: 20 snapshots a second against the 60 Hz tick (MVP-Combat.md §2). The client
 /// predicts its own ship between them and draws everything else on a delayed timeline (§5).
 inline constexpr int SNAPSHOT_INTERVAL_TICKS = 3;
 inline constexpr int COMMAND_QUEUE_LIMIT = 4;          // about 65 ms of commands before the oldest are dropped

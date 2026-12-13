@@ -60,10 +60,10 @@
     <ClInclude Include="SpatialGrid.h">
       <Filter>Simulation</Filter>
     </ClInclude>
-    <ClInclude Include="WorldRecord.h">
+    <ClInclude Include="UniverseRecord.h">
       <Filter>Persistence</Filter>
     </ClInclude>
-    <ClInclude Include="WorldStore.h">
+    <ClInclude Include="UniverseStore.h">
       <Filter>Persistence</Filter>
     </ClInclude>
     <ClInclude Include="pch.h">
@@ -104,10 +104,10 @@
     <ClCompile Include="SpatialGrid.cpp">
       <Filter>Simulation</Filter>
     </ClCompile>
-    <ClCompile Include="WorldRecord.cpp">
+    <ClCompile Include="UniverseRecord.cpp">
       <Filter>Persistence</Filter>
     </ClCompile>
-    <ClCompile Include="WorldStore.cpp">
+    <ClCompile Include="UniverseStore.cpp">
       <Filter>Persistence</Filter>
     </ClCompile>
     <ClCompile Include="pch.cpp">

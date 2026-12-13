@@ -1,6 +1,8 @@
-# ADR-010 — Entities, a command queue and one world snapshot per player
+# ADR-010 — Entities, a command queue and one sector snapshot per player
 
 **Status:** accepted, 2026-12-12. Replaces the two per-tick messages of ADR-007 (`ShipSnapshot` and `ShotSnapshot`) and amends ADR-006's protocol. Step 1 of MVP 2 ([`MVP-Combat.md`](../MVP-Combat.md) §2).
+
+*Renamed 2026-12-13, at the owner's word: what was written here as the **world snapshot**, `WorldSnapshot`, is the **sector snapshot**, `SectorSnapshot`, because it holds what a player senses of their sector, never the whole universe. The file was `ADR-010-entities-and-world-snapshot.md`. Only the name changed; the decision and the wire format did not.*
 
 ## Context
 
@@ -10,7 +12,7 @@ MVP 2 puts ships that the server flies, and later other players, in the same sec
 
 - **Every ship is an entity.** It has an `EntityId` (`std::uint32_t`), allocated in order from 1 and never reused while the server runs. It also has a `Faction` (one byte, `PLAYER_FACTION` or `ENEMY_FACTION`) and a `ShipClass` (Frigate or Destroyer), which says what the client draws it with. A connection flies one ship. Ships that orders fly arrive in step 2 (ADR-011), and the server keeps ships and pilots apart already, so they will not need another reshaping.
 - **Commands are numbered and queued.** The client numbers each `ShipCommand` from 1, one a tick (`FlightClient` does this, whatever the caller set). The server queues each connection's commands and applies **one a tick, in order**. With the queue empty it repeats the last one. Beyond `COMMAND_QUEUE_LIMIT` (4) waiting, it drops the oldest. A command is now 8 bytes.
-- **One `WorldSnapshot` per player**, every `SNAPSHOT_INTERVAL_TICKS`. It carries:
+- **One `SectorSnapshot` per player**, every `SNAPSHOT_INTERVAL_TICKS`. It carries:
   - **Header:** the tick, the sequence of the last command applied for this player, and the player's own `EntityId`.
   - **Own ship:** its whole `ShipFlightState` (position, velocity, facing, set speed and turn timer), 25 bytes. Position and velocity alone cannot rebuild a ship to predict from.
   - **Sensed ships:** per ship, id, faction, class, hull and shield as whole percentages, position, velocity, facing and whether it is thrusting, 26 bytes each. The player's own ship is one of them.

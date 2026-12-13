@@ -29,9 +29,9 @@ void AssertSameBits(Neuron::WorldVector _expected, Neuron::WorldVector _actual)
 }
 
 /// A snapshot with one of everything, every field set to something other than its default.
-Game::WorldSnapshot FullSnapshot()
+Game::SectorSnapshot FullSnapshot()
 {
-  Game::WorldSnapshot snapshot;
+  Game::SectorSnapshot snapshot;
   snapshot.tick = 123456u;
   snapshot.lastAppliedSequence = 0xFFFFFFF0u;
   snapshot.ownShipId = 7u;
@@ -98,10 +98,10 @@ public:
     }
   }
 
-  TEST_METHOD(WorldSnapshotsRoundTripExactly)
+  TEST_METHOD(SectorSnapshotsRoundTripExactly)
   {
-    const Game::WorldSnapshot sent = FullSnapshot();
-    Game::WorldSnapshot received;
+    const Game::SectorSnapshot sent = FullSnapshot();
+    Game::SectorSnapshot received;
     Assert::IsTrue(Game::Decode(Game::Encode(sent), received));
 
     Assert::AreEqual(sent.tick, received.tick);
@@ -176,8 +176,8 @@ public:
 
   TEST_METHOD(AnEmptySnapshotRoundTrips)
   {
-    Game::WorldSnapshot received = FullSnapshot();
-    Assert::IsTrue(Game::Decode(Game::Encode(Game::WorldSnapshot{}), received));
+    Game::SectorSnapshot received = FullSnapshot();
+    Assert::IsTrue(Game::Decode(Game::Encode(Game::SectorSnapshot{}), received));
     Assert::IsTrue(received.ships.empty() && received.shotsFired.empty() && received.shotsEnded.empty());
     Assert::IsTrue(received.collisions.empty() && received.destroyed.empty() && received.arrived.empty());
     Assert::AreEqual(0u, received.tick);
@@ -186,7 +186,7 @@ public:
   TEST_METHOD(ShipsEncodedOnceMakeTheSameMessage)
   {
     // A server encodes each ship once and sends it to every player who senses it; the message is the bytes Encode writes.
-    const Game::WorldSnapshot snapshot = FullSnapshot();
+    const Game::SectorSnapshot snapshot = FullSnapshot();
     Assert::IsFalse(snapshot.ships.empty());
     std::vector<Game::EncodedShip> encoded;
     encoded.reserve(snapshot.ships.size());
@@ -194,12 +194,12 @@ public:
     {
       encoded.push_back(Game::EncodeShip(ship));
     }
-    Game::WorldSnapshot shipless = snapshot;
+    Game::SectorSnapshot shipless = snapshot;
     shipless.ships.clear(); // not read when the ships come encoded
     Assert::IsTrue(Game::Encode(snapshot) == Game::Encode(shipless, encoded));
     // And a ship is the size the decoder expects, to the byte.
     Assert::AreEqual(std::size_t{30}, Game::SENSED_SHIP_BYTES);
-    Game::WorldSnapshot one;
+    Game::SectorSnapshot one;
     one.ships.push_back(snapshot.ships[0]);
     const std::vector<std::byte> message = Game::Encode(one);
     const Game::EncodedShip ship = Game::EncodeShip(snapshot.ships[0]);
@@ -210,8 +210,8 @@ public:
   TEST_METHOD(EveryRecordHasTheSizeTheDecoderExpects)
   {
     // Each record added to an empty snapshot grows it by exactly its stated size: 30, 25, 21, 22, 24 and 16 bytes.
-    const std::size_t empty = Game::Encode(Game::WorldSnapshot{}).size();
-    Game::WorldSnapshot snapshot;
+    const std::size_t empty = Game::Encode(Game::SectorSnapshot{}).size();
+    Game::SectorSnapshot snapshot;
     snapshot.ships.push_back({});
     Assert::AreEqual(empty + 30, Game::Encode(snapshot).size());
     snapshot.shotsFired.push_back({});
@@ -229,26 +229,26 @@ public:
   TEST_METHOD(ACountThatCannotBeThereIsRejected)
   {
     // A forged count of four billion ships in a short message: rejected before anything is reserved for them.
-    std::vector<std::byte> bytes = Game::Encode(Game::WorldSnapshot{});
+    std::vector<std::byte> bytes = Game::Encode(Game::SectorSnapshot{});
     for (std::size_t offset = SHIP_COUNT_OFFSET; offset < SHIP_COUNT_OFFSET + 4; ++offset)
     {
       bytes[offset] = std::byte{0xFF};
     }
-    Game::WorldSnapshot snapshot;
+    Game::SectorSnapshot snapshot;
     Assert::IsFalse(Game::Decode(bytes, snapshot));
   }
 
   TEST_METHOD(MalformedSnapshotsAreRejected)
   {
     const std::vector<std::byte> whole = Game::Encode(FullSnapshot());
-    Game::WorldSnapshot snapshot;
+    Game::SectorSnapshot snapshot;
     Assert::IsTrue(Game::Decode(whole, snapshot));
 
     const auto rejectedWith = [&whole](std::size_t _offset, std::uint8_t _value)
     {
       std::vector<std::byte> bytes = whole;
       bytes.at(_offset) = std::byte{_value};
-      Game::WorldSnapshot decoded;
+      Game::SectorSnapshot decoded;
       return !Game::Decode(bytes, decoded);
     };
     const std::size_t ownFacing = 1 + 4 + 4 + 4 + 8 + 8;
@@ -282,7 +282,7 @@ public:
   TEST_METHOD(KindsAreReadFromTheFirstByte)
   {
     Assert::IsTrue(Game::KindOf(Game::Encode(Game::ShipCommand{})) == Game::MessageKind::ShipCommand);
-    Assert::IsTrue(Game::KindOf(Game::Encode(Game::WorldSnapshot{})) == Game::MessageKind::WorldSnapshot);
+    Assert::IsTrue(Game::KindOf(Game::Encode(Game::SectorSnapshot{})) == Game::MessageKind::SectorSnapshot);
     Assert::IsFalse(Game::KindOf(std::vector<std::byte>{}).has_value());
     Assert::IsFalse(Game::KindOf(std::vector<std::byte>{std::byte{0}}).has_value());
     Assert::IsTrue(Game::KindOf(Game::Encode(Game::Hello{})) == Game::MessageKind::Hello);
@@ -305,16 +305,16 @@ public:
     Assert::IsFalse(Game::Decode(longer, untouched));
     Assert::IsFalse(Game::Decode(Game::Encode(Game::Hello{}), untouched));
     Assert::AreEqual(7u, untouched.ore);
-    Game::WorldSnapshot snapshot;
+    Game::SectorSnapshot snapshot;
     Assert::IsFalse(Game::Decode(bytes, snapshot));
   }
 
   TEST_METHOD(AMessageOfTheWrongKindIsRejected)
   {
-    Game::WorldSnapshot snapshot;
+    Game::SectorSnapshot snapshot;
     Assert::IsFalse(Game::Decode(Game::Encode(Game::ShipCommand{}), snapshot));
     Game::ShipCommand command;
-    Assert::IsFalse(Game::Decode(Game::Encode(Game::WorldSnapshot{}), command));
+    Assert::IsFalse(Game::Decode(Game::Encode(Game::SectorSnapshot{}), command));
   }
 
   TEST_METHOD(MalformedCommandsAreRejected)
@@ -392,15 +392,15 @@ public:
 
   TEST_METHOD(RockRecordsRoundTripAtTheirStatedSizes)
   {
-    Game::WorldSnapshot sent;
+    Game::SectorSnapshot sent;
     sent.rocksEntered = {{{9u, Game::RockSize::Medium, 150, 0xFFFFFFF1u, {33.25f, -4.5f}}}, {{10u, Game::RockSize::Large, 300, 0u, {}}}};
     sent.rocksChanged = {{9u, Game::RockSize::Small, 99}};
     sent.rocksGone = {{8u}, {0xFFFFFFFFu}};
     const std::vector<std::byte> message = Game::Encode(sent);
     // 21 bytes a rock entered, 9 a change and 4 a rock gone.
-    Assert::AreEqual(Game::Encode(Game::WorldSnapshot{}).size() + std::size_t{2 * 21 + 9 + 2 * 4}, message.size());
+    Assert::AreEqual(Game::Encode(Game::SectorSnapshot{}).size() + std::size_t{2 * 21 + 9 + 2 * 4}, message.size());
 
-    Game::WorldSnapshot received;
+    Game::SectorSnapshot received;
     Assert::IsTrue(Game::Decode(message, received));
     Assert::AreEqual(std::size_t{2}, received.rocksEntered.size());
     for (std::size_t index = 0; index < sent.rocksEntered.size(); ++index)
@@ -425,11 +425,11 @@ public:
   {
     const auto accepted = [](Game::RockSize _size, int _oreLeft)
     {
-      Game::WorldSnapshot entered;
+      Game::SectorSnapshot entered;
       entered.rocksEntered = {{{1u, _size, _oreLeft, 0u, {}}}};
-      Game::WorldSnapshot changed;
+      Game::SectorSnapshot changed;
       changed.rocksChanged = {{1u, _size, _oreLeft}};
-      Game::WorldSnapshot received;
+      Game::SectorSnapshot received;
       const bool enteredAccepted = Game::Decode(Game::Encode(entered), received);
       Assert::AreEqual(enteredAccepted, Game::Decode(Game::Encode(changed), received));
       return enteredAccepted;
@@ -445,11 +445,11 @@ public:
 
     // A fourth size, written over a rock entered's size byte: counted back from the end, the two empty counts, the entry
     // position, the entry tick, the ore and the size itself.
-    Game::WorldSnapshot one;
+    Game::SectorSnapshot one;
     one.rocksEntered = {{{1u, Game::RockSize::Small, 50, 0u, {}}}};
     std::vector<std::byte> bytes = Game::Encode(one);
     const std::size_t sizeOffset = bytes.size() - 4 - 4 - 8 - 4 - 4 - 1;
-    Game::WorldSnapshot received;
+    Game::SectorSnapshot received;
     Assert::IsTrue(Game::Decode(bytes, received));
     bytes[sizeOffset] = std::byte{3};
     Assert::IsFalse(Game::Decode(bytes, received));
@@ -458,13 +458,13 @@ public:
   TEST_METHOD(RockRecordsAreAppliedToTheBeltTheClientKeeps)
   {
     std::vector<Game::Rock> rocks;
-    Game::WorldSnapshot first;
+    Game::SectorSnapshot first;
     first.rocksEntered = {{{1u, Game::RockSize::Large, 300, 5u, {40.0f, -3.0f}}}, {{2u, Game::RockSize::Small, 50, 6u, {41.0f, -2.0f}}}};
     Game::ApplyRockRecords(first, rocks);
     Assert::AreEqual(std::size_t{2}, rocks.size());
 
     // Mined to Medium, the other mined out, and a third entering, in one snapshot; and a record of a rock never entered.
-    Game::WorldSnapshot second;
+    Game::SectorSnapshot second;
     second.rocksEntered = {{{3u, Game::RockSize::Medium, 199, 7u, {32.0f, -3.0f}}}};
     second.rocksChanged = {{1u, Game::RockSize::Medium, 180}, {77u, Game::RockSize::Small, 10}};
     second.rocksGone = {{2u}, {78u}};

@@ -29,7 +29,7 @@ Neuron::PixelPoint RockAnchorPixels(const Neuron::SpriteSheet& _sheet) noexcept
   return {frame.offsetPixels.x + cell.width / 2, frame.offsetPixels.y + cell.height / 2};
 }
 
-void RockView::Apply(const WorldSnapshot& _snapshot, double _tick)
+void RockView::Apply(const SectorSnapshot& _snapshot, double _tick)
 {
   // Where a rock is before the records change it, since a rock gone is no longer kept afterwards. One that entered in this
   // same snapshot is found there.
