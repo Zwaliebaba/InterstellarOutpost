@@ -3,6 +3,7 @@
 #include "FlightClient.h"
 #include "LoopbackTransport.h"
 
+#include <array>
 #include <utility>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
@@ -13,6 +14,26 @@ namespace GameAppTests
 TEST_CLASS(FlightClientTests)
 {
 public:
+  TEST_METHOD(AHelloSaysWhoThePlayerIsInThisProtocol)
+  {
+    Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();
+    Game::FlightClient client(std::move(pair.client));
+    std::array<std::byte, Game::PlayerId::SIZE_BYTES> bytes{};
+    bytes[3] = std::byte{0x5A};
+    const Game::PlayerId playerId = Game::PlayerId::FromBytes(bytes);
+    Assert::IsTrue(client.SendHello(playerId));
+    std::vector<std::byte> message;
+    Assert::IsTrue(pair.server->Receive(message));
+    Game::Hello hello;
+    Assert::IsTrue(Game::Decode(message, hello));
+    Assert::AreEqual(Game::FLIGHT_PROTOCOL_VERSION, hello.protocolVersion);
+    Assert::IsTrue(hello.playerId == playerId);
+    Assert::AreEqual(0u, client.LastSequence()); // a Hello is not a command
+
+    pair.server->Close();
+    Assert::IsFalse(client.SendHello(playerId));
+  }
+
   TEST_METHOD(CommandsGoOutInSequenceAndSnapshotsComeBack)
   {
     Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();
@@ -75,6 +96,71 @@ public:
     Assert::IsTrue(pair.server->Send(Game::Encode(snapshot)));
     Assert::IsTrue(client.Receive(arrived));
     Assert::IsTrue(client.UnappliedCommands().empty());
+  }
+
+  TEST_METHOD(TheClientKeepsTheBeltFromTheSnapshotsRockRecords)
+  {
+    Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();
+    Game::FlightClient client(std::move(pair.client));
+    Assert::IsTrue(client.Rocks().empty());
+
+    Game::WorldSnapshot whole;
+    whole.tick = 3;
+    whole.rocksEntered = {{{1u, Game::RockSize::Large, 300, 0u, {33.0f, -3.0f}}}, {{2u, Game::RockSize::Small, 40, 0u, {34.0f, -1.0f}}}};
+    Game::WorldSnapshot changes;
+    changes.tick = 6;
+    changes.rocksChanged = {{1u, Game::RockSize::Medium, 120}};
+    changes.rocksGone = {{2u}};
+    Assert::IsTrue(pair.server->Send(Game::Encode(whole)));
+    Assert::IsTrue(pair.server->Send(Game::Encode(changes)));
+
+    Game::WorldSnapshot arrived;
+    Assert::IsTrue(client.Receive(arrived));
+    Assert::AreEqual(std::size_t{2}, client.Rocks().size());
+    Assert::IsTrue(client.Receive(arrived));
+    Assert::AreEqual(std::size_t{1}, client.Rocks().size());
+    Assert::AreEqual(1u, client.Rocks()[0].id);
+    Assert::IsTrue(client.Rocks()[0].size == Game::RockSize::Medium);
+    Assert::AreEqual(120, client.Rocks()[0].oreLeft);
+  }
+
+  TEST_METHOD(TheClientKeepsTheStockpileAndItsOwnMiners)
+  {
+    Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();
+    Game::FlightClient client(std::move(pair.client));
+    Assert::IsFalse(client.StockpileOre().has_value());
+
+    Game::WorldSnapshot snapshot;
+    snapshot.tick = 3;
+    Game::SensedShip ownMiner;
+    ownMiner.id = 4;
+    ownMiner.shipClass = Game::ShipClass::Miner;
+    ownMiner.ownedByYou = true;
+    ownMiner.mining = true;
+    ownMiner.cargoOre = 42;
+    ownMiner.minerPhase = Game::MinerPhase::Mining;
+    Game::SensedShip otherMiner;
+    otherMiner.id = 7;
+    otherMiner.shipClass = Game::ShipClass::Miner;
+    Game::SensedShip ownFrigate;
+    ownFrigate.id = 2;
+    ownFrigate.ownedByYou = true;
+    snapshot.ships = {ownFrigate, ownMiner, otherMiner};
+    Assert::IsTrue(pair.server->Send(Game::Encode(snapshot)));
+    Assert::IsTrue(pair.server->Send(Game::Encode(Game::Stockpile{250})));
+
+    Game::WorldSnapshot arrived;
+    Assert::IsTrue(client.Receive(arrived));
+    Assert::AreEqual(std::size_t{1}, client.OwnMiners().size());
+    Assert::AreEqual(4u, client.OwnMiners()[0].id);
+    Assert::AreEqual(42, static_cast<int>(client.OwnMiners()[0].cargoOre));
+    Assert::IsTrue(client.OwnMiners()[0].minerPhase == Game::MinerPhase::Mining);
+    Assert::IsFalse(client.StockpileOre().has_value()); // it follows the snapshot, and has not been read yet
+
+    // A stockpile on its own is kept, and the client says there is no snapshot.
+    Assert::IsFalse(client.Receive(arrived));
+    Assert::IsTrue(client.IsConnected());
+    Assert::AreEqual(250u, client.StockpileOre().value_or(0u));
   }
 
   TEST_METHOD(AMalformedSnapshotClosesTheConnection)

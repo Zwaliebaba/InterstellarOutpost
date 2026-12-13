@@ -1,8 +1,10 @@
 // Interstellar Outpost: the window, the fixed 60 Hz loop that runs the server and the client, and the render call
 // (Design/MVP-Flight.md §6, §7; ADR-006). For now the server runs in this process and the two talk over QUIC on
-// 127.0.0.1 (ADR-019); nothing but this file knows that.
+// 127.0.0.1 (ADR-019); nothing but this file knows that. The player's profile and the world are kept in
+// %LOCALAPPDATA%\InterstellarOutpost (ADR-022).
 #include "pch.h"
 
+#include "Checkpointer.h"
 #include "DelayedTransport.h"
 #include "DroneRoutes.h"
 #include "FlightClient.h"
@@ -13,6 +15,7 @@
 #include "GraphicsDevice.h"
 #include "Keyboard.h"
 #include "MeasureRun.h"
+#include "Profile.h"
 #include "QuicApi.h"
 #include "QuicClientTransport.h"
 #include "QuicListener.h"
@@ -23,16 +26,22 @@
 #include "TickClock.h"
 #include "ViewZoom.h"
 #include "Window.h"
+#include "WorldRecord.h"
+#include "WorldStore.h"
 
+#include <bcrypt.h>
 #include <shellapi.h>
+#include <shlobj.h>
 
 #include <array>
 #include <cstddef>
 #include <cstdio>
 #include <iostream>
 #include <memory>
+#include <optional>
 #include <span>
 #include <string_view>
+#include <system_error>
 #include <utility>
 #include <vector>
 
@@ -139,6 +148,69 @@ std::filesystem::path ExecutablePath()
   return modulePath;
 }
 
+/// A path as UTF-8, for a message.
+std::string PathText(const std::filesystem::path& _path)
+{
+  const std::u8string text = _path.u8string();
+  return {reinterpret_cast<const char*>(text.data()), text.size()};
+}
+
+/// The folder the saves are kept in, %LOCALAPPDATA%\InterstellarOutpost, made if it is not there yet.
+bool SaveFolder(std::filesystem::path& _outFolder, std::string& _outError)
+{
+  PWSTR localAppData = nullptr;
+  const HRESULT found = SHGetKnownFolderPath(FOLDERID_LocalAppData, KF_FLAG_CREATE, nullptr, &localAppData);
+  if (FAILED(found))
+  {
+    CoTaskMemFree(localAppData);
+    _outError = "The folder for saved games (%LOCALAPPDATA%) could not be found.";
+    return false;
+  }
+  _outFolder = std::filesystem::path(localAppData) / L"InterstellarOutpost";
+  CoTaskMemFree(localAppData);
+  std::error_code error;
+  std::filesystem::create_directories(_outFolder, error);
+  if (error)
+  {
+    _outError = "The folder for saved games, " + PathText(_outFolder) + ", could not be made: " + error.message();
+    return false;
+  }
+  return true;
+}
+
+/// Fills _outBytes from the system's preferred cryptographic random number generator.
+bool FillRandom(std::span<std::byte> _outBytes) noexcept
+{
+  return BCRYPT_SUCCESS(BCryptGenRandom(nullptr, reinterpret_cast<PUCHAR>(_outBytes.data()), static_cast<ULONG>(_outBytes.size()),
+                                        BCRYPT_USE_SYSTEM_PREFERRED_RNG));
+}
+
+/// The world _store holds, or nothing on the first run, when there is no file. False, with _outError naming the file, when
+/// there is one and it cannot be used: it is left as it is (Design/MVP-Mining.md §0, 14).
+bool LoadWorld(Game::FileWorldStore& _store, std::optional<Game::WorldRecord>& _outWorld, std::string& _outError)
+{
+  std::vector<std::byte> bytes;
+  std::string reason;
+  switch (_store.Load(bytes, reason))
+  {
+  case Game::WorldLoadOutcome::Empty:
+    return true;
+  case Game::WorldLoadOutcome::Loaded:
+    if (Game::WorldRecord world; Game::DecodeWorld(bytes, world, reason))
+    {
+      _outWorld = std::move(world);
+      return true;
+    }
+    break;
+  case Game::WorldLoadOutcome::Failed:
+    reason = "it " + reason;
+    break;
+  }
+  _outError = "The saved world " + PathText(_store.Path()) + " cannot be used: " + reason +
+              ".\n\nIt has been left as it is. Deleting it starts a fresh world.";
+  return false;
+}
+
 Game::FlightKeys SampleKeys(const Neuron::Keyboard& _keyboard) noexcept
 {
   Game::FlightKeys keys;
@@ -182,6 +254,31 @@ std::wstring TitleWithDelay(std::uint64_t _delayMs)
 
 int Run(HINSTANCE _instance)
 {
+  // The saves come first: a profile or a world that cannot be read stops the game here, before the first frame, and is
+  // never overwritten. Neither exists on the first run, which makes the profile and starts a fresh world.
+  std::string error;
+  std::filesystem::path saveFolder;
+  if (!SaveFolder(saveFolder, error))
+  {
+    return Fail(error);
+  }
+  std::array<std::byte, Game::PlayerId::SIZE_BYTES> randomBytes{};
+  if (!FillRandom(randomBytes))
+  {
+    return Fail("The system's random number generator did not answer, so no player id could be made.");
+  }
+  Game::Profile profile;
+  if (!Game::LoadOrCreateProfile(saveFolder / L"Profile.dat", randomBytes, profile, error))
+  {
+    return Fail(error);
+  }
+  Game::FileWorldStore worldStore(saveFolder / L"World.dat");
+  std::optional<Game::WorldRecord> savedWorld;
+  if (!LoadWorld(worldStore, savedWorld, error))
+  {
+    return Fail(error);
+  }
+
   Neuron::Keyboard keyboard;
   Neuron::Window window;
   if (!window.Create(_instance,
@@ -194,7 +291,6 @@ int Run(HINSTANCE _instance)
     return Fail("The window could not be created.");
   }
 
-  std::string error;
   Neuron::GraphicsDevice device;
   if (!device.Create(error))
   {
@@ -243,6 +339,24 @@ int Run(HINSTANCE _instance)
   {
     server.AddDrone(route);
   }
+  if (savedWorld.has_value())
+  {
+    server.Restore(*savedWorld);
+  }
+  // Every CHECKPOINT_TICKS the world is copied here and written on the checkpointer's own thread; on the way out, once more.
+  Game::Checkpointer checkpointer(worldStore);
+  const Game::Checkpointer::Capture captureWorld = [&server] { return server.Capture(); };
+  // Every way out from here goes through this, clean or not. What can fail from now on is the client's (its connection, the
+  // window, a frame), never the server's world, so the world is always written before the game ends.
+  const auto finish = [&checkpointer, &server, &worldStore](std::string _exitError)
+  {
+    if (!checkpointer.Flush(server.Capture()))
+    {
+      _exitError += (_exitError.empty() ? "" : "\n\n") + std::string("The world could not be saved to ") + PathText(worldStore.Path()) +
+                    ": " + checkpointer.LastError();
+    }
+    return _exitError.empty() ? 0 : Fail(_exitError);
+  };
   const std::span<const std::byte> certificate = serverApi->CertificateDer();
   const std::shared_ptr<Neuron::QuicApi> clientApi = Neuron::QuicApi::Open(error);
   std::unique_ptr<Neuron::QuicClientTransport> connection =
@@ -251,11 +365,15 @@ int Run(HINSTANCE _instance)
                                                                 std::vector<std::byte>(certificate.begin(), certificate.end()), error);
   if (connection == nullptr)
   {
-    return Fail("The client could not connect to the server.\n\n" + error);
+    return finish("The client could not connect to the server.\n\n" + error);
   }
   auto toClient = std::make_unique<Neuron::DelayedTransport>(std::move(connection), CounterMs, DELAY_SEED_TO_CLIENT);
   Neuron::DelayedTransport& clientEnd = *toClient;
   Game::FlightClient client(std::move(toClient));
+  if (!client.SendHello(profile.playerId))
+  {
+    return finish("The connection to the server closed.");
+  }
   std::vector<std::weak_ptr<Neuron::DelayedTransport>> serverEnds;
   std::uint64_t serverEndSeed = DELAY_SEED_TO_SERVER;
   std::size_t delayIndex = 0;
@@ -289,7 +407,7 @@ int Run(HINSTANCE _instance)
                             error) ||
           !resizeView(renderer, error) || !scene.ResizeHud(renderer, error))
       {
-        return Fail(error);
+        return finish(error);
       }
     }
 
@@ -321,6 +439,21 @@ int Run(HINSTANCE _instance)
     }
     delayKeyWasDown = delayKeyDown;
 
+#if defined(_DEBUG)
+    // Step 3's test key, until step 4's orders replace it (Design/MVP-Mining.md §9, ADR-024): while M is held, both of the
+    // player's Miners are sent to mine the rock nearest the dock. Debug builds only, and this block is all there is of it.
+    if (keyboard.IsDown('M'))
+    {
+      if (const Game::Rock* rock = Game::NearestRock(server.Belt().Rocks(), Game::SHIP_START_WORLD, server.CurrentTick()); rock != nullptr)
+      {
+        for (const Game::EntityId minerId : server.MinerShips(profile.playerId))
+        {
+          static_cast<void>(server.OrderMiner(profile.playerId, minerId, Game::MineOrder{rock->id}));
+        }
+      }
+    }
+#endif
+
     // Each tick in the order a remote server would see it: the command goes out and the client flies it at once, the
     // server ticks, and whatever snapshots have arrived correct the client.
     for (int tick = clock.Advance(frameSeconds); tick > 0; --tick)
@@ -330,6 +463,7 @@ int Run(HINSTANCE _instance)
         scene.Tick(client.UnappliedCommands().back());
       }
       server.Tick();
+      checkpointer.Tick(server.CurrentTick(), captureWorld);
       Game::WorldSnapshot snapshot;
       while (client.Receive(snapshot))
       {
@@ -338,7 +472,7 @@ int Run(HINSTANCE _instance)
     }
     if (!client.IsConnected())
     {
-      return Fail("The connection to the server closed.");
+      return finish("The connection to the server closed.");
     }
 
     zoom.Scroll(window.ConsumeWheelNotches());
@@ -347,10 +481,10 @@ int Run(HINSTANCE _instance)
     scene.Render(renderer, clock.TickFraction(), deltaMs);
     if (!renderer.RenderFrame(swapChain, error))
     {
-      return Fail(error);
+      return finish(error);
     }
   }
-  return 0;
+  return finish({}); // the window closed
 }
 
 /// Points standard output and error at a console when the process was given none, as a GUI-subsystem executable run

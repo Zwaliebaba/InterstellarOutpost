@@ -2,6 +2,7 @@
 #pragma once
 
 #include "FlightProtocol.h"
+#include "PlayerId.h"
 
 #include <cstdint>
 
@@ -15,16 +16,12 @@ enum class ZoneKind : std::uint8_t
   PvP
 };
 
-/// The player who controls a ship. NO_PLAYER for a ship nobody controls, such as a drone.
-using PlayerId = std::uint32_t;
-inline constexpr PlayerId NO_PLAYER = 0;
-
 /// What the zone rule needs to know of a ship.
 struct Combatant
 {
   Faction faction = PLAYER_FACTION;
-  PlayerId playerId = NO_PLAYER;
-  bool inSafeZone = false; // its centre is inside a safe zone now (SafeZones.h)
+  PlayerId playerId = NO_PLAYER; // the player who controls the ship; NO_PLAYER for one nobody controls, such as a drone
+  bool inSafeZone = false;       // its centre is inside a safe zone now (SafeZones.h)
 };
 
 /// True when _attacker's shots and rams can damage _target in a zone of _zone. Nobody inside a safe zone damages or is damaged:

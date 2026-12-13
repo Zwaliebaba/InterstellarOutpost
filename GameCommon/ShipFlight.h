@@ -4,6 +4,7 @@
 #include "Direction.h"
 #include "FlightTuning.h"
 #include "IsoProjection.h"
+#include "RockBlocking.h"
 
 #include <cstdint>
 #include <span>
@@ -49,9 +50,11 @@ public:
   ShipFlight(Neuron::WorldVector _positionWorld, Neuron::Direction _facing, float _halfExtentTiles = SHIP_HALF_EXTENT_TILES) noexcept;
   explicit ShipFlight(const ShipFlightState& _state, float _halfExtentTiles = SHIP_HALF_EXTENT_TILES) noexcept;
 
-  /// One tick: turn a step, change the set speed, then fly along the nose on X and on Y, stopping at any obstacle and
-  /// sliding along it. Space has no edge: nothing else stops the ship.
-  void Step(ThrottleInput _throttle, TurnInput _turn, std::span<const Neuron::WorldRect> _obstaclesWorld) noexcept;
+  /// One tick: turn a step, change the set speed, then fly along the nose on X and on Y, stopping at any obstacle or rock
+  /// and sliding along it. Space has no edge: nothing else stops the ship. First, a rock of _rocks that has drifted into
+  /// the ship since the last tick pushes it out along the drift, as far as the obstacles let it (ADR-023).
+  void Step(ThrottleInput _throttle, TurnInput _turn, std::span<const Neuron::WorldRect> _obstaclesWorld,
+            const RockScene& _rocks = {}) noexcept;
 
   /// Brings the ship to a dead stop where it is: no set speed and no velocity, as after a ram (Design/MVP-Combat.md §3).
   void Stop() noexcept;

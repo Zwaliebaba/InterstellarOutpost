@@ -1,11 +1,14 @@
 // The client's end of the connection to the flight server (ADR-006).
 #pragma once
 
+#include "AsteroidBelt.h"
 #include "FlightProtocol.h"
+#include "PlayerId.h"
 #include "Transport.h"
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -22,19 +25,43 @@ public:
   {
   }
 
+  /// Says who the player is: the first thing to send, once, before any command (Design/MVP-Mining.md §2). The server
+  /// closes a connection that sends anything else first. False once the connection is closed.
+  [[nodiscard]] bool SendHello(const PlayerId& _playerId);
+
   /// Sends _command as the next in sequence, whatever its own sequence says: the first is 1. False once the connection is
   /// closed.
   [[nodiscard]] bool SendCommand(const ShipCommand& _command);
 
   /// The oldest snapshot that has arrived. False when there is none. A malformed message from the server, or one a server
   /// does not send, closes the connection: the client has no way to know what else it got wrong. The commands the
-  /// snapshot says were applied are forgotten.
+  /// snapshot says were applied are forgotten, its rock records are applied to the belt (Rocks), and the player's own Miners
+  /// in it are kept (OwnMiners). A Stockpile that arrived before it is kept too (StockpileOre).
   [[nodiscard]] bool Receive(WorldSnapshot& _outSnapshot);
 
   /// Every command sent and not yet applied by the server, as of the last snapshot received, oldest first.
   [[nodiscard]] std::span<const ShipCommand> UnappliedCommands() const noexcept
   {
     return m_unapplied;
+  }
+
+  /// The belt as the snapshots received so far have it, every rock whatever the sensors reach (ADR-023).
+  [[nodiscard]] std::span<const Rock> Rocks() const noexcept
+  {
+    return m_rocks;
+  }
+
+  /// The ore in the player's stockpile, as the server last said; nothing before it has said.
+  [[nodiscard]] std::optional<std::uint32_t> StockpileOre() const noexcept
+  {
+    return m_stockpileOre;
+  }
+
+  /// The player's own Miners in the sector, as the last snapshot received has them, with their cargo and phase; a Miner
+  /// waiting to come back after its destruction is not among them (Design/MVP-Mining.md §7).
+  [[nodiscard]] std::span<const SensedShip> OwnMiners() const noexcept
+  {
+    return m_ownMiners;
   }
 
   /// The sequence of the last command sent; 0 before the first.
@@ -51,6 +78,9 @@ public:
 private:
   std::unique_ptr<Neuron::Transport> m_transport;
   std::vector<ShipCommand> m_unapplied;
+  std::vector<Rock> m_rocks;
+  std::vector<SensedShip> m_ownMiners;
+  std::optional<std::uint32_t> m_stockpileOre;
   std::uint32_t m_lastSequence = 0;
 };
 

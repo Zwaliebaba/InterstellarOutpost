@@ -3,19 +3,35 @@
 #include "Combat.h"
 #include "CombatTuning.h"
 #include "Durability.h"
+#include "PlayerId.h"
+
+#include <array>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
 namespace GameLogicTests
 {
 
+namespace
+{
+
+/// The id of test player _number: _number in its first byte, the rest zero.
+[[nodiscard]] constexpr Game::PlayerId Player(std::uint8_t _number)
+{
+  std::array<std::byte, Game::PlayerId::SIZE_BYTES> bytes{};
+  bytes[0] = static_cast<std::byte>(_number);
+  return Game::PlayerId::FromBytes(bytes);
+}
+
+} // namespace
+
 TEST_CLASS(CombatTests)
 {
 public:
   TEST_METHOD(InPvEOnlyTheOtherSideCanBeHurt)
   {
-    const Game::Combatant player{Game::PLAYER_FACTION, 1};
-    const Game::Combatant otherPlayer{Game::PLAYER_FACTION, 2};
+    const Game::Combatant player{Game::PLAYER_FACTION, Player(1)};
+    const Game::Combatant otherPlayer{Game::PLAYER_FACTION, Player(2)};
     const Game::Combatant drone{Game::ENEMY_FACTION, Game::NO_PLAYER};
     Assert::IsTrue(Game::CanDamage(player, drone, Game::ZoneKind::PvE));
     Assert::IsTrue(Game::CanDamage(drone, player, Game::ZoneKind::PvE));
@@ -25,9 +41,9 @@ public:
 
   TEST_METHOD(InPvPAnyoneButYourOwnShipsCanBeHurt)
   {
-    const Game::Combatant player{Game::PLAYER_FACTION, 1};
-    const Game::Combatant playersEscort{Game::PLAYER_FACTION, 1};
-    const Game::Combatant otherPlayer{Game::PLAYER_FACTION, 2};
+    const Game::Combatant player{Game::PLAYER_FACTION, Player(1)};
+    const Game::Combatant playersEscort{Game::PLAYER_FACTION, Player(1)};
+    const Game::Combatant otherPlayer{Game::PLAYER_FACTION, Player(2)};
     const Game::Combatant drone{Game::ENEMY_FACTION, Game::NO_PLAYER};
     const Game::Combatant otherDrone{Game::ENEMY_FACTION, Game::NO_PLAYER};
     Assert::IsTrue(Game::CanDamage(player, otherPlayer, Game::ZoneKind::PvP));
@@ -40,8 +56,8 @@ public:
 
   TEST_METHOD(NobodyInASafeZoneDamagesOrIsDamaged)
   {
-    const Game::Combatant player{Game::PLAYER_FACTION, 1};
-    const Game::Combatant otherPlayer{Game::PLAYER_FACTION, 2};
+    const Game::Combatant player{Game::PLAYER_FACTION, Player(1)};
+    const Game::Combatant otherPlayer{Game::PLAYER_FACTION, Player(2)};
     const Game::Combatant drone{Game::ENEMY_FACTION, Game::NO_PLAYER};
     Game::Combatant safePlayer = player;
     safePlayer.inSafeZone = true;

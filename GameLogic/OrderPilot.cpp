@@ -27,10 +27,16 @@ constexpr float LASER_RANGE_TILES = LASER_SPEED_TILES_PER_SECOND * TICK_SECONDS 
   return _speedTilesPerSecond * _speedTilesPerSecond / (2.0f * BRAKE_TILES_PER_SECOND_SQ);
 }
 
-/// Fly toward _pointWorld and be stopped by the time it is _stopShortTiles away. Far from the point, a ship already within
-/// half a step and the slack of the bearing flies on, so it doesn't flick between two facings while the bearing lies
-/// between them; near it, it turns to the nearest facing every time.
-[[nodiscard]] ShipCommand SteerTo(const ShipFlightState& _ship, Neuron::WorldVector _pointWorld, float _stopShortTiles) noexcept
+[[nodiscard]] ShipCommand Stop() noexcept
+{
+  ShipCommand command;
+  command.throttle = ThrottleInput::Lower;
+  return command;
+}
+
+} // namespace
+
+ShipCommand SteerTo(const ShipFlightState& _ship, Neuron::WorldVector _pointWorld, float _stopShortTiles) noexcept
 {
   const Neuron::WorldVector offsetWorld = _pointWorld - _ship.positionWorld;
   const float distanceTiles = Neuron::Length(offsetWorld);
@@ -58,15 +64,6 @@ constexpr float LASER_RANGE_TILES = LASER_SPEED_TILES_PER_SECOND * TICK_SECONDS 
   }
   return command;
 }
-
-[[nodiscard]] ShipCommand Stop() noexcept
-{
-  ShipCommand command;
-  command.throttle = ThrottleInput::Lower;
-  return command;
-}
-
-} // namespace
 
 Neuron::Direction FacingToward(Neuron::WorldVector _offsetWorld, Neuron::Direction _current) noexcept
 {
@@ -170,6 +167,11 @@ ShipCommand OrderPilot::NextCommand(const ShipFlightState& _ship, const ShipLook
     }
     command.fire = DegreesOffNose(_ship.facing, offsetWorld) <= HALF_STEP_DEGREES && distanceTiles <= LASER_RANGE_TILES;
     return command;
+  }
+
+  if (std::holds_alternative<MineOrder>(m_order) || std::holds_alternative<DockOrder>(m_order))
+  {
+    return Stop(); // a Miner's, which MinerWork flies
   }
 
   const auto& follow = std::get<FollowOrder>(m_order);

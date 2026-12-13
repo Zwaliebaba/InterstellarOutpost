@@ -74,6 +74,14 @@ std::uint32_t LaserShots::Fire(Neuron::WorldVector _shipWorld, Neuron::Direction
 bool LaserShots::Travel(ShotState& _shot, Neuron::WorldVector _toWorld, const ShotScene& _scene)
 {
   std::optional<float> entry = FirstEntry(_shot.positionWorld, _toWorld, _scene.stationsWorld);
+  bool struckRock = false;
+  // Strictly sooner: a station and a rock entered at the same point, the station is struck.
+  if (const std::optional<float> rockEntry = FirstRockEntry(_shot.positionWorld, _toWorld, _scene.rocks);
+      rockEntry.has_value() && (!entry.has_value() || *rockEntry < *entry))
+  {
+    entry = rockEntry;
+    struckRock = true;
+  }
   EntityId targetId = 0;
   for (const ShotTarget& ship : _scene.ships)
   {
@@ -83,7 +91,7 @@ bool LaserShots::Travel(ShotState& _shot, Neuron::WorldVector _toWorld, const Sh
       continue;
     }
     const std::optional<float> shipEntry = FirstEntry(_shot.positionWorld, _toWorld, std::span(&ship.boundsWorld, 1));
-    // Strictly sooner: a station and a ship entered at the same point, the station is struck.
+    // Strictly sooner: a station or a rock and a ship entered at the same point, the station or the rock is struck.
     if (shipEntry.has_value() && (!entry.has_value() || *shipEntry < *entry))
     {
       entry = shipEntry;
@@ -93,8 +101,8 @@ bool LaserShots::Travel(ShotState& _shot, Neuron::WorldVector _toWorld, const Sh
   if (entry.has_value())
   {
     const Neuron::WorldVector contactWorld = _shot.positionWorld + (_toWorld - _shot.positionWorld) * *entry;
-    m_ended.push_back({0, _shot.id, contactWorld - Neuron::DirectionVector(_shot.heading) * LASER_HIT_STANDOFF_TILES,
-                       targetId != 0 ? ShotEndReason::Hull : ShotEndReason::Station, targetId});
+    const ShotEndReason reason = targetId != 0 ? ShotEndReason::Hull : (struckRock ? ShotEndReason::Rock : ShotEndReason::Station);
+    m_ended.push_back({0, _shot.id, contactWorld - Neuron::DirectionVector(_shot.heading) * LASER_HIT_STANDOFF_TILES, reason, targetId});
     return false;
   }
   _shot.positionWorld = _toWorld;

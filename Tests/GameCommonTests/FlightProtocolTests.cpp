@@ -1,9 +1,12 @@
 #include "pch.h"
 
+#include "AsteroidBelt.h"
 #include "FlightProtocol.h"
 #include "FlightTuning.h"
+#include "MiningTuning.h"
 
 #include <algorithm>
+#include <array>
 #include <bit>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
@@ -45,7 +48,15 @@ Game::WorldSnapshot FullSnapshot()
   ship.velocityTilesPerSecond = {0.5f, -0.25f};
   ship.facing = Neuron::Direction::D16;
   ship.thrusting = true;
-  snapshot.ships = {ship, Game::SensedShip{}};
+  Game::SensedShip miner;
+  miner.id = 8u;
+  miner.shipClass = Game::ShipClass::Miner;
+  miner.facing = Neuron::Direction::D3;
+  miner.ownedByYou = true;
+  miner.mining = true;
+  miner.cargoOre = Game::MINER_CAPACITY;
+  miner.minerPhase = Game::MinerPhase::Hauling;
+  snapshot.ships = {ship, Game::SensedShip{}, miner};
 
   snapshot.shotsFired = {{123455u, 0xFFFFFFFFu, 7u, 99u, {3.5f, 4.25f}, Neuron::Direction::D2}};
   snapshot.shotsEnded = {{123456u, 41u, {26.9f, 21.0f}, Game::ShotEndReason::Station, 0u},
@@ -117,6 +128,10 @@ public:
       AssertSameBits(expected.velocityTilesPerSecond, actual.velocityTilesPerSecond);
       Assert::IsTrue(expected.facing == actual.facing);
       Assert::AreEqual(expected.thrusting, actual.thrusting);
+      Assert::AreEqual(expected.ownedByYou, actual.ownedByYou);
+      Assert::AreEqual(expected.mining, actual.mining);
+      Assert::AreEqual(expected.cargoOre, actual.cargoOre);
+      Assert::IsTrue(expected.minerPhase == actual.minerPhase);
     }
 
     Assert::AreEqual(std::size_t{1}, received.shotsFired.size());
@@ -183,31 +198,32 @@ public:
     shipless.ships.clear(); // not read when the ships come encoded
     Assert::IsTrue(Game::Encode(snapshot) == Game::Encode(shipless, encoded));
     // And a ship is the size the decoder expects, to the byte.
-    Assert::AreEqual(std::size_t{26}, Game::SENSED_SHIP_BYTES);
+    Assert::AreEqual(std::size_t{30}, Game::SENSED_SHIP_BYTES);
     Game::WorldSnapshot one;
     one.ships.push_back(snapshot.ships[0]);
     const std::vector<std::byte> message = Game::Encode(one);
     const Game::EncodedShip ship = Game::EncodeShip(snapshot.ships[0]);
-    Assert::IsTrue(std::equal(ship.begin(), ship.end(), message.end() - static_cast<std::ptrdiff_t>(Game::SENSED_SHIP_BYTES) - 20));
+    // After it come the counts of the five other kinds of event and of the belt's three kinds of record, all empty.
+    Assert::IsTrue(std::equal(ship.begin(), ship.end(), message.end() - static_cast<std::ptrdiff_t>(Game::SENSED_SHIP_BYTES) - 20 - 12));
   }
 
   TEST_METHOD(EveryRecordHasTheSizeTheDecoderExpects)
   {
-    // Each record added to an empty snapshot grows it by exactly its stated size: 26, 25, 21, 22, 24 and 16 bytes.
+    // Each record added to an empty snapshot grows it by exactly its stated size: 30, 25, 21, 22, 24 and 16 bytes.
     const std::size_t empty = Game::Encode(Game::WorldSnapshot{}).size();
     Game::WorldSnapshot snapshot;
     snapshot.ships.push_back({});
-    Assert::AreEqual(empty + 26, Game::Encode(snapshot).size());
+    Assert::AreEqual(empty + 30, Game::Encode(snapshot).size());
     snapshot.shotsFired.push_back({});
-    Assert::AreEqual(empty + 26 + 25, Game::Encode(snapshot).size());
+    Assert::AreEqual(empty + 30 + 25, Game::Encode(snapshot).size());
     snapshot.shotsEnded.push_back({});
-    Assert::AreEqual(empty + 26 + 25 + 21, Game::Encode(snapshot).size());
+    Assert::AreEqual(empty + 30 + 25 + 21, Game::Encode(snapshot).size());
     snapshot.collisions.push_back({});
-    Assert::AreEqual(empty + 26 + 25 + 21 + 22, Game::Encode(snapshot).size());
+    Assert::AreEqual(empty + 30 + 25 + 21 + 22, Game::Encode(snapshot).size());
     snapshot.destroyed.push_back({});
-    Assert::AreEqual(empty + 26 + 25 + 21 + 22 + 24, Game::Encode(snapshot).size());
+    Assert::AreEqual(empty + 30 + 25 + 21 + 22 + 24, Game::Encode(snapshot).size());
     snapshot.arrived.push_back({});
-    Assert::AreEqual(empty + 26 + 25 + 21 + 22 + 24 + 16, Game::Encode(snapshot).size());
+    Assert::AreEqual(empty + 30 + 25 + 21 + 22 + 24 + 16, Game::Encode(snapshot).size());
   }
 
   TEST_METHOD(ACountThatCannotBeThereIsRejected)
@@ -237,18 +253,22 @@ public:
     };
     const std::size_t ownFacing = 1 + 4 + 4 + 4 + 8 + 8;
     const std::size_t firstShip = SHIP_COUNT_OFFSET + 4;
-    Assert::IsTrue(rejectedWith(ownFacing, 0));       // the own ship facing nowhere
-    Assert::IsTrue(rejectedWith(ownFacing, 17));      // or past the sixteenth direction
-    Assert::IsTrue(rejectedWith(firstShip + 5, 2));   // a third ship class
-    Assert::IsTrue(rejectedWith(firstShip + 6, 101)); // hull over 100 %
-    Assert::IsTrue(rejectedWith(firstShip + 7, 255)); // shield over 100 %
-    Assert::IsTrue(rejectedWith(firstShip + 24, 0));  // a sensed ship facing nowhere
-    Assert::IsTrue(rejectedWith(firstShip + 25, 2));  // thrusting that is not a bool
-    // From the end: one arrival (16), its count, one destruction (24), its count, one collision (22), its count, and
-    // the last ShotEnded, whose reason sits before its four-byte target.
-    const std::size_t collisionEnd = whole.size() - 16 - 4 - 24 - 4;
+    Assert::IsTrue(rejectedWith(ownFacing, 0));                                                        // the own ship facing nowhere
+    Assert::IsTrue(rejectedWith(ownFacing, 17));                                                       // or past the sixteenth direction
+    Assert::IsTrue(rejectedWith(firstShip + 5, 3));                                                    // a fourth ship class
+    Assert::IsTrue(rejectedWith(firstShip + 6, 101));                                                  // hull over 100 %
+    Assert::IsTrue(rejectedWith(firstShip + 7, 255));                                                  // shield over 100 %
+    Assert::IsTrue(rejectedWith(firstShip + 24, 0));                                                   // a sensed ship facing nowhere
+    Assert::IsTrue(rejectedWith(firstShip + 25, 2));                                                   // thrusting that is not a bool
+    Assert::IsTrue(rejectedWith(firstShip + 26, 2));                                                   // nor owned by you
+    Assert::IsTrue(rejectedWith(firstShip + 27, 2));                                                   // nor mining
+    Assert::IsTrue(rejectedWith(firstShip + 28, static_cast<std::uint8_t>(Game::MINER_CAPACITY + 1))); // a hold fuller than full
+    Assert::IsTrue(rejectedWith(firstShip + 29, 4));                                                   // a fifth Miner phase
+    // From the end: the belt's three empty counts, one arrival (16), its count, one destruction (24), its count, one
+    // collision (22), its count, and the last ShotEnded, whose reason sits before its four-byte target.
+    const std::size_t collisionEnd = whole.size() - 12 - 16 - 4 - 24 - 4;
     const std::size_t shotsEndedEnd = collisionEnd - 22 - 4;
-    Assert::IsTrue(rejectedWith(shotsEndedEnd - 5, 4)); // a fifth reason for a shot to end
+    Assert::IsTrue(rejectedWith(shotsEndedEnd - 5, 5)); // a sixth reason for a shot to end
     Assert::IsTrue(rejectedWith(collisionEnd - 2, 3));  // a fourth kind of hit
     Assert::IsTrue(rejectedWith(collisionEnd - 1, 9));
 
@@ -265,7 +285,28 @@ public:
     Assert::IsTrue(Game::KindOf(Game::Encode(Game::WorldSnapshot{})) == Game::MessageKind::WorldSnapshot);
     Assert::IsFalse(Game::KindOf(std::vector<std::byte>{}).has_value());
     Assert::IsFalse(Game::KindOf(std::vector<std::byte>{std::byte{0}}).has_value());
-    Assert::IsFalse(Game::KindOf(std::vector<std::byte>{std::byte{3}}).has_value());
+    Assert::IsTrue(Game::KindOf(Game::Encode(Game::Hello{})) == Game::MessageKind::Hello);
+    Assert::IsTrue(Game::KindOf(Game::Encode(Game::Stockpile{})) == Game::MessageKind::Stockpile);
+    Assert::IsFalse(Game::KindOf(std::vector<std::byte>{std::byte{5}}).has_value());
+  }
+
+  TEST_METHOD(AStockpileRoundTripsAndIsStrict)
+  {
+    const std::vector<std::byte> bytes = Game::Encode(Game::Stockpile{0xFFFFFFFEu});
+    Assert::AreEqual(std::size_t{1 + 4}, bytes.size()); // kind, ore
+    Game::Stockpile received;
+    Assert::IsTrue(Game::Decode(bytes, received));
+    Assert::AreEqual(0xFFFFFFFEu, received.ore);
+
+    Game::Stockpile untouched{7u};
+    Assert::IsFalse(Game::Decode(std::vector<std::byte>(bytes.begin(), bytes.end() - 1), untouched));
+    std::vector<std::byte> longer = bytes;
+    longer.push_back(std::byte{0});
+    Assert::IsFalse(Game::Decode(longer, untouched));
+    Assert::IsFalse(Game::Decode(Game::Encode(Game::Hello{}), untouched));
+    Assert::AreEqual(7u, untouched.ore);
+    Game::WorldSnapshot snapshot;
+    Assert::IsFalse(Game::Decode(bytes, snapshot));
   }
 
   TEST_METHOD(AMessageOfTheWrongKindIsRejected)
@@ -301,6 +342,39 @@ public:
     Assert::IsTrue(Game::Decode(commandBytes(one, one, one), command)); // and the whole one is fine
   }
 
+  TEST_METHOD(AHelloRoundTripsAndIsStrict)
+  {
+    std::array<std::byte, Game::PlayerId::SIZE_BYTES> idBytes{};
+    for (std::size_t index = 0; index < idBytes.size(); ++index)
+    {
+      idBytes[index] = static_cast<std::byte>(0xF0u + index);
+    }
+    const Game::Hello sent{0xA1B2C3D4u, Game::PlayerId::FromBytes(idBytes)};
+    const std::vector<std::byte> bytes = Game::Encode(sent);
+    Assert::AreEqual(std::size_t{1 + 4 + 16}, bytes.size()); // kind, version, id
+    Assert::IsTrue(Game::KindOf(bytes) == Game::MessageKind::Hello);
+    Game::Hello received;
+    Assert::IsTrue(Game::Decode(bytes, received));
+    Assert::AreEqual(sent.protocolVersion, received.protocolVersion);
+    Assert::IsTrue(sent.playerId == received.playerId);
+
+    // A nil id still decodes: refusing it is the server's business.
+    Assert::IsTrue(Game::Decode(Game::Encode(Game::Hello{}), received));
+    Assert::AreEqual(Game::FLIGHT_PROTOCOL_VERSION, received.protocolVersion);
+    Assert::IsTrue(received.playerId.IsNil());
+
+    Game::Hello untouched{7u, Game::PlayerId::FromBytes(idBytes)};
+    const std::vector<std::byte> shorter(bytes.begin(), bytes.end() - 1);
+    Assert::IsFalse(Game::Decode(shorter, untouched));
+    std::vector<std::byte> longer = bytes;
+    longer.push_back(std::byte{0});
+    Assert::IsFalse(Game::Decode(longer, untouched));
+    Assert::IsFalse(Game::Decode(Game::Encode(Game::ShipCommand{}), untouched));
+    Game::ShipCommand command;
+    Assert::IsFalse(Game::Decode(bytes, command));
+    Assert::AreEqual(7u, untouched.protocolVersion);
+  }
+
   TEST_METHOD(AShotFliesStraightFromItsOrigin)
   {
     const Game::ShotFired shot{10u, 1u, 2u, 3u, {5.0f, 6.0f}, Neuron::Direction::D13};
@@ -314,6 +388,97 @@ public:
     Assert::AreEqual(6.0f + along.y * tickFlightTiles * 2.5f, later.y, 1.0e-5f);
     const Neuron::WorldVector early = Game::ShotPositionWorld(shot, -1.0f); // before it was fired: still at the gun
     Assert::AreEqual(5.0f, early.x);
+  }
+
+  TEST_METHOD(RockRecordsRoundTripAtTheirStatedSizes)
+  {
+    Game::WorldSnapshot sent;
+    sent.rocksEntered = {{{9u, Game::RockSize::Medium, 150, 0xFFFFFFF1u, {33.25f, -4.5f}}}, {{10u, Game::RockSize::Large, 300, 0u, {}}}};
+    sent.rocksChanged = {{9u, Game::RockSize::Small, 99}};
+    sent.rocksGone = {{8u}, {0xFFFFFFFFu}};
+    const std::vector<std::byte> message = Game::Encode(sent);
+    // 21 bytes a rock entered, 9 a change and 4 a rock gone.
+    Assert::AreEqual(Game::Encode(Game::WorldSnapshot{}).size() + std::size_t{2 * 21 + 9 + 2 * 4}, message.size());
+
+    Game::WorldSnapshot received;
+    Assert::IsTrue(Game::Decode(message, received));
+    Assert::AreEqual(std::size_t{2}, received.rocksEntered.size());
+    for (std::size_t index = 0; index < sent.rocksEntered.size(); ++index)
+    {
+      const Game::Rock& expected = sent.rocksEntered[index].rock;
+      const Game::Rock& actual = received.rocksEntered[index].rock;
+      Assert::AreEqual(expected.id, actual.id);
+      Assert::IsTrue(expected.size == actual.size);
+      Assert::AreEqual(expected.oreLeft, actual.oreLeft);
+      Assert::AreEqual(expected.entryTick, actual.entryTick);
+      AssertSameBits(expected.entryWorld, actual.entryWorld);
+    }
+    Assert::AreEqual(std::size_t{1}, received.rocksChanged.size());
+    Assert::AreEqual(9u, received.rocksChanged[0].id);
+    Assert::IsTrue(received.rocksChanged[0].size == Game::RockSize::Small);
+    Assert::AreEqual(99, received.rocksChanged[0].oreLeft);
+    Assert::AreEqual(std::size_t{2}, received.rocksGone.size());
+    Assert::AreEqual(0xFFFFFFFFu, received.rocksGone[1].id);
+  }
+
+  TEST_METHOD(ARockWhoseOreIsOutOfRangeOrDoesNotMatchItsSizeIsRejected)
+  {
+    const auto accepted = [](Game::RockSize _size, int _oreLeft)
+    {
+      Game::WorldSnapshot entered;
+      entered.rocksEntered = {{{1u, _size, _oreLeft, 0u, {}}}};
+      Game::WorldSnapshot changed;
+      changed.rocksChanged = {{1u, _size, _oreLeft}};
+      Game::WorldSnapshot received;
+      const bool enteredAccepted = Game::Decode(Game::Encode(entered), received);
+      Assert::AreEqual(enteredAccepted, Game::Decode(Game::Encode(changed), received));
+      return enteredAccepted;
+    };
+    Assert::IsTrue(accepted(Game::RockSize::Large, Game::ROCK_ORE_LARGE));
+    Assert::IsTrue(accepted(Game::RockSize::Large, Game::ROCK_MEDIUM_BELOW_ORE));
+    Assert::IsTrue(accepted(Game::RockSize::Medium, Game::ROCK_MEDIUM_BELOW_ORE - 1));
+    Assert::IsTrue(accepted(Game::RockSize::Small, 1));
+    Assert::IsFalse(accepted(Game::RockSize::Large, Game::ROCK_ORE_LARGE + 1)); // more than any rock holds
+    Assert::IsFalse(accepted(Game::RockSize::Small, 0));                        // a rock with none left is gone
+    Assert::IsFalse(accepted(Game::RockSize::Large, 150));                      // too little for its size
+    Assert::IsFalse(accepted(Game::RockSize::Small, 150));                      // too much for its size
+
+    // A fourth size, written over a rock entered's size byte: counted back from the end, the two empty counts, the entry
+    // position, the entry tick, the ore and the size itself.
+    Game::WorldSnapshot one;
+    one.rocksEntered = {{{1u, Game::RockSize::Small, 50, 0u, {}}}};
+    std::vector<std::byte> bytes = Game::Encode(one);
+    const std::size_t sizeOffset = bytes.size() - 4 - 4 - 8 - 4 - 4 - 1;
+    Game::WorldSnapshot received;
+    Assert::IsTrue(Game::Decode(bytes, received));
+    bytes[sizeOffset] = std::byte{3};
+    Assert::IsFalse(Game::Decode(bytes, received));
+  }
+
+  TEST_METHOD(RockRecordsAreAppliedToTheBeltTheClientKeeps)
+  {
+    std::vector<Game::Rock> rocks;
+    Game::WorldSnapshot first;
+    first.rocksEntered = {{{1u, Game::RockSize::Large, 300, 5u, {40.0f, -3.0f}}}, {{2u, Game::RockSize::Small, 50, 6u, {41.0f, -2.0f}}}};
+    Game::ApplyRockRecords(first, rocks);
+    Assert::AreEqual(std::size_t{2}, rocks.size());
+
+    // Mined to Medium, the other mined out, and a third entering, in one snapshot; and a record of a rock never entered.
+    Game::WorldSnapshot second;
+    second.rocksEntered = {{{3u, Game::RockSize::Medium, 199, 7u, {32.0f, -3.0f}}}};
+    second.rocksChanged = {{1u, Game::RockSize::Medium, 180}, {77u, Game::RockSize::Small, 10}};
+    second.rocksGone = {{2u}, {78u}};
+    Game::ApplyRockRecords(second, rocks);
+    Assert::AreEqual(std::size_t{2}, rocks.size());
+    Assert::AreEqual(1u, rocks[0].id);
+    Assert::IsTrue(rocks[0].size == Game::RockSize::Medium);
+    Assert::AreEqual(180, rocks[0].oreLeft);
+    Assert::AreEqual(5u, rocks[0].entryTick);
+    Assert::AreEqual(3u, rocks[1].id);
+
+    // The whole belt sent again, as to a connection's first snapshot, replaces what is known rather than doubling it.
+    Game::ApplyRockRecords(second, rocks);
+    Assert::AreEqual(std::size_t{2}, rocks.size());
   }
 };
 

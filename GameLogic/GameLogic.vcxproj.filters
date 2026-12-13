@@ -16,8 +16,20 @@
     <Filter Include="Zones">
       <UniqueIdentifier>{62e31048-50cc-5665-bba3-77215f0a44e8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Persistence">
+      <UniqueIdentifier>{1c124c4c-e133-56eb-9773-af5b932e5885}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mining">
+      <UniqueIdentifier>{dcbba153-8dc6-5a36-814f-9a6cb8c52824}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="BeltSimulation.h">
+      <Filter>Mining</Filter>
+    </ClInclude>
+    <ClInclude Include="Checkpointer.h">
+      <Filter>Persistence</Filter>
+    </ClInclude>
     <ClInclude Include="Combat.h">
       <Filter>Combat</Filter>
     </ClInclude>
@@ -33,6 +45,9 @@
     <ClInclude Include="LaserShots.h">
       <Filter>Simulation</Filter>
     </ClInclude>
+    <ClInclude Include="Mining.h">
+      <Filter>Mining</Filter>
+    </ClInclude>
     <ClInclude Include="OrderPilot.h">
       <Filter>Orders</Filter>
     </ClInclude>
@@ -45,11 +60,23 @@
     <ClInclude Include="SpatialGrid.h">
       <Filter>Simulation</Filter>
     </ClInclude>
+    <ClInclude Include="WorldRecord.h">
+      <Filter>Persistence</Filter>
+    </ClInclude>
+    <ClInclude Include="WorldStore.h">
+      <Filter>Persistence</Filter>
+    </ClInclude>
     <ClInclude Include="pch.h">
       <Filter>Build</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="BeltSimulation.cpp">
+      <Filter>Mining</Filter>
+    </ClCompile>
+    <ClCompile Include="Checkpointer.cpp">
+      <Filter>Persistence</Filter>
+    </ClCompile>
     <ClCompile Include="Combat.cpp">
       <Filter>Combat</Filter>
     </ClCompile>
@@ -62,6 +89,9 @@
     <ClCompile Include="LaserShots.cpp">
       <Filter>Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="Mining.cpp">
+      <Filter>Mining</Filter>
+    </ClCompile>
     <ClCompile Include="OrderPilot.cpp">
       <Filter>Orders</Filter>
     </ClCompile>
@@ -73,6 +103,12 @@
     </ClCompile>
     <ClCompile Include="SpatialGrid.cpp">
       <Filter>Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="WorldRecord.cpp">
+      <Filter>Persistence</Filter>
+    </ClCompile>
+    <ClCompile Include="WorldStore.cpp">
+      <Filter>Persistence</Filter>
     </ClCompile>
     <ClCompile Include="pch.cpp">
       <Filter>Build</Filter>

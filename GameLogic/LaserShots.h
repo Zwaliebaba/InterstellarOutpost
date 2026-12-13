@@ -5,6 +5,7 @@
 #include "Direction.h"
 #include "FlightProtocol.h"
 #include "IsoProjection.h"
+#include "RockBlocking.h"
 #include "SegmentSweep.h"
 
 #include <cstdint>
@@ -35,17 +36,19 @@ struct ShotTarget
   Neuron::WorldRect boundsWorld;
 };
 
-/// What a shot can strike this tick: the stations, the ships where they stand before the tick's flying, and the zone.
+/// What a shot can strike this tick: the stations, the ships where they stand before the tick's flying, the zone, and the
+/// belt's rocks where they are this tick.
 struct ShotScene
 {
   std::span<const Neuron::WorldRect> stationsWorld;
   std::span<const ShotTarget> ships;
   ZoneKind zone = ZoneKind::PvE;
+  RockScene rocks = {};
 };
 
 /// Shots fly straight at LASER_SPEED_TILES_PER_SECOND along the heading they were fired on. A shot stops at the first
-/// station or ship it enters, of the ships the zone rule lets its shooter damage; the others it passes through. One that
-/// runs out of time simply ends. Either way it is reported once, in Ended(), for the tick it ended in.
+/// station, rock or ship it enters, of the ships the zone rule lets its shooter damage; the others it passes through. One
+/// that runs out of time simply ends. Either way it is reported once, in Ended(), for the tick it ended in.
 class LaserShots
 {
 public:
@@ -61,7 +64,7 @@ public:
   {
     return m_shots;
   }
-  /// The shots that ended this tick: on a station or a ship, LASER_HIT_STANDOFF_TILES short of the face it struck, or
+  /// The shots that ended this tick: on a station, a rock or a ship, LASER_HIT_STANDOFF_TILES short of the face it struck, or
   /// where they ran out of time. A shot that struck a ship is reported as Hull with the ship's id: the caller applies the
   /// damage and changes it to Shield if the shield took it all. Their tick is left at 0 for the caller, which owns the
   /// clock.

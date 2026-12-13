@@ -2,6 +2,7 @@
 #pragma once
 
 #include "FlightProtocol.h"
+#include "RockBlocking.h"
 #include "ShipFlight.h"
 
 #include <cstdint>
@@ -9,6 +10,15 @@
 
 namespace Game
 {
+
+/// The server tick that applies command _sequence, if the server goes on applying one a tick after the snapshot of
+/// _snapshotTick, which had applied _lastAppliedSequence. The tick the own ship is predicted at, and so the rocks it flies
+/// among (ADR-023). A late or early command makes it a tick or two out, which the next snapshot corrects.
+[[nodiscard]] constexpr std::uint32_t PredictedServerTick(std::uint32_t _snapshotTick, std::uint32_t _lastAppliedSequence,
+                                                          std::uint32_t _sequence) noexcept
+{
+  return _snapshotTick + (_sequence - _lastAppliedSequence);
+}
 
 /// Flies the own ship on the client exactly as the server flies it, one command a tick, and takes the server's word for
 /// it whenever a snapshot arrives. What the server corrects is not shown as a jump: the drawn ship keeps where it was and
@@ -19,14 +29,17 @@ public:
   /// A ship with no history: _state, its gun _laserCooldownTicks from ready, and nothing to blend.
   ShipPrediction(const ShipFlightState& _state, int _laserCooldownTicks) noexcept;
 
-  /// One tick of _command, as the server's Fly runs it: fly, then count the gun down, then fire if the trigger is held and
-  /// the gun is ready. True when it fires.
-  bool Step(const ShipCommand& _command, std::span<const Neuron::WorldRect> _obstaclesWorld) noexcept;
+  /// One tick of _command, as the server's Fly runs it: fly among _rocks where they are on the server tick that will apply
+  /// it, then count the gun down, then fire if the trigger is held and the gun is ready. True when it fires.
+  bool Step(const ShipCommand& _command, std::span<const Neuron::WorldRect> _obstaclesWorld, const RockScene& _rocks = {}) noexcept;
 
-  /// Takes the server's state and gun as of the last command it applied, and flies _unapplied, oldest first, on top of
-  /// them. The drawn position does not move: the correction is held as an offset that Blend takes away.
+  /// Takes the server's state and gun as of the last command it applied, on _serverTick, and flies _unapplied, oldest
+  /// first, on top of them, the server applying one a tick: the first among _rocks where they are a tick after
+  /// _serverTick, the next a tick after that. The drawn position does not move: the correction is held as an offset that
+  /// Blend takes away.
   void Reconcile(const ShipFlightState& _serverState, int _serverCooldownTicks, std::span<const ShipCommand> _unapplied,
-                 std::span<const Neuron::WorldRect> _obstaclesWorld) noexcept;
+                 std::span<const Neuron::WorldRect> _obstaclesWorld, std::span<const Rock> _rocks = {},
+                 std::uint32_t _serverTick = 0) noexcept;
 
   /// Takes _deltaMs off the blend: an offset is gone PREDICTION_BLEND_MS after the correction that set it.
   void Blend(std::uint64_t _deltaMs) noexcept;

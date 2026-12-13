@@ -110,6 +110,8 @@
     <ClCompile Include="HudTests.cpp" />
     <ClCompile Include="PredictedShotTests.cpp" />
     <ClCompile Include="PresentationTests.cpp" />
+    <ClCompile Include="ProfileTests.cpp" />
+    <ClCompile Include="RockViewTests.cpp" />
     <ClCompile Include="ShipEffectsTests.cpp" />
     <ClCompile Include="ShipPredictionTests.cpp" />
     <ClCompile Include="SimulatedPilotTests.cpp" />
