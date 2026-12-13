@@ -4,7 +4,8 @@
 local HERE = debug.getinfo(1, "S").source:match("^@(.*[/\\])") or ""
 local iso = dofile(HERE .. "Iso.lua")
 local hex = iso.hex
-local INK = {w = hex("#a4dddb"), W = hex("#ebede9"), c = hex("#73bed3")}
+-- The sample screen's #a4dddb, #ebede9 and #73bed3 as EGA (Ega.lua): #55ffff, #ffffff and #55aaff.
+local INK = {w = hex("#55ffff"), W = hex("#ffffff"), c = hex("#55aaff")}
 local W, H = 24, 9
 
 -- Name, top-left on the canvas, rows, and the nine-patch centre (x, y, w, h within the slice) or nil.

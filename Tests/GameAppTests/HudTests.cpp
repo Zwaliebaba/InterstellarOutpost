@@ -490,7 +490,7 @@ public:
                                             [](const Neuron::OverlayInstance& _instance)
                                             {
                                               return _instance.textureSlot == Neuron::SOLID_COLOR_SLOT &&
-                                                     _instance.colorBgra == 0xFFA8B5B2u && _instance.widthPixels == 9 &&
+                                                     _instance.colorBgra == 0xFFAAAAAAu && _instance.widthPixels == 9 &&
                                                      _instance.heightPixels == 9;
                                             });
     Assert::AreEqual(1, static_cast<int>(dots));

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Draw Art/UI/UI-Hud.aseprite: the HUD's pixel-art pieces, one frame, each piece a slice named for what it is.
 
-Design/HUD.md §7 and §10 list the pieces. They were drawn when the art rules were Apollo only and fully opaque, with a
-`BG` layer of #090a14 under the art and one frame; the owner lifted the palette and opacity rules on 2026-12-13, and the
-HUD keeps to both until its panels are redrawn (HUD.md §7), so this script still checks every colour is Apollo. Unlike the Lua recipes beside it, this one needs no Aseprite: it writes the .aseprite
+Design/HUD.md §7 and §10 list the pieces. They were drawn in Apollo, fully opaque, with a `BG` layer under the art and one
+frame; the owner made EGA's 64 colours the palette on 2026-12-13 (ADR-028) and converted the HUD with Ega.lua's table, so
+every colour below is the EGA colour its Apollo one became, and this script checks each channel is 00, 55, AA or FF. The
+HUD stays opaque until its panels are redrawn (HUD.md §7). Unlike the Lua recipes beside it, this one needs no Aseprite: it writes the .aseprite
 format itself (https://github.com/aseprite/aseprite/blob/main/docs/ase-file-specs.md) with the standard library, the
-format Tools/BakeSprites.py reads, so it runs wherever Python does. The output is the same bytes on every run.
+format Tools/BakeSprites.py reads, so it runs wherever Python does, laid out as Aseprite saves it (a colour profile, the
+64-colour palette, the layers, the slices, then the cel). The output is the same bytes on every run.
 
   python Tools/ArtGen/Hud.py              rewrite Art/UI/UI-Hud.aseprite
   python Tools/ArtGen/Hud.py <file>       write it somewhere else
@@ -15,41 +17,37 @@ import sys
 import zlib
 from pathlib import Path
 
-APOLLO = (
-  "172038 253a5e 3c5e8b 4f8fba 73bed3 a4dddb 19332d 25562e 468232 75a743 a8ca58 d0da91 "
-  "4d2b32 7a4841 ad7757 c09473 d7b594 e7d5b3 341c27 602c2c 884b2b be772b de9e41 e8c170 "
-  "241527 411d31 752438 a53030 cf573c da863e 1e1d39 402751 7a367b a23e8c c65197 df84a5 "
-  "090a14 10141f 151d28 202e37 394a50 577277 819796 a8b5b2 c7cfcc ebede9"
-).split()
+EGA_LEVELS = (0x00, 0x55, 0xAA, 0xFF)
+EGA = [bytes((r, g, b)) for r in EGA_LEVELS for g in EGA_LEVELS for b in EGA_LEVELS]
 
-# The HUD's colours: every one Apollo, as the panels were drawn.
+# The HUD's colours: each the EGA colour (Ega.lua) of the Apollo one the panels were drawn in, which the comments name.
 INK = {
   ".": None,
-  "k": "090a14",  # void
-  "f": "10141f",  # panel fill
-  "s": "151d28",  # shadow
-  "d": "202e37",  # recess edge
-  "n": "253a5e",  # navy edge, unlit side
-  "b": "3c5e8b",  # blue edge
-  "l": "4f8fba",  # lit edge
-  "c": "73bed3",  # cyan
-  "w": "a4dddb",  # pale cyan
-  "W": "ebede9",  # white
-  "G": "a8ca58",  # hull fill, light
-  "g": "75a743",  # hull fill
-  "h": "468232",  # hull fill, dark
-  "r": "cf573c",  # other side
-  "R": "819796",  # rock, lit
-  "m": "577277",  # rock
-  "z": "394a50",  # rock, shaded
-  "O": "e8c170",  # ore, lit
-  "o": "de9e41",  # ore
-  "u": "be772b",  # ore, shaded
-  "H": "c7cfcc",  # the hull's lightest step: the faction ramp swaps it
-  "N": "172038",  # deep navy
+  "k": "000000",  # void, #090a14
+  "f": "000000",  # panel fill, #10141f
+  "s": "000000",  # shadow, #151d28
+  "d": "000055",  # recess edge, #202e37
+  "n": "0000aa",  # navy edge, unlit side, #253a5e
+  "b": "0055aa",  # blue edge, #3c5e8b
+  "l": "0055ff",  # lit edge, #4f8fba
+  "c": "55aaff",  # cyan, #73bed3
+  "w": "55ffff",  # pale cyan, #a4dddb
+  "W": "ffffff",  # white, #ebede9
+  "G": "aaff55",  # hull fill, light, #a8ca58
+  "g": "55ff55",  # hull fill, #75a743
+  "h": "55aa55",  # hull fill, dark, #468232
+  "r": "ff5555",  # other side, #cf573c
+  "R": "55aaaa",  # rock, lit, #819796
+  "m": "555555",  # rock, #577277
+  "z": "555555",  # rock, shaded, #394a50
+  "O": "ffaa55",  # ore, lit, #e8c170
+  "o": "ffaa00",  # ore, #de9e41
+  "u": "ff5500",  # ore, shaded, #be772b
+  "H": "aaffff",  # the hull's lightest step: the faction ramp swaps it, #c7cfcc
+  "N": "000055",  # deep navy, #172038
 }
 for value in INK.values():
-  assert value is None or value in APOLLO, value
+  assert value is None or bytes.fromhex(value) in EGA, value
 
 WIDTH, HEIGHT = 48, 32
 
@@ -182,17 +180,11 @@ def chunk(kind, body):
 def write(path):
   canvas = pixel_rows()
   chunks = []
-  # The Apollo palette, so the file opens in Aseprite with it.
-  palette = struct.pack("<III8x", len(APOLLO), 0, len(APOLLO) - 1)
-  for value in APOLLO:
-    palette += struct.pack("<H", 0) + bytes(int(value[i:i + 2], 16) for i in (0, 2, 4)) + b"\xff"
-  chunks.append(chunk(0x2019, palette))
+  chunks.append(chunk(0x2007, struct.pack("<HHI8x", 1, 0, 0)))  # the sRGB colour profile
+  # The EGA palette as the old palette chunk, so the file opens in Aseprite with it.
+  chunks.append(chunk(0x0004, struct.pack("<HBB", 1, 0, len(EGA)) + b"".join(EGA)))
   for name in ("BG", "Hud"):
     chunks.append(chunk(0x2004, struct.pack("<HHHHHHB3x", 3, 0, 0, 0, 0, 0, 255) + string(name)))
-  backdrop = bytes.fromhex("090a14ff") * (WIDTH * HEIGHT)
-  for layer, pixels in ((0, backdrop), (1, rgba_bytes(canvas))):
-    body = struct.pack("<HhhBHh5x", layer, 0, 0, 255, 2, 0) + struct.pack("<HH", WIDTH, HEIGHT) + zlib.compress(pixels)
-    chunks.append(chunk(0x2005, body))
   for name, (x0, y0), rows, center in PIECES:
     flags = 1 if center else 0
     body = struct.pack("<III", 1, flags, 0) + string(name)
@@ -200,11 +192,15 @@ def write(path):
     if center:
       body += struct.pack("<iiII", *center)
     chunks.append(chunk(0x2022, body))
+  backdrop = bytes.fromhex("000000ff") * (WIDTH * HEIGHT)
+  for layer, pixels in ((0, backdrop), (1, rgba_bytes(canvas))):
+    body = struct.pack("<HhhBHh5x", layer, 0, 0, 255, 2, 0) + struct.pack("<HH", WIDTH, HEIGHT) + zlib.compress(pixels)
+    chunks.append(chunk(0x2005, body))
 
   frame_body = b"".join(chunks)
-  frame = struct.pack("<IHHH2xI", 16 + len(frame_body), 0xF1FA, 0xFFFF, 100, len(chunks)) + frame_body
+  frame = struct.pack("<IHHH2xI", 16 + len(frame_body), 0xF1FA, len(chunks), 100, len(chunks)) + frame_body
   header = struct.pack("<IHHHHHIHII", 128 + len(frame), 0xA5E0, 1, WIDTH, HEIGHT, 32, 1, 100, 0, 0)
-  header += struct.pack("<B3xHBBhhHH", 0, 0, 1, 1, 0, 0, 16, 16)
+  header += struct.pack("<B3xHBBhhHH", 0, len(EGA), 1, 1, 0, 0, 16, 16)
   header += bytes(128 - len(header))
   path.parent.mkdir(parents=True, exist_ok=True)
   path.write_bytes(header + frame)
