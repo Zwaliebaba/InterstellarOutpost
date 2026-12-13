@@ -42,15 +42,15 @@ And the step had to decide how thousands are set apart, where the panel sits and
 | Hold bar | The same at 92 in; its fill is `cargo · 28 / MINER_CAPACITY` rounded up, so one ore shows |
 
 - **One row per slot, in berth order**: `Docked`, `To rock`, `Mining`, `Hauling` from the Miner's phase, and `Destroyed 12 s` with the seconds rounded up. A slot whose Miner the snapshot does not carry reads `Docked` with empty bars, which only happens between the slot and the ship reaching the client.
-- **The state's colour says whether it is working**: at work in `#ffffff`, docked in `#aaffff`, destroyed in `#55aaaa`, the three text neutrals ADR-021 already uses (Apollo `#ebede9`, `#c7cfcc` and `#819796`, converted by ADR-026).
-- **A selected row is highlighted** with the `Highlight` nine-slice over its band: a cyan `#55aaff` rim round the deepest navy `#000055`, the sample screen's selected fleet card (drawn in Apollo `#73bed3` and `#172038`).
+- **The state's colour says whether it is working**: at work in `#e3e3e3`, docked in `#cacaca`, destroyed in `#929292`, the three text neutrals ADR-021 already uses (Apollo `#ebede9`, `#c7cfcc` and `#819796`, converted by ADR-027).
+- **A selected row is highlighted** with the `Highlight` nine-slice over its band: a cyan `#00beff` rim round the deepest navy `#002041`, the sample screen's selected fleet card (drawn in Apollo `#73bed3` and `#172038`).
 - **The layout and the hit test are pure functions** (`LayoutMinerPanel`, `MinerRowAt`), tested without a device; drawing goes through ADR-021's `OverlayBatch` like the rest of the HUD.
 
 ### The minimap
 
-- **Rocks are solid dots in the rocks' lit grey `#aaaaaa` (Apollo `#a8b5b2`, as converted)**, drawn over the ground and under the view's outline, cut off at the map's edge. **A dot's side in cells is its sprite's size divided by the 16-tile cell, rounded down**: Large 3, Medium 2, Small 1 (`RockDotCells`), from the sprites' 57 × 54, 39 × 33 and 18 × 17 pixels at 32 pixels a tile. They are read from where the frame draws the belt.
+- **Rocks are solid dots in the rocks' lit grey `#b6b6b6` (Apollo `#a8b5b2`, as converted)**, drawn over the ground and under the view's outline, cut off at the map's edge. **A dot's side in cells is its sprite's size divided by the 16-tile cell, rounded down**: Large 3, Medium 2, Small 1 (`RockDotCells`), from the sprites' 57 × 54, 39 × 33 and 18 × 17 pixels at 32 pixels a tile. They are read from where the frame draws the belt.
 - **The player's own Miners are `BlipMiner`**, a 2 × 2 blip drawn in the faction's ramp, so they read as the player's beside the Frigate's plus and apart from the other ships' blips.
-- **A selected Miner gets `BlipSelected`**, a 4 × 4 ring in `#ffffff` round its blip.
+- **A selected Miner gets `BlipSelected`**, a 4 × 4 ring in `#e3e3e3` round its blip.
 
 ### Clicks on the HUD
 
@@ -62,17 +62,17 @@ And the step had to decide how thousands are set apart, where the panel sits and
 
 ### The art
 
-Five pieces join `Art/UI/UI-Hud.aseprite`. They are opaque and in EGA colours, like the panels they sit on: the owner lifted the opacity rule and made EGA's 64 colours the palette the same day (ADR-025, ADR-026), and the HUD stays opaque until its panels are redrawn (`HUD.md` §7). They were drawn in Apollo, and `Hud.py` now draws each as the EGA colour `Ega.lua` gives it; the Apollo colour is named beside it below. `BlipMiner` is drawn in `#aaffff` (Apollo `#c7cfcc`), the lightest of the four hull steps the faction recolour reserves (`HULL_RAMP`, step 3), so that it takes the faction's ramp.
+Five pieces join `Art/UI/UI-Hud.aseprite`. They are opaque and in VGA colours, like the panels they sit on: the owner lifted the opacity rule and made VGA's 256 colours the palette the same day (ADR-025, ADR-027), and the HUD stays opaque until its panels are redrawn (`HUD.md` §7). They were drawn in Apollo, and `Hud.py` now draws each as the VGA colour `Vga.lua` gives it; the Apollo colour is named beside it below. `BlipMiner` is drawn in `#cacaca` (Apollo `#c7cfcc`), the lightest of the four hull steps the faction recolour reserves (`HULL_RAMP`, step 3), so that it takes the faction's ramp.
 
 | Slice | Size | Drawn |
 |---|---|---|
-| `OreIcon` | 7 × 6 | A lit rock in the rocks' greys with an ore vein in `#ffaa55` and `#ffaa00` (Apollo `#e8c170` and `#de9e41`); as drawn |
-| `HoldFill` | 1 × 3 | Ore gold, `#ffaa55` `#ffaa00` `#ff5500` (Apollo `#e8c170` `#de9e41` `#be772b`); stretched along the bar like `HullFill` |
+| `OreIcon` | 7 × 6 | A lit rock in the rocks' greys with an ore vein in `#ffdf7d` and `#ffbe00` (Apollo `#e8c170` and `#de9e41`); as drawn |
+| `HoldFill` | 1 × 3 | Ore gold, `#ffdf7d` `#ffbe00` `#ff7d00` (Apollo `#e8c170` `#de9e41` `#be772b`); stretched along the bar like `HullFill` |
 | `Highlight` | 3 × 3, centre 1 × 1 | The selected row's nine-slice |
-| `BlipMiner` | 2 × 2 | `#aaffff`, ramp-swapped to the faction at draw |
-| `BlipSelected` | 4 × 4 | A ring in `#ffffff` |
+| `BlipMiner` | 2 × 2 | `#cacaca`, ramp-swapped to the faction at draw |
+| `BlipSelected` | 4 × 4 | A ring in `#e3e3e3` |
 
-The sheet is now written by **`Tools/ArtGen/Hud.py`**, which writes the `.aseprite` with the Python standard library and no Aseprite; with the five pieces left out it writes the owner's EGA conversion of the sheet (master's `UI-Hud.aseprite`) byte for byte, laid out as Aseprite saved it, and two runs write the same bytes. The bake packs the HUD in one 48 × 23 cell (it was 46 × 23); `BakeSprites.py --check` reports `82 of 82 sprites checked`.
+The sheet is now written by **`Tools/ArtGen/Hud.py`**, which writes the `.aseprite` with the Python standard library and no Aseprite; with the five pieces left out it writes the owner's VGA conversion of the sheet (master's `UI-Hud.aseprite`) byte for byte, laid out as Aseprite saved it, and two runs write the same bytes. The bake packs the HUD in one 48 × 23 cell (it was 46 × 23); `BakeSprites.py --check` reports `82 of 82 sprites checked`.
 
 ### What it costs
 

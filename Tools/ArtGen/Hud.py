@@ -2,12 +2,12 @@
 """Draw Art/UI/UI-Hud.aseprite: the HUD's pixel-art pieces, one frame, each piece a slice named for what it is.
 
 Design/HUD.md §7 and §10 list the pieces. They were drawn in Apollo, fully opaque, with a `BG` layer under the art and one
-frame; the owner made EGA's 64 colours the palette on 2026-12-13 (ADR-026) and converted the HUD with Ega.lua's table, so
-every colour below is the EGA colour its Apollo one became, and this script checks each channel is 00, 55, AA or FF. The
-HUD stays opaque until its panels are redrawn (HUD.md §7). Unlike the Lua recipes beside it, this one needs no Aseprite: it writes the .aseprite
-format itself (https://github.com/aseprite/aseprite/blob/main/docs/ase-file-specs.md) with the standard library, the
-format Tools/BakeSprites.py reads, so it runs wherever Python does, laid out as Aseprite saves it (a colour profile, the
-64-colour palette, the layers, the slices, then the cel). The output is the same bytes on every run.
+frame; the owner made VGA's default 256 colours the palette on 2026-12-13 (ADR-027) and converted the HUD with Vga.lua's
+table, so every colour below is the VGA colour its Apollo one became, and this script checks each is one of the 256. The
+HUD stays opaque until its panels are redrawn (HUD.md §7). Unlike the Lua recipes beside it, this one needs no Aseprite: it
+writes the .aseprite format itself (https://github.com/aseprite/aseprite/blob/main/docs/ase-file-specs.md) with the
+standard library, the format Tools/BakeSprites.py reads, so it runs wherever Python does, laid out as Aseprite saves it (a
+colour profile, the 256-colour palette, the layers, the slices, then the cels). The output is the same bytes on every run.
 
   python Tools/ArtGen/Hud.py              rewrite Art/UI/UI-Hud.aseprite
   python Tools/ArtGen/Hud.py <file>       write it somewhere else
@@ -17,37 +17,56 @@ import sys
 import zlib
 from pathlib import Path
 
-EGA_LEVELS = (0x00, 0x55, 0xAA, 0xFF)
-EGA = [bytes((r, g, b)) for r in EGA_LEVELS for g in EGA_LEVELS for b in EGA_LEVELS]
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from BakeSprites import VGA_COLORS  # the palette the bake accepts; this script only checks against it
 
-# The HUD's colours: each the EGA colour (Ega.lua) of the Apollo one the panels were drawn in, which the comments name.
+
+def vga_palette():
+  """VGA's 256 entries in the order of the hardware's table (Vga.lua builds the same list), each as three bytes."""
+  dac = [(0, 0, 0), (0, 0, 42), (0, 42, 0), (0, 42, 42), (42, 0, 0), (42, 0, 42), (42, 21, 0), (42, 42, 42),
+         (21, 21, 21), (21, 21, 63), (21, 63, 21), (21, 63, 63), (63, 21, 21), (63, 21, 63), (63, 63, 21), (63, 63, 63)]
+  dac += [(v, v, v) for v in (0, 5, 8, 11, 14, 17, 20, 24, 28, 32, 36, 40, 45, 50, 56, 63)]
+  for a, b, c, d, e in ((0, 16, 31, 47, 63), (31, 39, 47, 55, 63), (45, 49, 54, 58, 63),
+                        (0, 7, 14, 21, 28), (14, 17, 21, 24, 28), (20, 22, 24, 26, 28),
+                        (0, 4, 8, 12, 16), (8, 10, 12, 14, 16), (11, 12, 13, 15, 16)):
+    dac += [(a, a, e), (b, a, e), (c, a, e), (d, a, e), (e, a, e), (e, a, d), (e, a, c), (e, a, b),
+            (e, a, a), (e, b, a), (e, c, a), (e, d, a), (e, e, a), (d, e, a), (c, e, a), (b, e, a),
+            (a, e, a), (a, e, b), (a, e, c), (a, e, d), (a, e, e), (a, d, e), (a, c, e), (a, b, e)]
+  dac += [(0, 0, 0)] * 8
+  return [bytes(round(v * 255 / 63) for v in entry) for entry in dac]
+
+
+VGA = vga_palette()
+assert len(VGA) == 256 and {r | g << 8 | b << 16 for r, g, b in VGA} == VGA_COLORS
+
+# The HUD's colours: each the VGA colour (Vga.lua) of the Apollo one the panels were drawn in, which the comments name.
 INK = {
   ".": None,
   "k": "000000",  # void, #090a14
-  "f": "000000",  # panel fill, #10141f
-  "s": "000000",  # shadow, #151d28
-  "d": "000055",  # recess edge, #202e37
-  "n": "0000aa",  # navy edge, unlit side, #253a5e
-  "b": "0055aa",  # blue edge, #3c5e8b
-  "l": "0055ff",  # lit edge, #4f8fba
-  "c": "55aaff",  # cyan, #73bed3
-  "w": "55ffff",  # pale cyan, #a4dddb
-  "W": "ffffff",  # white, #ebede9
-  "G": "aaff55",  # hull fill, light, #a8ca58
+  "f": "141414",  # panel fill, #10141f
+  "s": "202020",  # shadow, #151d28
+  "d": "2d2d2d",  # recess edge, #202e37
+  "n": "003971",  # navy edge, unlit side, #253a5e
+  "b": "005571",  # blue edge, #3c5e8b
+  "l": "007dff",  # lit edge, #4f8fba
+  "c": "00beff",  # cyan, #73bed3
+  "w": "7ddfff",  # pale cyan, #a4dddb
+  "W": "e3e3e3",  # white, #ebede9
+  "G": "beff00",  # hull fill, light, #a8ca58
   "g": "55ff55",  # hull fill, #75a743
-  "h": "55aa55",  # hull fill, dark, #468232
-  "r": "ff5555",  # other side, #cf573c
-  "R": "55aaaa",  # rock, lit, #819796
-  "m": "555555",  # rock, #577277
-  "z": "555555",  # rock, shaded, #394a50
-  "O": "ffaa55",  # ore, lit, #e8c170
-  "o": "ffaa00",  # ore, #de9e41
-  "u": "ff5500",  # ore, shaded, #be772b
-  "H": "aaffff",  # the hull's lightest step: the faction ramp swaps it, #c7cfcc
-  "N": "000055",  # deep navy, #172038
+  "h": "00aa00",  # hull fill, dark, #468232
+  "r": "ff0000",  # other side, #cf573c
+  "R": "929292",  # rock, lit, #819796
+  "m": "717171",  # rock, #577277
+  "z": "454545",  # rock, shaded, #394a50
+  "O": "ffdf7d",  # ore, lit, #e8c170
+  "o": "ffbe00",  # ore, #de9e41
+  "u": "ff7d00",  # ore, shaded, #be772b
+  "H": "cacaca",  # the hull's lightest step: the faction ramp swaps it, #c7cfcc
+  "N": "002041",  # deep navy, #172038
 }
 for value in INK.values():
-  assert value is None or bytes.fromhex(value) in EGA, value
+  assert value is None or bytes.fromhex(value) in VGA, value
 
 WIDTH, HEIGHT = 48, 32
 
@@ -181,8 +200,8 @@ def write(path):
   canvas = pixel_rows()
   chunks = []
   chunks.append(chunk(0x2007, struct.pack("<HHI8x", 1, 0, 0)))  # the sRGB colour profile
-  # The EGA palette as the old palette chunk, so the file opens in Aseprite with it.
-  chunks.append(chunk(0x0004, struct.pack("<HBB", 1, 0, len(EGA)) + b"".join(EGA)))
+  # The VGA palette as the old palette chunk (one packet, a count of 0 meaning 256), so the file opens in Aseprite with it.
+  chunks.append(chunk(0x0004, struct.pack("<HBB", 1, 0, 0) + b"".join(VGA)))
   for name in ("BG", "Hud"):
     chunks.append(chunk(0x2004, struct.pack("<HHHHHHB3x", 3, 0, 0, 0, 0, 0, 255) + string(name)))
   for name, (x0, y0), rows, center in PIECES:
@@ -200,7 +219,7 @@ def write(path):
   frame_body = b"".join(chunks)
   frame = struct.pack("<IHHH2xI", 16 + len(frame_body), 0xF1FA, len(chunks), 100, len(chunks)) + frame_body
   header = struct.pack("<IHHHHHIHII", 128 + len(frame), 0xA5E0, 1, WIDTH, HEIGHT, 32, 1, 100, 0, 0)
-  header += struct.pack("<B3xHBBhhHH", 0, len(EGA), 1, 1, 0, 0, 16, 16)
+  header += struct.pack("<B3xHBBhhHH", 0, len(VGA), 1, 1, 0, 0, 16, 16)
   header += bytes(128 - len(header))
   path.parent.mkdir(parents=True, exist_ok=True)
   path.write_bytes(header + frame)
