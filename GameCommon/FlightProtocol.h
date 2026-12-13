@@ -5,6 +5,7 @@
 #include "AsteroidBelt.h"
 #include "Direction.h"
 #include "IsoProjection.h"
+#include "MiningTuning.h"
 #include "PlayerId.h"
 #include "ShipFlight.h"
 
@@ -34,10 +35,12 @@ inline constexpr Faction ENEMY_FACTION = 1;
 enum class ShipClass : std::uint8_t
 {
   Frigate,
-  Destroyer
+  Destroyer,
+  Miner // a player's, flown by its orders (Design/MVP-Mining.md §4); it has no gun
 };
 
 /// Half the side of a ship's collision square, by class: sized to the hull art, so a shot that touches the hull strikes it.
+/// The Miner's is the Frigate's (Design.md §1).
 [[nodiscard]] constexpr float ShipHalfExtentTiles(ShipClass _shipClass) noexcept
 {
   return _shipClass == ShipClass::Destroyer ? DESTROYER_HALF_EXTENT_TILES : SHIP_HALF_EXTENT_TILES;
@@ -48,7 +51,8 @@ enum class MessageKind : std::uint8_t
 {
   ShipCommand = 1,
   WorldSnapshot = 2,
-  Hello = 3
+  Hello = 3,
+  Stockpile = 4
 };
 
 /// Client to server, the first message on a connection and only then: who the player is (Design/MVP-Mining.md §2). Until it
@@ -68,6 +72,16 @@ struct ShipCommand
   bool fire = false; // the trigger is held; the server decides when a shot actually leaves
 };
 
+/// Where a Miner is in its work (Design/MVP-Mining.md §4). Kept by the server as the Miner's state, not worked out from where
+/// it is.
+enum class MinerPhase : std::uint8_t
+{
+  Docked, // at its dock point: waiting for an order, or for a rock to enter an empty belt
+  ToRock, // flying to the rock its order names
+  Mining, // in range of the rock and facing it, cutting ore into the hold
+  Hauling // flying to its dock point, to unload what it holds
+};
+
 /// A ship as another player senses it.
 struct SensedShip
 {
@@ -80,7 +94,13 @@ struct SensedShip
   Neuron::WorldVector velocityTilesPerSecond;
   Neuron::Direction facing = Neuron::Direction::D1;
   bool thrusting = false;
+  bool ownedByYou = false; // the receiving player owns it; set for each player, and the owner's id itself is never sent
+  bool mining = false;     // a Miner cutting ore: its cutter head sparks
+  // Only for a Miner the receiving player owns; 0 and Docked for every other ship.
+  std::uint8_t cargoOre = 0; // in its hold, 0 to MINER_CAPACITY
+  MinerPhase minerPhase = MinerPhase::Docked;
 };
+static_assert(MINER_CAPACITY <= 255, "a Miner's hold is sent in a byte");
 
 /// A shot left a gun. A shot flies straight at LASER_SPEED_TILES_PER_SECOND, so this is all the client needs to draw it
 /// until its ShotEnded: one tick after `tick` it is one tick's flight from `originWorld`, and so on.
@@ -170,6 +190,13 @@ struct RockGone
   RockId id = 0;
 };
 
+/// Server to client, to one player: the ore in their stockpile (Design/MVP-Mining.md §4). Sent once after their Hello and
+/// again whenever a delivery raises it, after that tick's snapshot.
+struct Stockpile
+{
+  std::uint32_t ore = 0;
+};
+
 /// Server to client, every SNAPSHOT_INTERVAL_TICKS: the player's own ship in full, every ship their side's sensors reach,
 /// and what happened within that reach since the last snapshot. The player's own ship is in `ships` too.
 struct WorldSnapshot
@@ -204,9 +231,11 @@ void ApplyRockRecords(const WorldSnapshot& _snapshot, std::vector<Rock>& _rocks)
 [[nodiscard]] std::vector<std::byte> Encode(const ShipCommand& _command);
 [[nodiscard]] std::vector<std::byte> Encode(const Hello& _hello);
 [[nodiscard]] std::vector<std::byte> Encode(const WorldSnapshot& _snapshot);
+[[nodiscard]] std::vector<std::byte> Encode(const Stockpile& _stockpile);
 
-/// The bytes of one SensedShip as a snapshot carries it: id, faction, class, hull, shield, position, velocity, facing, thrusting.
-inline constexpr std::size_t SENSED_SHIP_BYTES = 26;
+/// The bytes of one SensedShip as a snapshot carries it: id, faction, class, hull, shield, position, velocity, facing, thrusting,
+/// owned by you, mining, cargo, phase.
+inline constexpr std::size_t SENSED_SHIP_BYTES = 30;
 using EncodedShip = std::array<std::byte, SENSED_SHIP_BYTES>;
 [[nodiscard]] EncodedShip EncodeShip(const SensedShip& _ship);
 
@@ -218,11 +247,12 @@ using EncodedShip = std::array<std::byte, SENSED_SHIP_BYTES>;
 [[nodiscard]] std::optional<MessageKind> KindOf(std::span<const std::byte> _message) noexcept;
 
 /// False, with the output untouched, for anything but a whole, well-formed message of that kind: the wrong kind, a
-/// direction, input, class, reason, hit or rock size out of range, a percentage over 100, a rock's ore out of range or not
-/// matching its size, a short message or one with bytes left over.
+/// direction, input, class, reason, hit, rock size or Miner phase out of range, a percentage over 100, a cargo over
+/// MINER_CAPACITY, a rock's ore out of range or not matching its size, a short message or one with bytes left over.
 [[nodiscard]] bool Decode(std::span<const std::byte> _message, ShipCommand& _outCommand) noexcept;
 /// Any version and any id decode: what they must be is the server's to check.
 [[nodiscard]] bool Decode(std::span<const std::byte> _message, Hello& _outHello) noexcept;
 [[nodiscard]] bool Decode(std::span<const std::byte> _message, WorldSnapshot& _outSnapshot);
+[[nodiscard]] bool Decode(std::span<const std::byte> _message, Stockpile& _outStockpile) noexcept;
 
 } // namespace Game

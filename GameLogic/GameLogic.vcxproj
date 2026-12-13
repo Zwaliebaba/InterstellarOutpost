@@ -85,6 +85,7 @@
     <ClInclude Include="Durability.h" />
     <ClInclude Include="FlightServer.h" />
     <ClInclude Include="LaserShots.h" />
+    <ClInclude Include="Mining.h" />
     <ClInclude Include="OrderPilot.h" />
     <ClInclude Include="SafeZones.h" />
     <ClInclude Include="SensorRange.h" />
@@ -100,6 +101,7 @@
     <ClCompile Include="Durability.cpp" />
     <ClCompile Include="FlightServer.cpp" />
     <ClCompile Include="LaserShots.cpp" />
+    <ClCompile Include="Mining.cpp" />
     <ClCompile Include="OrderPilot.cpp" />
     <ClCompile Include="SafeZones.cpp" />
     <ClCompile Include="SensorRange.cpp" />

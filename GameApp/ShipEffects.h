@@ -22,10 +22,10 @@ enum class DamageStage : std::uint8_t
 [[nodiscard]] DamageStage DamageStageFor(std::uint8_t _hullPercent) noexcept;
 
 /// Every ship class, in ShipClass order.
-inline constexpr std::array<ShipClass, 2> SHIP_CLASSES = {ShipClass::Frigate, ShipClass::Destroyer};
+inline constexpr std::array<ShipClass, 3> SHIP_CLASSES = {ShipClass::Frigate, ShipClass::Destroyer, ShipClass::Miner};
 
 /// The size of shield, explosion and arrival a ship of _shipClass gets: the sheets' Small, Medium or Large, matched to the
-/// hull art. The Frigate is small and the Destroyer medium (ADR-015).
+/// hull art. The Frigate and the Miner are small and the Destroyer medium (ADR-015, ADR-024).
 [[nodiscard]] std::string_view EffectSizeName(ShipClass _shipClass) noexcept;
 
 /// Effect-Debris has three drifts; each destroyed ship gets one, the same on every client.

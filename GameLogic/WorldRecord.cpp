@@ -35,7 +35,10 @@ constexpr std::size_t HEADER_BYTES = 12;      // magic, version, payload length
 constexpr std::size_t CHECKSUM_BYTES = 4;     // after the payload
 constexpr std::size_t SECTION_HEAD_BYTES = 8; // tag, length
 constexpr std::size_t SHIP_RECORD_BYTES = 38; // destroyed, position, velocity, facing, speed, turn timer, hull, shield, respawn
-constexpr std::size_t PLAYER_RECORD_BYTES = PlayerId::SIZE_BYTES + 1 + 8 + SHIP_RECORD_BYTES; // id, faction, arrival, Frigate
+constexpr std::size_t MINER_RECORD_BYTES = SHIP_RECORD_BYTES + 4 + 1 + 4; // ship, cargo, phase, order's rock
+// id, faction, arrival, Frigate, stockpile, Miners
+constexpr std::size_t PLAYER_RECORD_BYTES = PlayerId::SIZE_BYTES + 1 + 8 + SHIP_RECORD_BYTES + 4 + MINERS_PER_PLAYER * MINER_RECORD_BYTES;
+constexpr std::uint8_t MINER_PHASE_COUNT = 4;
 constexpr std::size_t DRONE_RECORD_BYTES = SHIP_RECORD_BYTES;
 
 void WriteVector(Neuron::ByteWriter& _writer, Neuron::WorldVector _vector)
@@ -55,6 +58,14 @@ void WriteShip(Neuron::ByteWriter& _writer, const ShipRecord& _ship)
   _writer.WriteFloat(_ship.hull);
   _writer.WriteFloat(_ship.shield);
   _writer.WriteUint32(_ship.respawnTicks);
+}
+
+void WriteMiner(Neuron::ByteWriter& _writer, const MinerRecord& _miner)
+{
+  WriteShip(_writer, _miner.ship);
+  _writer.WriteUint32(static_cast<std::uint32_t>(_miner.cargoOre));
+  _writer.WriteUint8(static_cast<std::uint8_t>(_miner.phase));
+  _writer.WriteUint32(_miner.orderRockId);
 }
 
 /// A section: its tag, then its length, then what _writeBody writes.
@@ -99,10 +110,27 @@ template <typename Fn> void WriteSection(Neuron::ByteWriter& _writer, std::uint3
   return _outShip.hull >= 0.0f && _outShip.shield >= 0.0f;
 }
 
+/// A Miner, read only if its cargo fits its hold, its phase is one, and it is not cutting or on its way to a rock without a
+/// MineOrder to name one.
+[[nodiscard]] bool ReadMiner(Neuron::ByteReader& _reader, MinerRecord& _outMiner) noexcept
+{
+  std::uint32_t cargoOre = 0;
+  std::uint8_t phase = 0;
+  if (!ReadShip(_reader, _outMiner.ship) || !_reader.ReadUint32(cargoOre) || cargoOre > static_cast<std::uint32_t>(MINER_CAPACITY) ||
+      !_reader.ReadUint8(phase) || phase >= MINER_PHASE_COUNT || !_reader.ReadUint32(_outMiner.orderRockId))
+  {
+    return false;
+  }
+  _outMiner.cargoOre = static_cast<int>(cargoOre);
+  _outMiner.phase = static_cast<MinerPhase>(phase);
+  return _outMiner.orderRockId != 0 || (_outMiner.phase != MinerPhase::ToRock && _outMiner.phase != MinerPhase::Mining);
+}
+
 [[nodiscard]] bool ReadPlayer(Neuron::ByteReader& _reader, PlayerRecord& _outPlayer) noexcept
 {
   return PlayerId::Read(_reader, _outPlayer.id) && _reader.ReadUint8(_outPlayer.faction) && ReadVector(_reader, _outPlayer.arrivalWorld) &&
-         ReadShip(_reader, _outPlayer.frigate);
+         ReadShip(_reader, _outPlayer.frigate) && _reader.ReadUint32(_outPlayer.stockpileOre) &&
+         std::ranges::all_of(_outPlayer.miners, [&_reader](MinerRecord& _miner) { return ReadMiner(_reader, _miner); });
 }
 
 [[nodiscard]] bool ReadDrone(Neuron::ByteReader& _reader, DroneRecord& _outDrone) noexcept
@@ -192,6 +220,11 @@ std::vector<std::byte> EncodeWorld(const WorldRecord& _world)
                    _body.WriteUint8(player.faction);
                    WriteVector(_body, player.arrivalWorld);
                    WriteShip(_body, player.frigate);
+                   _body.WriteUint32(player.stockpileOre);
+                   for (const MinerRecord& miner : player.miners)
+                   {
+                     WriteMiner(_body, miner);
+                   }
                  }
                });
   WriteSection(payload, DRONES_SECTION,

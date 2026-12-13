@@ -9,6 +9,8 @@
 #include "FlightProtocol.h"
 #include "IsoProjection.h"
 #include "LaserShots.h"
+#include "Mining.h"
+#include "MiningTuning.h"
 #include "OrderPilot.h"
 #include "PlayerId.h"
 #include "SafeZones.h"
@@ -18,6 +20,7 @@
 #include "Transport.h"
 #include "WorldRecord.h"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -38,6 +41,12 @@ namespace Game
 /// A player is their PlayerId, not their connection (Design/MVP-Mining.md §2). A connection says who it is with a Hello,
 /// first; until then it has no ship and is sent nothing. A player who leaves keeps their state, which Capture writes and
 /// a later Hello with the same id takes up again: the ship comes back where it was, as it was.
+///
+/// Each player also owns MINERS_PER_PLAYER Miners and a stockpile of ore (§4; ADR-024). The Miners are made docked with the
+/// player, work by the orders OrderMiner gives them (MinerWork), deliver into the stockpile, leave and return with their
+/// player, and come back docked after MINER_RESPAWN_TICKS when destroyed, with their order and without their cargo. A
+/// player's Frigate and Miners are all their side's sensors. Each player is sent their stockpile once after their Hello and
+/// again whenever it rises, and is told which of the ships they sense are their own.
 class FlightServer
 {
 public:
@@ -88,17 +97,30 @@ public:
     return m_belt;
   }
 
+  /// The ships of _playerId's Miners in the sector now, in the order the Miners were made: none for a player who is not
+  /// connected, and none for a Miner waiting to come back.
+  [[nodiscard]] std::vector<EntityId> MinerShips(const PlayerId& _playerId) const;
+
+  /// Gives _order to the Miner flying as _shipId, for _playerId, from the next tick on (MinerWork::SetOrder). False, changing
+  /// nothing, unless the ship is in the sector, is a Miner, is _playerId's, and the order is a DockOrder or a MineOrder on a
+  /// rock in the belt.
+  [[nodiscard]] bool OrderMiner(const PlayerId& _playerId, EntityId _shipId, const Order& _order);
+
+  /// The ore in _playerId's stockpile; 0 for a player the server has never seen.
+  [[nodiscard]] std::uint32_t StockpileOre(const PlayerId& _playerId) const;
+
   /// What a checkpoint keeps, between ticks: the tick, every player who has said Hello (connected or not, ordered by id) with
-  /// their Frigate, every drone in the order it was added, and the belt. Shots in flight, sensor state and entity ids are not
-  /// kept.
+  /// their Frigate, their stockpile and their Miners, every drone in the order it was added, and the belt. Shots in flight,
+  /// sensor state and entity ids are not kept.
   [[nodiscard]] WorldRecord Capture() const;
 
   /// Takes up a world Capture made, on a server that has its drones and no connection yet. The tick goes on from the
-  /// world's. Every player in it is known and absent until their Hello. The first drones get the first records, as many as
-  /// both have: each is back where it was, as it was, on its patrol from the point nearest it (its order is not kept), or
-  /// waiting to come back. A drone with no record keeps its fresh start, and a record with no drone is dropped. A countdown
-  /// is held to the respawn time it counts down from. The belt is the world's, on the world's tick: its rocks are where they
-  /// were and it refills on the same schedule, and a player connected now is sent the whole of it in their next snapshot.
+  /// world's. Every player in it is known and absent until their Hello, when their Miners come back as they were and go on
+  /// with their work. The first drones get the first records, as many as both have: each is back where it was, as it was, on
+  /// its patrol from the point nearest it (its order is not kept), or waiting to come back. A drone with no record keeps its
+  /// fresh start, and a record with no drone is dropped. A countdown is held to the respawn time it counts down from. The
+  /// belt is the world's, on the world's tick: its rocks are where they were and it refills on the same schedule, and a
+  /// player connected now is sent the whole of it in their next snapshot.
   void Restore(const WorldRecord& _world);
 
 private:
@@ -138,6 +160,15 @@ private:
     SensorCoverage coverage;
   };
 
+  /// One of a player's Miners.
+  struct Miner
+  {
+    EntityId shipId = 0;           // 0 while destroyed and waiting to come back
+    MinerWork work;                // its order, phase and hold, kept while it is destroyed
+    Neuron::WorldVector lostWorld; // where it was destroyed
+    std::uint32_t returnTick = 0;  // while destroyed, the tick it comes back on
+  };
+
   /// A connection that has not yet said Hello, and what Connect asked for a player who turns out to be new.
   struct PendingConnection
   {
@@ -161,6 +192,9 @@ private:
     SectorEvents events;                                 // what this player's side sensed since the last snapshot
     BeltEvents beltEvents;                               // what happened to the belt since the last snapshot
     bool beltSent = false;                               // the whole belt went in a snapshot; from then on only what changes
+    std::array<Miner, MINERS_PER_PLAYER> miners;
+    std::uint32_t stockpileOre = 0;
+    bool stockpileSent = false; // the stockpile as it is now went to the player; cleared by every delivery
   };
 
   void ReadCommands();
@@ -175,10 +209,20 @@ private:
   EntityId ReturnFrigate(Pilot& _pilot, const ShipRecord& _kept);
   /// _drone takes up _kept, from Restore.
   void RestoreDrone(Drone& _drone, const ShipRecord& _kept);
+  /// _pilot's Miner _minerIndex arrives at its dock point with full hull and shield, docked, a new entity.
+  void ArriveMiner(Pilot& _pilot, std::size_t _minerIndex);
+  /// _pilot's Miner _minerIndex takes up _kept on the player's return: its work, and its ship where it was, arriving by FTL
+  /// jump there, or its countdown to come back if it was destroyed.
+  void ReturnMiner(Pilot& _pilot, std::size_t _minerIndex, const MinerRecord& _kept);
+  /// Every Miner in the sector works out its tick from where it stands: what it cuts and unloads, and how it flies. Deliveries
+  /// go into their owner's stockpile.
+  [[nodiscard]] std::vector<std::pair<EntityId, ShipCommand>> WorkMiners();
   /// What is kept of a ship in the sector now.
   [[nodiscard]] static ShipRecord RecordOf(const Ship& _ship) noexcept;
   /// What is kept of a connected player.
   [[nodiscard]] PlayerRecord RecordOf(const Pilot& _pilot) const;
+  /// The connected player _playerId, if they are.
+  [[nodiscard]] const Pilot* FindPilot(const PlayerId& _playerId) const noexcept;
   [[nodiscard]] Ship& ShipWithId(EntityId _id) noexcept;
   [[nodiscard]] Ship* FindShip(EntityId _id) noexcept;
   [[nodiscard]] const Ship* FindShip(EntityId _id) const noexcept;

@@ -124,6 +124,45 @@ public:
     Assert::AreEqual(120, client.Rocks()[0].oreLeft);
   }
 
+  TEST_METHOD(TheClientKeepsTheStockpileAndItsOwnMiners)
+  {
+    Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();
+    Game::FlightClient client(std::move(pair.client));
+    Assert::IsFalse(client.StockpileOre().has_value());
+
+    Game::WorldSnapshot snapshot;
+    snapshot.tick = 3;
+    Game::SensedShip ownMiner;
+    ownMiner.id = 4;
+    ownMiner.shipClass = Game::ShipClass::Miner;
+    ownMiner.ownedByYou = true;
+    ownMiner.mining = true;
+    ownMiner.cargoOre = 42;
+    ownMiner.minerPhase = Game::MinerPhase::Mining;
+    Game::SensedShip otherMiner;
+    otherMiner.id = 7;
+    otherMiner.shipClass = Game::ShipClass::Miner;
+    Game::SensedShip ownFrigate;
+    ownFrigate.id = 2;
+    ownFrigate.ownedByYou = true;
+    snapshot.ships = {ownFrigate, ownMiner, otherMiner};
+    Assert::IsTrue(pair.server->Send(Game::Encode(snapshot)));
+    Assert::IsTrue(pair.server->Send(Game::Encode(Game::Stockpile{250})));
+
+    Game::WorldSnapshot arrived;
+    Assert::IsTrue(client.Receive(arrived));
+    Assert::AreEqual(std::size_t{1}, client.OwnMiners().size());
+    Assert::AreEqual(4u, client.OwnMiners()[0].id);
+    Assert::AreEqual(42, static_cast<int>(client.OwnMiners()[0].cargoOre));
+    Assert::IsTrue(client.OwnMiners()[0].minerPhase == Game::MinerPhase::Mining);
+    Assert::IsFalse(client.StockpileOre().has_value()); // it follows the snapshot, and has not been read yet
+
+    // A stockpile on its own is kept, and the client says there is no snapshot.
+    Assert::IsFalse(client.Receive(arrived));
+    Assert::IsTrue(client.IsConnected());
+    Assert::AreEqual(250u, client.StockpileOre().value_or(0u));
+  }
+
   TEST_METHOD(AMalformedSnapshotClosesTheConnection)
   {
     Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();

@@ -81,13 +81,20 @@ struct TestPilot
     Assert::IsTrue(transport->Send(Game::Encode(_command)));
   }
 
-  /// Every snapshot that has arrived, oldest first. Fails the test on anything else, or if nothing has arrived.
+  /// Every snapshot that has arrived, oldest first, passing over the stockpile. Fails the test on anything else, or if nothing
+  /// has arrived.
   [[nodiscard]] std::vector<Game::WorldSnapshot> Drain() const
   {
     std::vector<Game::WorldSnapshot> snapshots;
     std::vector<std::byte> message;
     while (transport->Receive(message))
     {
+      if (Game::KindOf(message) == Game::MessageKind::Stockpile)
+      {
+        Game::Stockpile stockpile;
+        Assert::IsTrue(Game::Decode(message, stockpile));
+        continue;
+      }
       Assert::IsTrue(Game::Decode(message, snapshots.emplace_back()));
     }
     Assert::IsFalse(snapshots.empty());
@@ -113,6 +120,16 @@ void TickTimes(Game::FlightServer& _server, int _ticks)
   {
     _server.Tick();
   }
+}
+
+/// A player's ships in the sector: their Frigate and their Miners (ADR-024).
+constexpr std::size_t SHIPS_PER_PLAYER = 1 + Game::MINERS_PER_PLAYER;
+
+/// The arrival of _shipId in _snapshot, if there is one.
+[[nodiscard]] const Game::ShipArrived* ArrivalOf(const Game::WorldSnapshot& _snapshot, Game::EntityId _shipId)
+{
+  const auto arrived = std::ranges::find(_snapshot.arrived, _shipId, &Game::ShipArrived::shipId);
+  return arrived != _snapshot.arrived.end() ? &*arrived : nullptr;
 }
 
 /// The ship with _id in _snapshot, if the player's sensors reach it.
@@ -356,9 +373,9 @@ public:
   {
     Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
     const TestPilot pilot(server);
-    Assert::AreEqual(std::size_t{0}, server.ShipCount()); // the Hello is read in the next tick, and the ship arrives in it
+    Assert::AreEqual(std::size_t{0}, server.ShipCount()); // the Hello is read in the next tick, and the ships arrive in it
     server.Tick();
-    Assert::AreEqual(std::size_t{1}, server.ShipCount());
+    Assert::AreEqual(SHIPS_PER_PLAYER, server.ShipCount());
     const Game::WorldSnapshot snapshot = pilot.Latest();
     Assert::AreEqual(1u, snapshot.tick);
     Assert::AreEqual(0u, snapshot.lastAppliedSequence);
@@ -367,8 +384,8 @@ public:
     Assert::IsTrue(snapshot.ownShip.facing == Game::SHIP_START_FACING);
     Assert::AreEqual(0.0f, snapshot.ownShip.speedTilesPerSecond);
 
-    // The own ship is among the sensed ships too, as a Frigate of the players' side at full strength.
-    Assert::AreEqual(std::size_t{1}, snapshot.ships.size());
+    // The own ship is among the sensed ships too, as a Frigate of the players' side at full strength, with the player's Miners.
+    Assert::AreEqual(SHIPS_PER_PLAYER, snapshot.ships.size());
     const Game::SensedShip& own = snapshot.ships[0];
     Assert::AreEqual(snapshot.ownShipId, own.id);
     Assert::AreEqual(Game::PLAYER_FACTION, own.faction);
@@ -389,8 +406,8 @@ public:
     const Game::WorldSnapshot secondSnapshot = second.Latest();
     Assert::IsTrue(firstSnapshot.ownShipId != secondSnapshot.ownShipId);
     // Allies share their sensors, so the players' ships always see each other.
-    Assert::AreEqual(std::size_t{2}, firstSnapshot.ships.size());
-    Assert::AreEqual(std::size_t{2}, secondSnapshot.ships.size());
+    Assert::AreEqual(2 * SHIPS_PER_PLAYER, firstSnapshot.ships.size());
+    Assert::AreEqual(2 * SHIPS_PER_PLAYER, secondSnapshot.ships.size());
   }
 
   TEST_METHOD(APlayersShipTakesTheFactionItConnectedWith)
@@ -414,15 +431,20 @@ public:
     const TestPilot allyOne(allies, NEAR_WORLD, 3);
     const TestPilot allyTwo(allies, FAR_WORLD, 3);
     allies.Tick();
-    Assert::AreEqual(std::size_t{2}, allyOne.Latest().ships.size());
-    Assert::AreEqual(std::size_t{2}, allyTwo.Latest().ships.size());
+    const Game::WorldSnapshot allyOneSnapshot = allyOne.Latest();
+    const Game::WorldSnapshot allyTwoSnapshot = allyTwo.Latest();
+    Assert::IsNotNull(Sensed(allyOneSnapshot, allyTwoSnapshot.ownShipId));
+    Assert::IsNotNull(Sensed(allyTwoSnapshot, allyOneSnapshot.ownShipId));
 
+    // The rivals' Miners are docked side by side, and see each other; their Frigates, far from the dock and each other, do not.
     Game::FlightServer rivals(1, Game::ZoneKind::PvP, NoSafeZones());
     const TestPilot rivalOne(rivals, NEAR_WORLD, 3);
     const TestPilot rivalTwo(rivals, FAR_WORLD, 4);
     rivals.Tick();
-    Assert::AreEqual(std::size_t{1}, rivalOne.Latest().ships.size());
-    Assert::AreEqual(std::size_t{1}, rivalTwo.Latest().ships.size());
+    const Game::WorldSnapshot rivalOneSnapshot = rivalOne.Latest();
+    const Game::WorldSnapshot rivalTwoSnapshot = rivalTwo.Latest();
+    Assert::IsNull(Sensed(rivalOneSnapshot, rivalTwoSnapshot.ownShipId));
+    Assert::IsNull(Sensed(rivalTwoSnapshot, rivalOneSnapshot.ownShipId));
   }
 
   TEST_METHOD(PlayersOfAnyFactionsFightInPvP)
@@ -613,9 +635,9 @@ public:
     server.Tick();
     Assert::IsFalse(rogue.transport->IsOpen());
     server.Tick();
-    Assert::AreEqual(std::size_t{1}, server.ShipCount());
+    Assert::AreEqual(SHIPS_PER_PLAYER, server.ShipCount());
     Assert::IsTrue(honest.transport->IsOpen());
-    Assert::AreEqual(std::size_t{1}, honest.Latest().ships.size());
+    Assert::AreEqual(SHIPS_PER_PLAYER, honest.Latest().ships.size());
   }
 
   TEST_METHOD(APilotWhoLeavesTakesTheirShip)
@@ -636,9 +658,9 @@ public:
     const std::vector<Neuron::WorldVector> patrolWorld = {{Game::SHIP_START_WORLD.x, Game::SHIP_START_WORLD.y + 12.0f},
                                                           {Game::SHIP_START_WORLD.x, Game::SHIP_START_WORLD.y + 16.0f}};
     const Game::EntityId droneId = server.AddDrone(patrolWorld);
-    Assert::AreEqual(std::size_t{1}, server.ShipCount()); // the player's arrives in the tick that reads its Hello
+    Assert::AreEqual(std::size_t{1}, server.ShipCount()); // the player's arrive in the tick that reads its Hello
     server.Tick();
-    Assert::AreEqual(std::size_t{2}, server.ShipCount());
+    Assert::AreEqual(1 + SHIPS_PER_PLAYER, server.ShipCount());
     const Game::WorldSnapshot first = pilot.Latest();
     Assert::IsTrue(droneId != first.ownShipId);
     const Game::SensedShip* drone = Sensed(first, droneId);
@@ -721,24 +743,25 @@ public:
     TickTimes(server, 3 * 60);
     (void)pilot.Drain();
 
-    // Back on its patrol, and no longer firing.
-    int droneShots = 0;
+    // No longer after the Frigate: not firing at it, and back by its patrol, where it may turn on the player's Miners, docked
+    // within its reach with no safe zone round them.
+    int droneHits = 0;
     for (int tick = 0; tick < 10 * 60; ++tick)
     {
       server.Tick();
       for (const Game::WorldSnapshot& late : pilot.Drain())
       {
         snapshot = late;
-        for (const Game::ShotFired& shot : late.shotsFired)
+        for (const Game::ShotEnded& shot : late.shotsEnded)
         {
-          droneShots += shot.shooterId == droneId ? 1 : 0;
+          droneHits += shot.targetId == snapshot.ownShipId ? 1 : 0;
         }
       }
     }
-    Assert::AreEqual(0, droneShots);
+    Assert::AreEqual(0, droneHits);
     const Game::SensedShip* drone = Sensed(snapshot, droneId);
     Assert::IsNotNull(drone);
-    Assert::IsTrue(drone->positionWorld.y >= NEAR_PATROL[0].y - 1.0f);
+    Assert::IsTrue(drone->positionWorld.y >= Game::SHIP_START_WORLD.y);
   }
   TEST_METHOD(AShotDamagesTheDroneItStrikes)
   {
@@ -776,7 +799,7 @@ public:
       hits += ended.targetId == droneId ? 1 : 0;
     }
     Assert::AreEqual(6, hits);
-    Assert::AreEqual(std::size_t{1}, server.ShipCount());
+    Assert::AreEqual(SHIPS_PER_PLAYER, server.ShipCount());
 
     // Ten seconds on, a new drone arrives at the start of the same patrol.
     const std::uint32_t destroyedTick = destroyed.tick;
@@ -850,9 +873,10 @@ public:
     const Game::WorldSnapshot first = pilot.Latest();
     Assert::AreEqual(ARRIVAL_WORLD.x, first.ownShip.positionWorld.x);
     Assert::AreEqual(ARRIVAL_WORLD.y, first.ownShip.positionWorld.y);
-    Assert::AreEqual(std::size_t{1}, first.arrived.size());
-    Assert::AreEqual(ARRIVAL_WORLD.x, first.arrived[0].positionWorld.x);
-    Assert::AreEqual(ARRIVAL_WORLD.y, first.arrived[0].positionWorld.y);
+    const Game::ShipArrived* arrived = ArrivalOf(first, first.ownShipId);
+    Assert::IsNotNull(arrived);
+    Assert::AreEqual(ARRIVAL_WORLD.x, arrived->positionWorld.x);
+    Assert::AreEqual(ARRIVAL_WORLD.y, arrived->positionWorld.y);
     server.AddDrone(NEAR_PATROL);
 
     std::vector<Game::WorldSnapshot> snapshots =
@@ -863,9 +887,10 @@ public:
     Assert::IsTrue(back.ownShipId > first.ownShipId);
     Assert::AreEqual(ARRIVAL_WORLD.x, back.ownShip.positionWorld.x);
     Assert::AreEqual(ARRIVAL_WORLD.y, back.ownShip.positionWorld.y);
-    Assert::AreEqual(std::size_t{1}, back.arrived.size());
-    Assert::AreEqual(ARRIVAL_WORLD.x, back.arrived[0].positionWorld.x);
-    Assert::AreEqual(ARRIVAL_WORLD.y, back.arrived[0].positionWorld.y);
+    arrived = ArrivalOf(back, back.ownShipId);
+    Assert::IsNotNull(arrived);
+    Assert::AreEqual(ARRIVAL_WORLD.x, arrived->positionWorld.x);
+    Assert::AreEqual(ARRIVAL_WORLD.y, arrived->positionWorld.y);
   }
 
   TEST_METHOD(AlliesInPvEPassThroughEachOther)
@@ -1075,7 +1100,9 @@ public:
     Assert::IsTrue(zones.InSafeZone(snapshot.ownShip.positionWorld));
     Assert::IsTrue(shotsOutside > 0); // it was being attacked until the zone
 
-    // Inside, it is left alone; the drone goes back to its patrol, which is within its leash of the player all the while.
+    // Inside, it is left alone. The drone turns on what it can still reach, the player's Miners docked at the start, outside
+    // the zone and within its leash, so where it goes is theirs to say; that it goes back to its patrol with nothing left to
+    // chase is the leash test's.
     pilot.Send(ALL_STOP);
     TickTimes(server, 60);
     (void)pilot.Drain();
@@ -1086,16 +1113,13 @@ public:
       for (const Game::WorldSnapshot& late : pilot.Drain())
       {
         snapshot = late;
-        for (const Game::ShotFired& shot : late.shotsFired)
+        for (const Game::ShotEnded& shot : late.shotsEnded)
         {
-          shotsInside += shot.shooterId == droneId ? 1 : 0;
+          shotsInside += shot.targetId == snapshot.ownShipId ? 1 : 0;
         }
       }
     }
     Assert::AreEqual(0, shotsInside);
-    const Game::SensedShip* drone = Sensed(snapshot, droneId);
-    Assert::IsNotNull(drone);
-    Assert::IsTrue(drone->positionWorld.y >= NEAR_PATROL[0].y - 1.0f);
   }
 
   TEST_METHOD(ShotsAndShipsPassThroughAShipInASafeZone)
@@ -1240,7 +1264,7 @@ public:
 
     Assert::IsTrue(silent->Send(Game::Encode(Game::Hello{Game::FLIGHT_PROTOCOL_VERSION, NewTestPlayerId()})));
     server.Tick();
-    Assert::AreEqual(std::size_t{1}, server.ShipCount());
+    Assert::AreEqual(SHIPS_PER_PLAYER, server.ShipCount());
     Assert::IsTrue(silent->Receive(message));
     Game::WorldSnapshot snapshot;
     Assert::IsTrue(Game::Decode(message, snapshot));
@@ -1266,12 +1290,12 @@ public:
     TestPilot pilot(server);
     const TestPilot honest(server);
     server.Tick();
-    Assert::AreEqual(std::size_t{2}, server.ShipCount());
+    Assert::AreEqual(2 * SHIPS_PER_PLAYER, server.ShipCount());
     Assert::IsTrue(pilot.transport->Send(Game::Encode(Game::Hello{Game::FLIGHT_PROTOCOL_VERSION, pilot.playerId})));
     server.Tick();
     Assert::IsFalse(pilot.transport->IsOpen());
     server.Tick();
-    Assert::AreEqual(std::size_t{1}, server.ShipCount());
+    Assert::AreEqual(SHIPS_PER_PLAYER, server.ShipCount());
     Assert::IsTrue(honest.transport->IsOpen());
   }
 
@@ -1300,7 +1324,7 @@ public:
     server.Tick();
     Assert::IsFalse(impostor.transport->IsOpen());
     Assert::IsTrue(first.transport->IsOpen());
-    Assert::AreEqual(std::size_t{1}, server.ShipCount());
+    Assert::AreEqual(SHIPS_PER_PLAYER, server.ShipCount());
     first.Send(FULL_AHEAD);
     TickTimes(server, 10);
     Assert::IsTrue(first.Latest().ownShip.speedTilesPerSecond > 0.0f);
@@ -1333,9 +1357,11 @@ public:
     server.Tick();
     const Game::WorldSnapshot back = pilot->Latest();
     Assert::IsTrue(back.ownShipId != 0 && back.ownShipId != left.ownShipId);
-    Assert::AreEqual(std::size_t{1}, back.arrived.size());
-    Assert::AreEqual(kept.flight.positionWorld.x, back.arrived[0].positionWorld.x);
-    Assert::AreEqual(kept.flight.positionWorld.y, back.arrived[0].positionWorld.y);
+    Assert::AreEqual(SHIPS_PER_PLAYER, back.arrived.size()); // the Miners come back with it
+    const Game::ShipArrived* arrived = ArrivalOf(back, back.ownShipId);
+    Assert::IsNotNull(arrived);
+    Assert::AreEqual(kept.flight.positionWorld.x, arrived->positionWorld.x);
+    Assert::AreEqual(kept.flight.positionWorld.y, arrived->positionWorld.y);
     Assert::IsTrue(back.ownShip.facing == kept.flight.facing);
     Assert::AreEqual(kept.flight.speedTilesPerSecond, back.ownShip.speedTilesPerSecond); // flying on at the speed it had
     Assert::AreEqual(FACTION, Sensed(back, back.ownShipId)->faction);

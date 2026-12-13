@@ -26,7 +26,8 @@ inline constexpr float ROCK_RADIUS_LARGE_TILES = 1.26f;  // Asteroid-Large is 57
 inline constexpr float ROCK_RADIUS_MEDIUM_TILES = 0.86f; // Asteroid-Medium is 39 px wide
 inline constexpr float ROCK_RADIUS_SMALL_TILES = 0.40f;  // Asteroid-Small is 18 px wide
 
-// The Miners (§4), for step 3: here so the belt and its ships are tuned in one place.
+// The Miners (§4): here so the belt and its ships are tuned in one place.
+inline constexpr int MINERS_PER_PLAYER = 2; // each player owns this many, made with their profile (§0, 4)
 inline constexpr float MINER_HULL = 60.0f;
 inline constexpr float MINER_SHIELD = 20.0f;
 inline constexpr int MINER_CAPACITY = 100;        // ore a Miner's hold carries before it hauls it home

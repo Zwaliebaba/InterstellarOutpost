@@ -46,7 +46,8 @@ template <typename T> [[nodiscard]] bool ReadEnum(Neuron::ByteReader& _reader, s
 
 constexpr std::uint8_t THROTTLE_INPUT_COUNT = 3;
 constexpr std::uint8_t TURN_INPUT_COUNT = 3;
-constexpr std::uint8_t SHIP_CLASS_COUNT = 2;
+constexpr std::uint8_t SHIP_CLASS_COUNT = 3;
+constexpr std::uint8_t MINER_PHASE_COUNT = 4;
 constexpr std::uint8_t SHOT_END_REASON_COUNT = 5;
 constexpr std::uint8_t HIT_KIND_COUNT = 3;
 constexpr std::uint8_t MAX_PERCENT = 100;
@@ -119,7 +120,9 @@ void WriteVector(Neuron::ByteWriter& _writer, Neuron::WorldVector _vector)
          ReadEnum(_reader, SHIP_CLASS_COUNT, _outShip.shipClass) && ReadPercent(_reader, _outShip.hullPercent) &&
          ReadPercent(_reader, _outShip.shieldPercent) && ReadVector(_reader, _outShip.positionWorld) &&
          ReadVector(_reader, _outShip.velocityTilesPerSecond) && ReadFacing(_reader, _outShip.facing) &&
-         _reader.ReadBool(_outShip.thrusting);
+         _reader.ReadBool(_outShip.thrusting) && _reader.ReadBool(_outShip.ownedByYou) && _reader.ReadBool(_outShip.mining) &&
+         _reader.ReadUint8(_outShip.cargoOre) && _outShip.cargoOre <= MINER_CAPACITY &&
+         ReadEnum(_reader, MINER_PHASE_COUNT, _outShip.minerPhase);
 }
 
 [[nodiscard]] bool ReadShotFired(Neuron::ByteReader& _reader, ShotFired& _outShot) noexcept
@@ -274,6 +277,10 @@ EncodedShip EncodeShip(const SensedShip& _ship)
   WriteVector(writer, _ship.velocityTilesPerSecond);
   WriteDirection(writer, _ship.facing);
   writer.WriteBool(_ship.thrusting);
+  writer.WriteBool(_ship.ownedByYou);
+  writer.WriteBool(_ship.mining);
+  writer.WriteUint8(_ship.cargoOre);
+  writer.WriteUint8(static_cast<std::uint8_t>(_ship.minerPhase));
   EncodedShip encoded{};
   std::ranges::copy_n(writer.Bytes().begin(), static_cast<std::ptrdiff_t>(SENSED_SHIP_BYTES), encoded.begin());
   return encoded;
@@ -382,6 +389,14 @@ std::vector<std::byte> Encode(const WorldSnapshot& _snapshot, std::span<const En
   return writer.TakeBytes();
 }
 
+std::vector<std::byte> Encode(const Stockpile& _stockpile)
+{
+  Neuron::ByteWriter writer;
+  writer.WriteUint8(static_cast<std::uint8_t>(MessageKind::Stockpile));
+  writer.WriteUint32(_stockpile.ore);
+  return writer.TakeBytes();
+}
+
 std::optional<MessageKind> KindOf(std::span<const std::byte> _message) noexcept
 {
   if (_message.empty())
@@ -389,7 +404,7 @@ std::optional<MessageKind> KindOf(std::span<const std::byte> _message) noexcept
     return std::nullopt;
   }
   const auto kind = static_cast<std::uint8_t>(_message.front());
-  if (kind < static_cast<std::uint8_t>(MessageKind::ShipCommand) || kind > static_cast<std::uint8_t>(MessageKind::Hello))
+  if (kind < static_cast<std::uint8_t>(MessageKind::ShipCommand) || kind > static_cast<std::uint8_t>(MessageKind::Stockpile))
   {
     return std::nullopt;
   }
@@ -445,6 +460,18 @@ bool Decode(std::span<const std::byte> _message, WorldSnapshot& _outSnapshot)
     return false;
   }
   _outSnapshot = std::move(snapshot);
+  return true;
+}
+
+bool Decode(std::span<const std::byte> _message, Stockpile& _outStockpile) noexcept
+{
+  Neuron::ByteReader reader(_message);
+  Stockpile stockpile;
+  if (!ReadKind(reader, MessageKind::Stockpile) || !reader.ReadUint32(stockpile.ore) || !reader.IsComplete())
+  {
+    return false;
+  }
+  _outStockpile = stockpile;
   return true;
 }
 

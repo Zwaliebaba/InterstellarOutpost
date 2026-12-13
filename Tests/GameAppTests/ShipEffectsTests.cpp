@@ -25,6 +25,7 @@ public:
   {
     Assert::IsTrue(Game::EffectSizeName(Game::ShipClass::Frigate) == "Small");
     Assert::IsTrue(Game::EffectSizeName(Game::ShipClass::Destroyer) == "Medium");
+    Assert::IsTrue(Game::EffectSizeName(Game::ShipClass::Miner) == "Small");
     for (std::size_t index = 0; index < Game::SHIP_CLASSES.size(); ++index)
     {
       Assert::AreEqual(index, static_cast<std::size_t>(Game::SHIP_CLASSES[index])); // indexable by ShipClass

@@ -8,6 +8,7 @@
 #include "FlightServer.h"
 #include "FlightTuning.h"
 #include "LoopbackTransport.h"
+#include "Mining.h"
 #include "QuicApi.h"
 #include "QuicClientTransport.h"
 #include "QuicListener.h"
@@ -23,6 +24,7 @@
 #include <iomanip>
 #include <memory>
 #include <ostream>
+#include <span>
 #include <sstream>
 #include <string>
 #include <system_error>
@@ -222,7 +224,29 @@ struct QuicLink
 constexpr std::string_view CSV_HEADER =
   "sessions,layout,transport,ticks,tick_p50_us,tick_p99_us,ticks_per_16_7ms_at_p99,snapshot_bytes_per_session_per_s,"
   "ships_sensed_per_snapshot,client_decode_p50_us,server_cpu_percent_of_core,checkpoint_tick_p50_us,checkpoint_tick_p99_us,"
-  "checkpoint_encode_p50_ms,checkpoint_write_p50_ms,checkpoint_write_p99_ms,checkpoint_bytes,checkpoints_skipped";
+  "checkpoint_encode_p50_ms,checkpoint_write_p50_ms,checkpoint_write_p99_ms,checkpoint_bytes,checkpoints_skipped,miners";
+
+/// Sends every docked session's Miners to the rock nearest the dock, once each session is in the sector. True when every
+/// session's Miners have their order.
+[[nodiscard]] bool OrderMinersToMine(FlightServer& _server, std::span<const PlayerId> _playerIds)
+{
+  const Rock* rock = NearestRock(_server.Belt().Rocks(), SHIP_START_WORLD, _server.CurrentTick());
+  if (rock == nullptr)
+  {
+    return false;
+  }
+  bool allOrdered = true;
+  for (const PlayerId& playerId : _playerIds)
+  {
+    const std::vector<EntityId> minerIds = _server.MinerShips(playerId);
+    allOrdered = allOrdered && !minerIds.empty();
+    for (const EntityId minerId : minerIds)
+    {
+      static_cast<void>(_server.OrderMiner(playerId, minerId, MineOrder{rock->id}));
+    }
+  }
+  return allOrdered;
+}
 
 /// A folder of its own under the system's temporary folder for the run's world file, removed with everything in it when
 /// the run ends, however it ends.
@@ -278,11 +302,19 @@ private:
 std::optional<MeasureOptions> ParseMeasureArguments(std::span<const std::wstring_view> _arguments)
 {
   const auto flag = std::ranges::find(_arguments, std::wstring_view(L"--measure"));
-  if (flag == _arguments.end() || _arguments.end() - flag != 5)
+  if (flag == _arguments.end() || (_arguments.end() - flag != 5 && _arguments.end() - flag != 6))
   {
     return std::nullopt;
   }
   MeasureOptions options;
+  if (_arguments.end() - flag == 6)
+  {
+    if (flag[5] != L"mining")
+    {
+      return std::nullopt;
+    }
+    options.mining = true;
+  }
   if (!ParseCount(flag[1], MAX_SESSIONS, options.sessions) || !ParseCount(flag[4], MAX_SECONDS, options.seconds))
   {
     return std::nullopt;
@@ -350,6 +382,7 @@ int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std
   std::uint64_t arrivalState = ARRIVAL_SEED;
   std::vector<Neuron::CountingTransport*> serverEnds;
   std::vector<std::unique_ptr<SimulatedSession>> sessions;
+  std::vector<PlayerId> playerIds;
   for (int index = 0; index < _options.sessions; ++index)
   {
     std::unique_ptr<Neuron::Transport> serverEnd;
@@ -373,9 +406,11 @@ int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std
     const float x = areaWorld.minX + NextUnit(arrivalState) * (areaWorld.maxX - areaWorld.minX);
     const float y = areaWorld.minY + NextUnit(arrivalState) * (areaWorld.maxY - areaWorld.minY);
     server.Connect(std::move(counted), {x, y}, SessionFaction(_options.layout, index));
-    sessions.push_back(
-      std::make_unique<SimulatedSession>(std::move(clientEnd), PILOT_SEED_BASE + static_cast<std::uint64_t>(index), areaWorld));
+    const std::uint64_t pilotSeed = PILOT_SEED_BASE + static_cast<std::uint64_t>(index);
+    sessions.push_back(std::make_unique<SimulatedSession>(std::move(clientEnd), pilotSeed, areaWorld));
+    playerIds.push_back(SimulatedSession::SessionPlayerId(pilotSeed));
   }
+  bool minersOrdered = !_options.mining;
 
   const auto allConnected = [&sessions]
   { return std::ranges::all_of(sessions, [](const std::unique_ptr<SimulatedSession>& _session) { return _session->IsConnected(); }); };
@@ -427,6 +462,10 @@ int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std
     }
     server.Tick();
     const auto stop = std::chrono::steady_clock::now();
+    if (!minersOrdered)
+    {
+      minersOrdered = OrderMinersToMine(server, playerIds);
+    }
     if (tick >= WARM_UP_TICKS)
     {
       tickNs.Add(std::chrono::duration_cast<std::chrono::nanoseconds>(stop - start).count());
@@ -484,6 +523,7 @@ int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std
 
   const std::string_view layout = LayoutName(_options.layout);
   const std::string_view transport = TransportName(_options.transport);
+  const std::string_view miners = _options.mining ? "mining" : "docked";
   _out << "sessions=" << _options.sessions << " layout=" << layout << " transport=" << transport << " ticks=" << measuredTicks
        << " tick_p50_us=" << Fixed(tickP50Us, 1) << " tick_p99_us=" << Fixed(tickP99Us, 1)
        << " ticks_per_16.7ms_at_p99=" << Fixed(ticksPerFramePerP99, 1)
@@ -492,7 +532,7 @@ int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std
        << " server_cpu_percent_of_core=" << serverCpuPercent << " checkpoint_tick_p50_us=" << Fixed(checkpointTickP50Us, 1)
        << " checkpoint_tick_p99_us=" << Fixed(checkpointTickP99Us, 1) << " checkpoint_encode_p50_ms=" << Fixed(checkpointEncodeP50Ms, 3)
        << " checkpoint_write_p50_ms=" << Fixed(checkpointWriteP50Ms, 3) << " checkpoint_write_p99_ms=" << Fixed(checkpointWriteP99Ms, 3)
-       << " checkpoint_bytes=" << checkpoints.lastBytes << " checkpoints_skipped=" << checkpoints.skipped << "\n";
+       << " checkpoint_bytes=" << checkpoints.lastBytes << " checkpoints_skipped=" << checkpoints.skipped << " miners=" << miners << "\n";
 
   const bool newFile = !std::filesystem::exists(_csvPath);
   std::ofstream csv(_csvPath, std::ios::app);
@@ -509,7 +549,7 @@ int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std
       << Fixed(tickP99Us, 1) << "," << Fixed(ticksPerFramePerP99, 1) << "," << Fixed(bytesPerSessionPerSecond, 0) << ","
       << Fixed(meanSensed, 1) << "," << Fixed(decodeP50Us, 1) << "," << serverCpuPercent << "," << Fixed(checkpointTickP50Us, 1) << ","
       << Fixed(checkpointTickP99Us, 1) << "," << Fixed(checkpointEncodeP50Ms, 3) << "," << Fixed(checkpointWriteP50Ms, 3) << ","
-      << Fixed(checkpointWriteP99Ms, 3) << "," << checkpoints.lastBytes << "," << checkpoints.skipped << "\n";
+      << Fixed(checkpointWriteP99Ms, 3) << "," << checkpoints.lastBytes << "," << checkpoints.skipped << "," << miners << "\n";
   return csv.good() ? 0 : 1;
 }
 

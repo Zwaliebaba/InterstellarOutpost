@@ -44,6 +44,9 @@
     <ClCompile Include="LaserShotsTests.cpp">
       <Filter>Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="MiningTests.cpp">
+      <Filter>Mining</Filter>
+    </ClCompile>
     <ClCompile Include="OrderPilotTests.cpp">
       <Filter>Orders</Filter>
     </ClCompile>

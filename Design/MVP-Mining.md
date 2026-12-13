@@ -1,6 +1,6 @@
 # MVP 4 — Mine a belt, and keep it
 
-**Status: drafted 2026-12-13 from the owner's answers (§0). The build is planned in five steps (§9), each merged on its own. Step 1 is built: identity and the world store ([ADR-022](ADR/ADR-022-world-store.md)). Step 2 is built: the belt ([ADR-023](ADR/ADR-023-asteroid-belt.md)). The two are merged: the world store keeps the belt.**
+**Status: drafted 2026-12-13 from the owner's answers (§0). The build is planned in five steps (§9), each merged on its own. Step 1 is built: identity and the world store ([ADR-022](ADR/ADR-022-world-store.md)). Step 2 is built: the belt ([ADR-023](ADR/ADR-023-asteroid-belt.md)). The two are merged: the world store keeps the belt. Step 3 is built: the Miners, their orders and the stockpile ([ADR-024](ADR/ADR-024-miners-and-mining.md)).**
 
 The fourth playable build, and the first slice of the outpost game `Design.md` settles as the core of play. The first three MVPs built the pilot's half: flying, fighting, and a server that carries a crowd. This one builds the first piece of the other half. **An asteroid belt drifts past the field. The player orders two Miners to it with the mouse. They cut ore, haul it to the Starbase and add it to a stockpile the HUD shows. The drones can kill them on the way.** And from this build on, **the world is kept**: the stockpile, the ships, the drones and the rocks are as they were when the game last closed.
 
@@ -110,22 +110,30 @@ ADR-022 compared the three candidates. **The server writes one versioned binary 
 
 ---
 
-## 4. Miners and their orders — *proposed*
+## 4. Miners and their orders — *built; [ADR-024](ADR/ADR-024-miners-and-mining.md)*
 
-**The ship.** `ShipClass` gains **`Miner`**, drawn with `Spaceship-Miner` at its 16 facings, in its owner's faction ramp. Its numbers: `MINER_HULL` (60), `MINER_SHIELD` (20), the Frigate's flight model, a collision square of `SHIP_HALF_EXTENT_TILES` (it is 1×, `Design.md` §1), and no gun. Each player owns two, made with their profile, docked at the Starbase.
+**The ship.** `ShipClass` gains **`Miner`**, drawn with `Spaceship-Miner` at its 16 facings with its engine animation, in its owner's faction ramp. Its numbers: `MINER_HULL` (60), `MINER_SHIELD` (20), the Frigate's flight model, a collision square of `SHIP_HALF_EXTENT_TILES` (it is 1×, `Design.md` §1), the small shield, explosion and arrival, and no gun. Each player owns `MINERS_PER_PLAYER` (two), made when the server first sees their id, docked at the Starbase.
 
-**Ownership.** A ship gains an **owner**, a player id, which drones lack. Orders are accepted only from the ship's owner (§5). A player's Miners are their own sensors, alongside the Frigate.
+**Ownership.** A ship's owner is the player id its `Combatant` already carries for the Frigate (step 1); drones have none. Orders are accepted only from the ship's owner (`FlightServer::OrderMiner`; the wire comes in §5). A player's Miners are their own sensors, alongside the Frigate. Ships of one player never damage or ram each other, so a player's Miners and Frigate pass through one another.
 
-**Two new orders** join ADR-011's `Order`:
+**Two new orders** join ADR-011's `Order`, flown by `MinerWork` (`GameLogic/Mining.h`) with `OrderPilot`'s steering. A Miner is always in one of four phases: `Docked`, `ToRock`, `Mining`, `Hauling`.
 
-- **`MineOrder{rock}`.** Fly to within `MINING_RANGE_TILES` (1.5) of the rock and face it. Cut `MINING_ORE_PER_SECOND` (10) into the hold until it holds `MINER_CAPACITY` (100) or the rock is gone. Then fly to the Starbase's **dock point** and unload: the hold is added to the owner's stockpile at once. Then go back to the rock, or, if it is gone, to the nearest rock in the belt. If the belt is empty, wait docked. The Miner shows `Mine_Loop` at its `Gun_D<n>` point while cutting. `SensedShip` gains a `mining` flag for it.
-- **`DockOrder`.** Fly to the dock point, unload whatever is in the hold, and wait there.
+- **`MineOrder{rock}`.** Fly until the rock's edge is within `MINING_RANGE_TILES` (1.5), aiming to stop 0.75 from it, and face it. Cut `MINING_ORE_PER_SECOND` (10), one ore every 6 ticks, into the hold until it holds `MINER_CAPACITY` (100) or the rock is gone. Then fly to its berth at the **dock** and unload: the hold is added to the owner's stockpile at once. Then go back to the rock, or, if it is gone, to the rock nearest the dock. If the belt is empty, wait docked until a rock enters. A rock that goes while the Miner is on its way turns it to the rock nearest it. A Miner cutting holds still; a rock that drifts out of range is closed on again. The Miner shows `Mine_Loop` at its `Gun_D<n>` point while cutting, and `SensedShip` gains a `mining` flag for it.
+- **`DockOrder`.** Fly to the berth from anywhere in the cycle, unload whatever is in the hold, and wait there. A new `MineOrder` sends it out again.
 
-**Flying there.** Both orders use `MoveTo`'s steering, which doesn't path-find (ADR-011). §3's tests keep the haul line clear of stations. A rock drifting across the line pushes a Miner aside and it carries on. A Miner can still stall against a rock, so a Miner that hasn't moved `STALL_TILES` (0.5) in `STALL_TICKS` (180) picks the next-nearest rock. That is the whole of this slice's answer to path-finding.
+**Flying there.** Both orders use `MoveTo`'s steering, which doesn't path-find (ADR-011). §3's tests, and one for each berth, keep the haul line clear of stations. A rock drifting across the line pushes a Miner aside and it carries on. A Miner can still stall against a rock on its way out, so a Miner that hasn't moved `STALL_TILES` (0.5) in `STALL_TICKS` (180) picks the rock nearest it after the one it was flying to. That is the whole of this slice's answer to path-finding.
 
-**The dock point** is the tile in front of the Starbase's east face, `SHIP_START_WORLD`, inside the safe zone. Two Miners there at once are separated by the existing ram rule at walking pace, which only stops them. The step's ADR checks that this doesn't jam, and offsets the second Miner's point if it does.
+**The dock** is in front of the Starbase's east face, inside the safe zone. Ships inside a safe zone pass through each other, so two Miners on one point cannot jam; but on `SHIP_START_WORLD` they would be drawn on top of each other and of the Frigate arriving there. Each Miner has its own **berth** instead, in a row east of `SHIP_START_WORLD`: 2.5 and 5 tiles along x, at (49.5, 25) and (52, 25), shared by every player's Miners. Further east than the start keeps the straight haul from any point of the belt a tile clear of the Starbase.
 
-**Destruction.** A Miner at zero hull explodes with the small explosion and debris in its faction's colours, and its cargo is lost. After `MINER_RESPAWN_TICKS` (900, 15 s) it is back, docked, with full hull and shield and **its order kept**, so a Miner ordered to the belt goes back to it. Drones need no change: a Miner is a ship of another faction, and ADR-011's aggro and leash already cover it.
+**The stockpile** is one number per player, raised on delivery only, and kept with the player.
+
+**Destruction.** A Miner at zero hull explodes with the small explosion and debris in its faction's colours, and its cargo is lost. After `MINER_RESPAWN_TICKS` (900, 15 s) it is back at its berth with full hull and shield and **its order kept**, so a Miner ordered to the belt goes back to it. Drones need no change: a Miner is a ship of another faction, and ADR-011's aggro and leash already cover it.
+
+**Leaving and coming back.** A player's Miners leave the sector with them and come back with them, each where it was, with its phase, order and hold. While their player is away they do nothing.
+
+**Kept.** The world store keeps the stockpile and both Miners: each one's ship as the Frigate's is, its hold, its phase and the rock its order names. A restored server's Miners carry on with their cycle.
+
+**Until step 4,** Debug builds order both Miners to the rock nearest the dock while M is held (ADR-024).
 
 ---
 
@@ -163,15 +171,15 @@ The text is DirectWrite, as ADR-021 settles. The new panel and icon are nine-sli
 
 ---
 
-## 7. What the protocol gains — *proposed*
+## 7. What the protocol gains — *partly built; [ADR-022](ADR/ADR-022-world-store.md), [ADR-023](ADR/ADR-023-asteroid-belt.md), [ADR-024](ADR/ADR-024-miners-and-mining.md)*
 
-`FLIGHT_PROTOCOL_VERSION` is introduced in step 1, at 1 (there was none before). **It stays 1 through the merge of steps 1 and 2**: both were built in this unreleased MVP, so the rock records are part of version 1. From then on it goes up in each step that changes a record.
+`FLIGHT_PROTOCOL_VERSION` is introduced in step 1, at 1 (there was none before). **It stays 1 through the merge of steps 1 and 2**: both were built in this unreleased MVP, so the rock records are part of version 1. **It stays 1 through step 3 as well**, built in the same unreleased MVP: the Miner's fields in `SensedShip` and the `Stockpile` message are part of version 1.
 
 - **`Hello{protocolVersion, playerId}`**, client to server, first. *Built in step 1 ([ADR-022](ADR/ADR-022-world-store.md)).*
 - **`OrderRequest{shipId, order}`**, client to server.
-- **`SensedShip`** gains `owner`, a flag `ownedByYou` (the id itself isn't sent to others), `mining`, and for own Miners their `cargo`.
+- **`SensedShip`** gains a flag `ownedByYou`, set for each player on the ships that are theirs (the owner's id itself is never sent), `mining`, and for own Miners their `cargo` and `phase`. A ship record is 30 bytes. *Built in step 3 ([ADR-024](ADR/ADR-024-miners-and-mining.md)).*
 - **Rocks** (built in step 2, ADR-023): `RockEntered{id, size, ore, entryTick, entryWorld}`, `RockChanged{id, size, ore}`, `RockGone{id}`, and the whole belt in the first snapshot a player gets after their `Hello`, and again in the next one after a restore. `ShotEndReason` gains `Rock`.
-- **`Stockpile{ore}`** for the player, sent when it changes.
+- **`Stockpile{ore}`** for the player: a message of its own, sent after the snapshot of the tick it rose in, and once after their `Hello`. *Built in step 3 ([ADR-024](ADR/ADR-024-miners-and-mining.md)).*
 
 ---
 
@@ -214,7 +222,7 @@ Each step is a PR of its own, merged before the next starts, with its ADR in the
 |---|---|---|
 | 1 — *built; [ADR-022](ADR/ADR-022-world-store.md)* | The profile and `Hello`, `WorldStore` with the engine chosen by measurement, checkpoints, and persisting what exists today (the Frigate, the drones). The refused save. | The riskiest decision and the one everything else writes into. Each later step then persists what it adds, in the same PR. |
 | 2 — *built; [ADR-023](ADR/ADR-023-asteroid-belt.md)* | The belt: rocks, drift, refill, circle blocking on server and client, shrinking, drawing, the placement tests. Rocks persist (the `BeltState` and its encoding, written as `World.dat`'s `BELT` section since the merge of steps 1 and 2). | Server and client, and needs no Miner. Mining can be tested once this exists. |
-| 3 | Miners, ownership, `MineOrder` and `DockOrder`, cargo, the stockpile, destruction and return. Tested through the server with orders given in code. | Needs the belt. The mouse is not needed to prove it works. |
+| 3 — *built; [ADR-024](ADR/ADR-024-miners-and-mining.md)* | Miners, ownership, `MineOrder` and `DockOrder`, cargo, the stockpile, destruction and return. Tested through the server with orders given in code. | Needs the belt. The mouse is not needed to prove it works. |
 | 4 | The mouse: screen to world, picking, selection, the bracket, `OrderRequest` and its validation. | Needs Miners to order. |
 | 5 | The HUD: ore, the Miners panel, the minimap's rocks and Miners. | Client only. Needs step 3's records; can go beside step 4. |
 

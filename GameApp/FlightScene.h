@@ -44,7 +44,7 @@ public:
   FlightScene(const FlightScene&) = delete;
   FlightScene& operator=(const FlightScene&) = delete;
 
-  /// Loads the Frigate, the Destroyer, the laser, the combat effects, every station and the HUD's art from the baked
+  /// Loads the Frigate, the Destroyer, the Miner, the laser, the combat effects, every station and the HUD's art from the baked
   /// sprites folder, checks the art has every tag and slice the scene uses and that each station's footprint matches its
   /// placement, and draws the HUD's fonts for the renderer's current scale.
   [[nodiscard]] bool Load(Neuron::SpriteRenderer& _renderer, const std::filesystem::path& _spritesFolder, std::string& _outError);
@@ -147,6 +147,7 @@ private:
 
   Neuron::SpriteAsset m_shipAsset;
   Neuron::SpriteAsset m_destroyerAsset;
+  Neuron::SpriteAsset m_minerAsset;
   Neuron::SpriteAsset m_damageAsset;
   Neuron::SpriteAsset m_debrisAsset;
   std::array<SizedEffects, SHIP_CLASSES.size()> m_sizedEffects; // by ShipClass

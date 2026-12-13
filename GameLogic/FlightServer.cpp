@@ -59,7 +59,29 @@ constexpr float SEPARATION_MARGIN_TILES = 1.0e-3f;
 /// What the ship's durability starts at, by class.
 [[nodiscard]] Durability FullDurability(ShipClass _shipClass) noexcept
 {
-  return _shipClass == ShipClass::Destroyer ? Durability(DRONE_HULL, DRONE_SHIELD) : Durability(FRIGATE_HULL, FRIGATE_SHIELD);
+  switch (_shipClass)
+  {
+  case ShipClass::Destroyer:
+    return {DRONE_HULL, DRONE_SHIELD};
+  case ShipClass::Miner:
+    return {MINER_HULL, MINER_SHIELD};
+  case ShipClass::Frigate:
+    break;
+  }
+  return {FRIGATE_HULL, FRIGATE_SHIELD};
+}
+
+/// _ore added to _stockpileOre, held at the most a stockpile can count rather than wrapping round.
+[[nodiscard]] std::uint32_t AddOre(std::uint32_t _stockpileOre, int _ore) noexcept
+{
+  const auto ore = static_cast<std::uint32_t>(std::max(_ore, 0));
+  return ore > std::numeric_limits<std::uint32_t>::max() - _stockpileOre ? std::numeric_limits<std::uint32_t>::max() : _stockpileOre + ore;
+}
+
+/// The order a Miner's record keeps: a MineOrder on its rock, or a DockOrder for none.
+[[nodiscard]] Order MinerOrderOf(RockId _orderRockId) noexcept
+{
+  return _orderRockId != 0 ? Order(MineOrder{_orderRockId}) : Order(DockOrder{});
 }
 
 [[nodiscard]] float Dot(Neuron::WorldVector _a, Neuron::WorldVector _b) noexcept
@@ -124,6 +146,11 @@ bool FlightServer::Admit(const PendingConnection& _waiting, const Hello& _hello)
     {
       ReturnFrigate(pilot, kept.frigate);
     }
+    pilot.stockpileOre = kept.stockpileOre;
+    for (std::size_t index = 0; index < pilot.miners.size(); ++index)
+    {
+      ReturnMiner(pilot, index, kept.miners[index]);
+    }
     m_absent.erase(absent);
   }
   else
@@ -131,9 +158,53 @@ bool FlightServer::Admit(const PendingConnection& _waiting, const Hello& _hello)
     pilot.faction = _waiting.faction;
     pilot.arrivalWorld = _waiting.arrivalWorld;
     ArriveFrigate(pilot);
+    for (std::size_t index = 0; index < pilot.miners.size(); ++index)
+    {
+      ArriveMiner(pilot, index);
+    }
   }
   m_pilots.push_back(std::move(pilot));
   return true;
+}
+
+void FlightServer::ArriveMiner(Pilot& _pilot, std::size_t _minerIndex)
+{
+  const EntityId shipId = m_nextEntityId++;
+  const Neuron::WorldVector dockWorld = MinerDockWorld(_minerIndex);
+  m_ships.push_back({shipId,
+                     {_pilot.faction, _pilot.playerId},
+                     ShipClass::Miner,
+                     ShipFlight(dockWorld, SHIP_START_FACING, ShipHalfExtentTiles(ShipClass::Miner)),
+                     FullDurability(ShipClass::Miner),
+                     0,
+                     LASER_COOLDOWN_TICKS});
+  _pilot.miners[_minerIndex].shipId = shipId;
+  m_events.arrived.push_back({0, shipId, dockWorld});
+}
+
+void FlightServer::ReturnMiner(Pilot& _pilot, std::size_t _minerIndex, const MinerRecord& _kept)
+{
+  Miner& miner = _pilot.miners[_minerIndex];
+  miner.work = MinerWork(MinerOrderOf(_kept.orderRockId), _kept.phase, _kept.cargoOre);
+  if (_kept.ship.destroyed)
+  {
+    miner.shipId = 0;
+    miner.lostWorld = _kept.ship.flight.positionWorld;
+    miner.returnTick = m_tick + std::min(_kept.ship.respawnTicks, static_cast<std::uint32_t>(MINER_RESPAWN_TICKS));
+    return;
+  }
+  const EntityId shipId = m_nextEntityId++;
+  Ship ship{shipId,
+            {_pilot.faction, _pilot.playerId},
+            ShipClass::Miner,
+            ShipFlight(_kept.ship.flight, ShipHalfExtentTiles(ShipClass::Miner)),
+            FullDurability(ShipClass::Miner),
+            0,
+            LASER_COOLDOWN_TICKS};
+  ship.durability.Restore(_kept.ship.hull, _kept.ship.shield);
+  m_ships.push_back(ship);
+  miner.shipId = shipId;
+  m_events.arrived.push_back({0, shipId, _kept.ship.flight.positionWorld});
 }
 
 EntityId FlightServer::AddDrone(std::span<const Neuron::WorldVector> _patrolWorld)
@@ -250,12 +321,17 @@ void FlightServer::Tick()
       droneCommands[index] = drone.pilot.NextCommand(ShipWithId(drone.shipId).flight.State(), findShip);
     }
   }
+  const std::vector<std::pair<EntityId, ShipCommand>> minerCommands = WorkMiners();
   for (std::size_t index = 0; index < m_drones.size(); ++index)
   {
     if (m_drones[index].shipId != 0)
     {
       Fly(ShipWithId(m_drones[index].shipId), droneCommands[index], targets);
     }
+  }
+  for (const auto& [shipId, command] : minerCommands)
+  {
+    Fly(ShipWithId(shipId), command, targets);
   }
 
   ResolveRams();
@@ -275,6 +351,32 @@ void FlightServer::Tick()
   }
 }
 
+std::vector<std::pair<EntityId, ShipCommand>> FlightServer::WorkMiners()
+{
+  // Like the drones, each Miner reads the sector as it stood at the start of the tick's flying. What one cuts is gone from
+  // the belt for the next.
+  std::vector<std::pair<EntityId, ShipCommand>> commands;
+  for (Pilot& pilot : m_pilots)
+  {
+    for (std::size_t index = 0; index < pilot.miners.size(); ++index)
+    {
+      Miner& miner = pilot.miners[index];
+      if (miner.shipId == 0)
+      {
+        continue;
+      }
+      const MinerStep step = miner.work.Step(ShipWithId(miner.shipId).flight.State(), MinerDockWorld(index), m_belt, m_tick);
+      if (step.deliveredOre > 0)
+      {
+        pilot.stockpileOre = AddOre(pilot.stockpileOre, step.deliveredOre);
+        pilot.stockpileSent = false;
+      }
+      commands.emplace_back(miner.shipId, step.command);
+    }
+  }
+  return commands;
+}
+
 void FlightServer::ReturnShips()
 {
   for (Pilot& pilot : m_pilots)
@@ -282,6 +384,13 @@ void FlightServer::ReturnShips()
     if (pilot.shipId == 0 && pilot.returnTick <= m_tick)
     {
       ArriveFrigate(pilot);
+    }
+    for (std::size_t index = 0; index < pilot.miners.size(); ++index)
+    {
+      if (pilot.miners[index].shipId == 0 && pilot.miners[index].returnTick <= m_tick)
+      {
+        ArriveMiner(pilot, index);
+      }
     }
   }
   for (Drone& drone : m_drones)
@@ -517,6 +626,21 @@ void FlightServer::RemoveDestroyed()
       pilot->lostWorld = ship.flight.PositionWorld();
       pilot->returnTick = m_tick + RESPAWN_TICKS;
     }
+    if (ship.shipClass == ShipClass::Miner)
+    {
+      // Its cargo is lost with it; its order is kept, and it comes back docked.
+      for (Pilot& pilot : m_pilots)
+      {
+        const auto miner = std::ranges::find(pilot.miners, ship.id, &Miner::shipId);
+        if (miner != pilot.miners.end())
+        {
+          miner->shipId = 0;
+          miner->lostWorld = ship.flight.PositionWorld();
+          miner->returnTick = m_tick + MINER_RESPAWN_TICKS;
+          miner->work.Lose();
+        }
+      }
+    }
     if (const auto drone = std::ranges::find(m_drones, ship.id, &Drone::shipId); drone != m_drones.end())
     {
       drone->shipId = 0;
@@ -567,22 +691,77 @@ void FlightServer::ChooseOrder(Drone& _drone)
   }
 }
 
+const FlightServer::Pilot* FlightServer::FindPilot(const PlayerId& _playerId) const noexcept
+{
+  const auto pilot = std::ranges::find(m_pilots, _playerId, &Pilot::playerId);
+  return pilot != m_pilots.end() ? &*pilot : nullptr;
+}
+
+// Ships are added with ever larger ids and never reordered, so they are sorted by id and found by halving: every Miner looks
+// its ship up every tick, which a straight search would make grow with the square of the players.
 FlightServer::Ship& FlightServer::ShipWithId(EntityId _id) noexcept
 {
-  // Only called for a ship known to be in the sector: a pilot's or a drone's, whose id is cleared when it leaves.
-  return *std::ranges::find(m_ships, _id, &Ship::id);
+  // Only called for a ship known to be in the sector: a pilot's, a Miner's or a drone's, whose id is cleared when it leaves.
+  return *std::ranges::lower_bound(m_ships, _id, {}, &Ship::id);
 }
 
 FlightServer::Ship* FlightServer::FindShip(EntityId _id) noexcept
 {
-  const auto ship = std::ranges::find(m_ships, _id, &Ship::id);
-  return ship != m_ships.end() ? &*ship : nullptr;
+  const auto ship = std::ranges::lower_bound(m_ships, _id, {}, &Ship::id);
+  return ship != m_ships.end() && ship->id == _id ? &*ship : nullptr;
 }
 
 const FlightServer::Ship* FlightServer::FindShip(EntityId _id) const noexcept
 {
-  const auto ship = std::ranges::find(m_ships, _id, &Ship::id);
-  return ship != m_ships.end() ? &*ship : nullptr;
+  const auto ship = std::ranges::lower_bound(m_ships, _id, {}, &Ship::id);
+  return ship != m_ships.end() && ship->id == _id ? &*ship : nullptr;
+}
+
+std::vector<EntityId> FlightServer::MinerShips(const PlayerId& _playerId) const
+{
+  std::vector<EntityId> ships;
+  if (const Pilot* pilot = FindPilot(_playerId); pilot != nullptr)
+  {
+    for (const Miner& miner : pilot->miners)
+    {
+      if (miner.shipId != 0)
+      {
+        ships.push_back(miner.shipId);
+      }
+    }
+  }
+  return ships;
+}
+
+bool FlightServer::OrderMiner(const PlayerId& _playerId, EntityId _shipId, const Order& _order)
+{
+  const auto pilot = std::ranges::find(m_pilots, _playerId, &Pilot::playerId);
+  if (_shipId == 0 || pilot == m_pilots.end())
+  {
+    return false;
+  }
+  // A Miner of this player's, in the sector: the player's Miners are their only ships of that class.
+  const auto miner = std::ranges::find(pilot->miners, _shipId, &Miner::shipId);
+  if (miner == pilot->miners.end())
+  {
+    return false;
+  }
+  const auto* mine = std::get_if<MineOrder>(&_order);
+  if (mine != nullptr && m_belt.FindRock(mine->rockId) == nullptr)
+  {
+    return false;
+  }
+  return miner->work.SetOrder(_order);
+}
+
+std::uint32_t FlightServer::StockpileOre(const PlayerId& _playerId) const
+{
+  if (const Pilot* pilot = FindPilot(_playerId); pilot != nullptr)
+  {
+    return pilot->stockpileOre;
+  }
+  const auto absent = m_absent.find(_playerId);
+  return absent != m_absent.end() ? absent->second.stockpileOre : 0;
 }
 
 void FlightServer::RefreshCoverage()
@@ -733,12 +912,13 @@ void FlightServer::SendSnapshots()
     contacts.push_back({ship.id, ship.flight.PositionWorld()});
   }
 
-  // What a ship looks like to anyone who senses it, as it is sent, worked out once for the tick.
-  std::vector<EncodedShip> records;
-  records.reserve(m_ships.size());
+  // What a ship looks like to anyone who senses it, as it is sent, worked out once for the tick; and, for a ship a player owns,
+  // what it looks like to that player, who is told it is theirs and, for a Miner, what it holds and what it is doing.
+  std::vector<SensedShip> sensedShips;
+  sensedShips.reserve(m_ships.size());
   for (const Ship& ship : m_ships)
   {
-    SensedShip sensed;
+    SensedShip& sensed = sensedShips.emplace_back();
     sensed.id = ship.id;
     sensed.faction = ship.combatant.faction;
     sensed.shipClass = ship.shipClass;
@@ -748,7 +928,36 @@ void FlightServer::SendSnapshots()
     sensed.velocityTilesPerSecond = ship.flight.VelocityTilesPerSecond();
     sensed.facing = ship.flight.Facing();
     sensed.thrusting = ship.flight.IsThrusting();
-    records.push_back(EncodeShip(sensed));
+  }
+  std::vector<SensedShip> ownersView(sensedShips);
+  const auto indexOf = [this](EntityId _id)
+  { return static_cast<std::size_t>(std::ranges::lower_bound(m_ships, _id, {}, &Ship::id) - m_ships.begin()); };
+  for (const Pilot& pilot : m_pilots)
+  {
+    for (const Miner& miner : pilot.miners)
+    {
+      if (miner.shipId != 0)
+      {
+        const std::size_t index = indexOf(miner.shipId);
+        sensedShips[index].mining = miner.work.IsMining();
+        ownersView[index].mining = miner.work.IsMining();
+        ownersView[index].cargoOre = static_cast<std::uint8_t>(miner.work.CargoOre());
+        ownersView[index].minerPhase = miner.work.Phase();
+      }
+    }
+  }
+  std::vector<EncodedShip> records;
+  std::vector<EncodedShip> ownerRecords; // only for ships a player owns; unused for the drones
+  records.reserve(m_ships.size());
+  ownerRecords.resize(m_ships.size());
+  for (std::size_t index = 0; index < m_ships.size(); ++index)
+  {
+    records.push_back(EncodeShip(sensedShips[index]));
+    if (!m_ships[index].combatant.playerId.IsNil())
+    {
+      ownersView[index].ownedByYou = true;
+      ownerRecords[index] = EncodeShip(ownersView[index]);
+    }
   }
 
   // How near each ship is to each side's observers, worked out once for the side and not for each of its players.
@@ -789,7 +998,8 @@ void FlightServer::SendSnapshots()
       {
         ++next;
       }
-      ships.push_back(records[next++]);
+      ships.push_back(m_ships[next].combatant.playerId == pilot.playerId ? ownerRecords[next] : records[next]);
+      ++next;
     }
     snapshot.shotsFired = std::move(pilot.events.fired);
     snapshot.shotsEnded = std::move(pilot.events.ended);
@@ -816,6 +1026,12 @@ void FlightServer::SendSnapshots()
     pilot.beltEvents = {};
     // A send that fails is a connection that closed this tick; the next tick removes its pilot.
     static_cast<void>(m_connections.Send(pilot.connection, Encode(snapshot, ships)));
+    // The stockpile follows the snapshot of the tick it rose in, and the first after the player's Hello.
+    if (!pilot.stockpileSent)
+    {
+      static_cast<void>(m_connections.Send(pilot.connection, Encode(Stockpile{pilot.stockpileOre})));
+      pilot.stockpileSent = true;
+    }
   }
 }
 
@@ -873,12 +1089,12 @@ void FlightServer::RemoveDeparted()
     {
       continue;
     }
-    // The player is kept as they were, to take up again on their next Hello; their ship leaves the sector meanwhile.
+    // The player is kept as they were, to take up again on their next Hello; their ships leave the sector meanwhile.
     m_absent.insert_or_assign(pilot->playerId, RecordOf(*pilot));
-    if (pilot->shipId != 0)
-    {
-      std::erase_if(m_ships, [shipId = pilot->shipId](const Ship& _ship) { return _ship.id == shipId; });
-    }
+    std::erase_if(m_ships,
+                  [&pilot](const Ship& _ship) {
+                    return _ship.id == pilot->shipId || std::ranges::find(pilot->miners, _ship.id, &Miner::shipId) != pilot->miners.end();
+                  });
     m_pilots.erase(pilot);
   }
 }
@@ -894,7 +1110,7 @@ ShipRecord FlightServer::RecordOf(const Ship& _ship) noexcept
 
 PlayerRecord FlightServer::RecordOf(const Pilot& _pilot) const
 {
-  PlayerRecord record{_pilot.playerId, _pilot.faction, _pilot.arrivalWorld, {}};
+  PlayerRecord record{_pilot.playerId, _pilot.faction, _pilot.arrivalWorld, {}, _pilot.stockpileOre, {}};
   if (_pilot.shipId != 0)
   {
     // Ships are added with ever larger ids and never reordered, so they are sorted by id.
@@ -906,6 +1122,24 @@ PlayerRecord FlightServer::RecordOf(const Pilot& _pilot) const
     record.frigate.flight.positionWorld = _pilot.lostWorld;
     record.frigate.destroyed = true;
     record.frigate.respawnTicks = _pilot.returnTick > m_tick ? _pilot.returnTick - m_tick : 0;
+  }
+  for (std::size_t index = 0; index < _pilot.miners.size(); ++index)
+  {
+    const Miner& miner = _pilot.miners[index];
+    MinerRecord& kept = record.miners[index];
+    if (miner.shipId != 0)
+    {
+      kept.ship = RecordOf(*std::ranges::lower_bound(m_ships, miner.shipId, {}, &Ship::id));
+    }
+    else
+    {
+      kept.ship.flight.positionWorld = miner.lostWorld;
+      kept.ship.destroyed = true;
+      kept.ship.respawnTicks = miner.returnTick > m_tick ? miner.returnTick - m_tick : 0;
+    }
+    kept.cargoOre = miner.work.CargoOre();
+    kept.phase = miner.work.Phase();
+    kept.orderRockId = miner.work.OrderRockId();
   }
   return record;
 }

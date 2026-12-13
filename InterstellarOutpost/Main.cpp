@@ -439,6 +439,21 @@ int Run(HINSTANCE _instance)
     }
     delayKeyWasDown = delayKeyDown;
 
+#if defined(_DEBUG)
+    // Step 3's test key, until step 4's orders replace it (Design/MVP-Mining.md §9, ADR-024): while M is held, both of the
+    // player's Miners are sent to mine the rock nearest the dock. Debug builds only, and this block is all there is of it.
+    if (keyboard.IsDown('M'))
+    {
+      if (const Game::Rock* rock = Game::NearestRock(server.Belt().Rocks(), Game::SHIP_START_WORLD, server.CurrentTick()); rock != nullptr)
+      {
+        for (const Game::EntityId minerId : server.MinerShips(profile.playerId))
+        {
+          static_cast<void>(server.OrderMiner(profile.playerId, minerId, Game::MineOrder{rock->id}));
+        }
+      }
+    }
+#endif
+
     // Each tick in the order a remote server would see it: the command goes out and the client flies it at once, the
     // server ticks, and whatever snapshots have arrived correct the client.
     for (int tick = clock.Advance(frameSeconds); tick > 0; --tick)

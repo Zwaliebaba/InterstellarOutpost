@@ -23,6 +23,7 @@ namespace
 
 constexpr std::string_view SHIP_SPRITE = "Spaceships/Spaceship-Frigate";
 constexpr std::string_view DESTROYER_SPRITE = "Spaceships/Spaceship-Destroyer"; // the drones' stand-in (MVP-Combat.md §0)
+constexpr std::string_view MINER_SPRITE = "Spaceships/Spaceship-Miner";         // the players' Miners (MVP-Mining.md §4)
 constexpr std::string_view LASER_SPRITE = "Effects/Effect-Laser";
 constexpr std::string_view MUZZLE_TAG = "Muzzle";
 constexpr std::string_view HIT_TAG = "Hit";
@@ -84,12 +85,12 @@ Neuron::PixelPoint SlicePoint(const Neuron::SpriteSheet& _sheet, const std::stri
   return slice != nullptr ? Neuron::PixelPoint{slice->boundsPixels.x, slice->boundsPixels.y} : Neuron::PixelPoint{};
 }
 
-/// Something to draw this frame, with the sprites drawn straight over it: on a ship, its damage, its shield and the flash
-/// at its gun.
+/// Something to draw this frame, with the sprites drawn straight over it: on a ship, its damage, its shield, the flash at
+/// its gun and, on a Miner cutting a rock, the sparks at its cutter head.
 struct Drawable
 {
   std::optional<Neuron::SpriteInstance> sprite; // nothing for an empty frame
-  std::array<std::optional<Neuron::SpriteInstance>, 3> overlays;
+  std::array<std::optional<Neuron::SpriteInstance>, 4> overlays;
 };
 
 } // namespace
@@ -110,10 +111,13 @@ bool FlightScene::Load(Neuron::SpriteRenderer& _renderer, const std::filesystem:
 {
   _renderer.SetColorRamps(HULL_RAMP, ReplacementRamps());
   ShipEngineAnimation destroyerCheck;
+  ShipEngineAnimation minerCheck;
   if (!Neuron::SpriteAsset::Load(_renderer, SidecarPath(_spritesFolder, SHIP_SPRITE), m_shipAsset, _outError) ||
       !ShipEngineAnimation::Create(m_shipAsset.Sheet(), SHIP_START_FACING, m_shipAnimation, _outError) ||
       !Neuron::SpriteAsset::Load(_renderer, SidecarPath(_spritesFolder, DESTROYER_SPRITE), m_destroyerAsset, _outError) ||
-      !ShipEngineAnimation::Create(m_destroyerAsset.Sheet(), SHIP_START_FACING, destroyerCheck, _outError))
+      !ShipEngineAnimation::Create(m_destroyerAsset.Sheet(), SHIP_START_FACING, destroyerCheck, _outError) ||
+      !Neuron::SpriteAsset::Load(_renderer, SidecarPath(_spritesFolder, MINER_SPRITE), m_minerAsset, _outError) ||
+      !ShipEngineAnimation::Create(m_minerAsset.Sheet(), SHIP_START_FACING, minerCheck, _outError))
   {
     return false;
   }
@@ -132,7 +136,8 @@ bool FlightScene::Load(Neuron::SpriteRenderer& _renderer, const std::filesystem:
   for (int index = 0; index < Neuron::DIRECTION_COUNT; ++index)
   {
     const Neuron::Direction direction = Neuron::DirectionFromIndex(index);
-    for (const auto& [asset, spritePath] : {std::pair{&m_shipAsset, SHIP_SPRITE}, std::pair{&m_destroyerAsset, DESTROYER_SPRITE}})
+    for (const auto& [asset, spritePath] :
+         {std::pair{&m_shipAsset, SHIP_SPRITE}, std::pair{&m_destroyerAsset, DESTROYER_SPRITE}, std::pair{&m_minerAsset, MINER_SPRITE}})
     {
       for (const std::string_view slice : {"Pivot", "Gun"})
       {
@@ -476,12 +481,12 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
     }
   };
 
-  // A ship, anchored on its Pivot, with its damage stage on the Pivot, the shield round it while a hit on it plays, and
-  // the flash at its gun.
+  // A ship, anchored on its Pivot, with its damage stage on the Pivot, the shield round it while a hit on it plays, the
+  // flash at its gun, and a Miner's sparks at its cutter head, its Gun point, for as long as it is cutting.
   const auto addShip = [this, &add, &overlayOnce, cameraPixels](
                          ShipClass _shipClass, std::uint8_t _rampIndex, const ShipEngineAnimation& _animation, Neuron::Direction _facing,
                          Neuron::WorldVector _positionWorld, std::uint8_t _hullPercent, std::optional<std::uint64_t>& _shieldStartMs,
-                         std::optional<std::uint64_t>& _muzzleStartMs, std::uint32_t _drawId)
+                         std::optional<std::uint64_t>& _muzzleStartMs, bool _mining, std::uint32_t _drawId)
   {
     const Neuron::SpriteAsset& asset = AssetFor(_shipClass);
     const Neuron::SpriteSheet& sheet = asset.Sheet();
@@ -508,21 +513,32 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
       }
     }
     overlayOnce(EffectsFor(_shipClass).shield, HIT_TAG, pivotPixels, _shieldStartMs, drawn.overlays[1]);
-    overlayOnce(m_laserAsset, MUZZLE_TAG, originPixels + SlicePoint(sheet, Neuron::DirectionName("Gun", _facing)), _muzzleStartMs,
-                drawn.overlays[2]);
+    const Neuron::PixelPoint gunPixels = originPixels + SlicePoint(sheet, Neuron::DirectionName("Gun", _facing));
+    overlayOnce(m_laserAsset, MUZZLE_TAG, gunPixels, _muzzleStartMs, drawn.overlays[2]);
+    if (_mining)
+    {
+      const Neuron::SpriteSheet& sparkSheet = m_rockPuffAsset.Sheet();
+      const Neuron::AnimationPosition position =
+        Neuron::FrameAt(sparkSheet, *sparkSheet.FindTag(ROCK_PUFF_TAG), m_renderClockMs, Neuron::PlayMode::Loop);
+      Neuron::SpriteInstance instance;
+      if (m_rockPuffAsset.FrameInstance(position.frameIndex, gunPixels - CanvasCenter(sparkSheet), instance))
+      {
+        drawn.overlays[3] = instance;
+      }
+    }
   };
 
   if (m_ownShipPresent)
   {
     addShip(m_ownShipClass, RampIndexFor(m_ownFaction), m_shipAnimation, ship.facing, shipWorld, m_ownHullPercent, m_shieldStartMs,
-            m_muzzleStartMs, SHIP_DRAW_ID);
+            m_muzzleStartMs, false, SHIP_DRAW_ID);
   }
 
   for (OtherShip& other : m_others)
   {
     other.animation.Update(other.ship.facing, other.ship.thrusting, _deltaMs);
     addShip(other.ship.shipClass, RampIndexFor(other.ship.faction), other.animation, other.ship.facing, other.ship.positionWorld,
-            other.ship.hullPercent, other.shieldStartMs, other.muzzleStartMs,
+            other.ship.hullPercent, other.shieldStartMs, other.muzzleStartMs, other.ship.mining,
             OTHER_SHIP_DRAW_IDS | (other.ship.id & OTHER_SHIP_DRAW_ID_MASK));
   }
 
@@ -682,7 +698,16 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
 
 const Neuron::SpriteAsset& FlightScene::AssetFor(ShipClass _shipClass) const noexcept
 {
-  return _shipClass == ShipClass::Destroyer ? m_destroyerAsset : m_shipAsset;
+  switch (_shipClass)
+  {
+  case ShipClass::Destroyer:
+    return m_destroyerAsset;
+  case ShipClass::Miner:
+    return m_minerAsset;
+  case ShipClass::Frigate:
+    break;
+  }
+  return m_shipAsset;
 }
 
 void FlightScene::ReleaseEvents(double _drawTick)
@@ -774,7 +799,7 @@ void FlightScene::SyncOtherShips(double _drawTick)
     OtherShip other;
     other.ship = sensed;
     std::string error;
-    // Cannot fail: Load checked both sheets have every tag.
+    // Cannot fail: Load checked every ship sheet has every tag.
     if (ShipEngineAnimation::Create(AssetFor(sensed.shipClass).Sheet(), sensed.facing, other.animation, error))
     {
       m_others.push_back(std::move(other));

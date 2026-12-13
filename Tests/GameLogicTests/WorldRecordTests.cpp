@@ -39,6 +39,19 @@ namespace
   flying.frigate.flight = {{23.7f, -0.1f}, {-4.0f, 1.0e-7f}, Neuron::Direction::D8, 3.25f, 12.5f};
   flying.frigate.hull = 61.5f;
   flying.frigate.shield = 0.125f;
+  flying.stockpileOre = 0xFFFFFFF0u;
+  flying.miners[0].ship.flight = {{50.5f, -3.25f}, {0.0f, 2.0f}, Neuron::Direction::D5, 2.0f, 45.0f};
+  flying.miners[0].ship.hull = 12.5f;
+  flying.miners[0].ship.shield = 20.0f;
+  flying.miners[0].cargoOre = Game::MINER_CAPACITY;
+  flying.miners[0].phase = Game::MinerPhase::Hauling;
+  flying.miners[0].orderRockId = 0xFFFFFFFEu;
+  flying.miners[1].ship.flight.positionWorld = {44.0f, -1.5f};
+  flying.miners[1].ship.flight.facing = Neuron::Direction::D12;
+  flying.miners[1].ship.destroyed = true;
+  flying.miners[1].ship.respawnTicks = 899;
+  flying.miners[1].phase = Game::MinerPhase::Docked;
+  flying.miners[1].orderRockId = 3;
   world.players.push_back(flying);
 
   Game::PlayerRecord waiting;
@@ -49,6 +62,12 @@ namespace
   waiting.frigate.flight.facing = Neuron::Direction::D16;
   waiting.frigate.destroyed = true;
   waiting.frigate.respawnTicks = 0xFFFFFFFFu;
+  waiting.miners[0].ship.hull = 60.0f;
+  waiting.miners[0].cargoOre = 37;
+  waiting.miners[0].phase = Game::MinerPhase::Mining;
+  waiting.miners[0].orderRockId = 8;
+  waiting.miners[1].phase = Game::MinerPhase::ToRock;
+  waiting.miners[1].orderRockId = 1;
   world.players.push_back(waiting);
 
   Game::DroneRecord drone;
@@ -145,6 +164,16 @@ public:
       AssertSameBits(world.players[index].arrivalWorld.x, read.players[index].arrivalWorld.x);
       AssertSameBits(world.players[index].arrivalWorld.y, read.players[index].arrivalWorld.y);
       AssertSameShip(world.players[index].frigate, read.players[index].frigate);
+      Assert::AreEqual(world.players[index].stockpileOre, read.players[index].stockpileOre);
+      for (std::size_t minerIndex = 0; minerIndex < Game::MINERS_PER_PLAYER; ++minerIndex)
+      {
+        const Game::MinerRecord& expected = world.players[index].miners[minerIndex];
+        const Game::MinerRecord& actual = read.players[index].miners[minerIndex];
+        AssertSameShip(expected.ship, actual.ship);
+        Assert::AreEqual(expected.cargoOre, actual.cargoOre);
+        Assert::IsTrue(expected.phase == actual.phase);
+        Assert::AreEqual(expected.orderRockId, actual.orderRockId);
+      }
     }
     Assert::AreEqual(world.drones.size(), read.drones.size());
     for (std::size_t index = 0; index < world.drones.size(); ++index)
@@ -170,9 +199,10 @@ public:
 
   TEST_METHOD(TheLayoutIsTheOneTheHeaderDescribes)
   {
-    // Header 12, TICK 8 + 4, PLYR 8 + 4 + 63 a player, DRON 8 + 4 + 38 a drone, BELT 8 + 20 + 21 a rock, checksum 4.
+    // Header 12, TICK 8 + 4, PLYR 8 + 4 + 161 a player (63 for the id, faction, arrival point and Frigate, 4 for the stockpile,
+    // and 47 for each Miner: its ship, cargo, phase and order), DRON 8 + 4 + 38 a drone, BELT 8 + 20 + 21 a rock, checksum 4.
     const std::vector<std::byte> file = Game::EncodeWorld(FullWorld());
-    Assert::AreEqual(std::size_t{12 + 12 + (12 + 2 * 63) + (12 + 2 * 38) + (28 + 2 * 21) + 4}, file.size());
+    Assert::AreEqual(std::size_t{12 + 12 + (12 + 2 * 161) + (12 + 2 * 38) + (28 + 2 * 21) + 4}, file.size());
     Assert::IsTrue(file[file.size() - 4 - FULL_BELT_SECTION_BYTES] == std::byte{'B'});
     Assert::IsTrue(file[0] == std::byte{'I'} && file[1] == std::byte{'O'} && file[2] == std::byte{'W'} && file[3] == std::byte{'D'});
     Assert::IsTrue(file[4] == std::byte{Game::WORLD_FORMAT_VERSION});
@@ -291,6 +321,21 @@ public:
     file[facingOffset] = std::byte{17};
     Reseal(file);
     static_cast<void>(Refusal(file));
+
+    // A Miner's hold fuller than full, a cutting Miner whose order names no rock, and a phase of none, written by hand.
+    static_cast<void>(Refusal(withFirstPlayer([](Game::PlayerRecord& _player) { _player.miners[0].cargoOre = Game::MINER_CAPACITY + 1; })));
+    static_cast<void>(Refusal(withFirstPlayer(
+      [](Game::PlayerRecord& _player)
+      {
+        _player.miners[1].phase = Game::MinerPhase::Mining;
+        _player.miners[1].orderRockId = 0;
+      })));
+    std::vector<std::byte> phaseless = Game::EncodeWorld(FullWorld());
+    const std::size_t phaseOffset = PLAYERS_COUNT_OFFSET + 4 + 63 + 4 + 38 + 4; // first player's first Miner's phase
+    Assert::IsTrue(phaseless[phaseOffset] == std::byte{3});                     // Hauling, as FullWorld set it
+    phaseless[phaseOffset] = std::byte{4};
+    Reseal(phaseless);
+    static_cast<void>(Refusal(phaseless));
   }
 
   TEST_METHOD(ANilOrRepeatedPlayerIdIsRefused)

@@ -2,12 +2,15 @@
 // ADR-022).
 #pragma once
 
+#include "AsteroidBelt.h"
 #include "BeltSimulation.h"
 #include "FlightProtocol.h"
 #include "IsoProjection.h"
+#include "MiningTuning.h"
 #include "PlayerId.h"
 #include "ShipFlight.h"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -36,6 +39,16 @@ struct ShipRecord
   std::uint32_t respawnTicks = 0; // while destroyed, the ticks left until it comes back
 };
 
+/// A Miner as it is kept: its ship as the Frigate's is, and its work (ADR-024). How far it was through cutting its next ore
+/// and its stall clock are not kept.
+struct MinerRecord
+{
+  ShipRecord ship;  // while destroyed, its position is where it was lost; it comes back at its dock point
+  int cargoOre = 0; // in its hold, 0 to MINER_CAPACITY; 0 while destroyed
+  MinerPhase phase = MinerPhase::Docked;
+  RockId orderRockId = 0; // the rock its MineOrder names, or 0 for a DockOrder
+};
+
 /// A player who has ever said Hello, connected or not.
 struct PlayerRecord
 {
@@ -43,6 +56,8 @@ struct PlayerRecord
   Faction faction = PLAYER_FACTION;
   Neuron::WorldVector arrivalWorld; // where the Frigate comes back after it is destroyed
   ShipRecord frigate;
+  std::uint32_t stockpileOre = 0; // delivered by their Miners, all told
+  std::array<MinerRecord, MINERS_PER_PLAYER> miners;
 };
 
 /// A drone. Drones are kept in the order the server added them, which is how a restored server matches each to its route:
@@ -63,15 +78,17 @@ struct WorldRecord
 
 /// The world as a file: the magic "IOWD", WORLD_FORMAT_VERSION, the payload's length, the payload, and the CRC-32 of
 /// everything before it. The payload is sections, each a four-letter tag, a length and its body: TICK, PLYR, DRON and BELT
-/// (EncodeBelt's bytes), in that order, in this version. A later version adds a section of its own and raises the version.
-/// Little-endian; floats are their bits, so every value comes back exactly.
+/// (EncodeBelt's bytes), in that order, in this version. A player's record in PLYR holds their stockpile and their Miners after
+/// the Frigate. A later version adds a section of its own and raises the version. Little-endian; floats are their bits, so
+/// every value comes back exactly.
 [[nodiscard]] std::vector<std::byte> EncodeWorld(const WorldRecord& _world);
 
 /// Reads what EncodeWorld wrote. The bytes are untrusted: every count and length is checked against what is left before
 /// anything is allocated. False, with _outWorld untouched and _outReason saying why in a sentence fit to show the player,
 /// for a wrong magic, a version this build does not read, a checksum that does not match, a file or a section shorter or
-/// longer than it says, a value out of range (a float that is not finite, a facing that is none, a negative hull), a
-/// player id that is nil or appears twice, a belt DecodeBelt refuses, or a rock that enters after the world's tick.
+/// longer than it says, a value out of range (a float that is not finite, a facing that is none, a negative hull, a Miner's
+/// cargo over MINER_CAPACITY or a phase that is none), a Miner cutting or flying to a rock with a DockOrder, a player id that is
+/// nil or appears twice, a belt DecodeBelt refuses, or a rock that enters after the world's tick.
 [[nodiscard]] bool DecodeWorld(std::span<const std::byte> _bytes, WorldRecord& _outWorld, std::string& _outReason);
 
 } // namespace Game

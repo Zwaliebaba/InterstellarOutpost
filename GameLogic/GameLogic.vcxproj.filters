@@ -45,6 +45,9 @@
     <ClInclude Include="LaserShots.h">
       <Filter>Simulation</Filter>
     </ClInclude>
+    <ClInclude Include="Mining.h">
+      <Filter>Mining</Filter>
+    </ClInclude>
     <ClInclude Include="OrderPilot.h">
       <Filter>Orders</Filter>
     </ClInclude>
@@ -85,6 +88,9 @@
     </ClCompile>
     <ClCompile Include="LaserShots.cpp">
       <Filter>Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="Mining.cpp">
+      <Filter>Mining</Filter>
     </ClCompile>
     <ClCompile Include="OrderPilot.cpp">
       <Filter>Orders</Filter>
