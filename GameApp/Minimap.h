@@ -30,7 +30,7 @@ enum class MinimapGround : std::uint8_t
 };
 
 /// A safe zone as the client draws it: a footprint grown by a distance, so its corners are rounded. Who is safe is the
-/// server's to decide (GameLogic, SafeZones); this only says where to draw it.
+/// server's to decide (GameCommon, SafeZones); this only says where to draw it.
 struct ZoneOutline
 {
   Neuron::WorldRect footprintWorld;
