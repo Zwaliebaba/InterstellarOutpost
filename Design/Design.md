@@ -122,6 +122,20 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 | Wreck art | The debris and damage overlays' older greys move up the hull ramp like the ships' (*Ship colours*), so the faction recolour covers the whole wreck; Claude does it and the owner retouches as wanted. **Done for `Effect-Debris`**: `#202e37`→`#394a50`, `#394a50`→`#819796`, `#577277`→`#a8b5b2`, `#819796` and `#a8b5b2`→`#c7cfcc`, with every pixel now on the four hull steps. **`Effect-Damage` is unchanged**: its greys are smoke, not hull plating, and smoke is not moved (see [ADR-018](ADR/ADR-018-faction-colors.md), 2026-12-13 note). | 2026-12-13 |
 | Frame durations | **No frame shorter than 20 ms**; `Tools/BakeSprites.py` rejects one, and CI runs that check. The Colonyship's D1/D13 `Idle` frame (D1/D7 before the move to 16 directions) goes from 1000 ms to 100 ms; its D16/D14 copies already last 100 ms. | 2026-12-12 |
 
+### Story
+
+The story is also the tutorial. Design in [`Story.md`](Story.md); nothing of it is built yet.
+
+| Decision | Detail | Decided |
+|---|---|---|
+| Premise | **Reclamation.** A colony in this sector went dark a generation ago. The player is **one of many commanders** sent back, each holding a claim on one sealed Starbase. Nobody is the chosen one. | 2026-12-13 |
+| Where the tutorial runs | **In the player's own claim, in the shared sector.** There is no private instance; open PvP starts at the safe zone's edge as everywhere else. | 2026-12-13 |
+| How it is told | **The Starbase's own AI**, in short text lines in a comms panel, and the HUD's **objectives panel** with one goal at a time. No portraits or cutscenes. Every player's Starbase has its own AI. | 2026-12-13 |
+| Tone | **Quiet, with dry humour**: a dead place taken seriously, and an AI whose understatement keeps it from being bleak. | 2026-12-13 |
+| The scene | **The old field becomes dark ruins**: the stations keep their places but are drawn dead, with lights off, and some become wreck decks. They are the old colony, shared by everyone in the sector. The player's **Starbase starts dark** and **lights up on the first delivery of ore**, the end of the first session. | 2026-12-13 |
+| The drones | **The colony's own defence drones, hijacked**, still flying their old routes; hence the human hull. The aliens appear later. | 2026-12-13 |
+| Skipping | **Offered on first arrival**, and it ends where the tutorial does: the Starbase lit and the Miners free to order. | 2026-12-13 |
+
 ---
 
 ## 2. Open
@@ -131,4 +145,5 @@ These have come up and are not decided. Don't build on them until they move to �
 - **Sectors.** How many there are, and how long an FTL charge-up takes (§1 settles what a sector is and how ships travel). A safe zone **starts at 12 tiles** from its starbase's deck and is tuned by feel (2026-12-13, [`MVP-Network.md`](MVP-Network.md) §4). Whether one server process hosts every sector or one each is open too.
 - **Sensor groups.** How a group of allies who share sensors forms (a fleet or a squad, §1 Sensors), how large it may be, and how a player joins or leaves one (2026-12-13).
 - **Bandwidth.** The bytes-per-player-per-second target is set after the owner's Release measurement on Windows, not before ([`MVP-Network.md`](MVP-Network.md) §0; 2026-12-13).
+- **Story.** The names and lines drafted in [`Story.md`](Story.md), chapters 4–6 (which wait on the genre details below and on sectors), where many players' claims go in one sector, and whether new commanders get any protection outside their safe zone (2026-12-13).
 - **Genre details.** Which resources there are beyond ore (MVP 4's only one), what the stockpile is spent on, the research tree and what building costs (§1, Core of play).
