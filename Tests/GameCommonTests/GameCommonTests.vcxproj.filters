@@ -7,7 +7,7 @@
     <Filter Include="Flight">
       <UniqueIdentifier>{0e0e9a0f-0c66-5a79-bf30-410633f81125}</UniqueIdentifier>
     </Filter>
-    <Filter Include="World">
+    <Filter Include="Sector">
       <UniqueIdentifier>{fee6e42a-6125-585b-94b9-e62905b2caa2}</UniqueIdentifier>
     </Filter>
     <Filter Include="Network">
@@ -48,7 +48,7 @@
       <Filter>Combat</Filter>
     </ClCompile>
     <ClCompile Include="StationFieldTests.cpp">
-      <Filter>World</Filter>
+      <Filter>Sector</Filter>
     </ClCompile>
     <ClCompile Include="pch.cpp">
       <Filter>Build</Filter>

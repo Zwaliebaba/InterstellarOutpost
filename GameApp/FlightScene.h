@@ -62,7 +62,7 @@ public:
   /// Takes the server's word: the own ship as of the last command it applied, with _unapplied, the commands sent since,
   /// flown again on top of it; the other ships and the events, for the delayed clock to reach; and which of the own shots
   /// the server fired. While the own ship is lost there is nothing of it to fly or draw.
-  void ApplySnapshot(const WorldSnapshot& _snapshot, std::span<const ShipCommand> _unapplied);
+  void ApplySnapshot(const SectorSnapshot& _snapshot, std::span<const ShipCommand> _unapplied);
 
   /// Queues this frame's sprites: _tickFraction of the way from the last tick to the next, _deltaMs after the last frame.
   void Render(Neuron::SpriteRenderer& _renderer, float _tickFraction, std::uint64_t _deltaMs);

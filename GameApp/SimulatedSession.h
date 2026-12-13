@@ -69,7 +69,7 @@ public:
 private:
   FlightClient m_client;
   SimulatedPilot m_pilot;
-  WorldSnapshot m_latest;
+  SectorSnapshot m_latest;
   bool m_haveSnapshot = false;
   Neuron::TickStatistics m_decodeNs;
   std::uint64_t m_snapshotsReceived = 0;

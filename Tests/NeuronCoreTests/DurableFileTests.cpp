@@ -76,14 +76,14 @@ public:
   TEST_METHOD(AFileRoundTrips)
   {
     const TemporaryFolder folder;
-    const std::filesystem::path path = folder.Path() / "World.dat";
+    const std::filesystem::path path = folder.Path() / "Universe.dat";
     const std::vector<std::byte> written = Bytes({0x00, 0xFF, 0x10, 0x0D, 0x0A, 0x1A});
     std::string error;
     Assert::IsTrue(Neuron::WriteFileDurably(path, written, error));
     std::vector<std::byte> read;
     Assert::IsTrue(Neuron::ReadWholeFile(path, 1024, read, error) == Neuron::FileReadOutcome::Read);
     Assert::IsTrue(read == written);
-    Assert::IsFalse(std::filesystem::exists(folder.Path() / "World.dat.tmp")); // renamed into place, not copied
+    Assert::IsFalse(std::filesystem::exists(folder.Path() / "Universe.dat.tmp")); // renamed into place, not copied
 
     // An empty file is a file.
     Assert::IsTrue(Neuron::WriteFileDurably(path, {}, error));
@@ -94,7 +94,7 @@ public:
   TEST_METHOD(AWriteReplacesTheWholeFile)
   {
     const TemporaryFolder folder;
-    const std::filesystem::path path = folder.Path() / "World.dat";
+    const std::filesystem::path path = folder.Path() / "Universe.dat";
     std::string error;
     Assert::IsTrue(Neuron::WriteFileDurably(path, Bytes({1, 2, 3, 4, 5, 6, 7, 8}), error));
     Assert::IsTrue(Neuron::WriteFileDurably(path, Bytes({9, 9}), error));
@@ -107,11 +107,11 @@ public:
   {
     // What a crash between the write and the rename leaves: the old file, and a .tmp beside it.
     const TemporaryFolder folder;
-    const std::filesystem::path path = folder.Path() / "World.dat";
+    const std::filesystem::path path = folder.Path() / "Universe.dat";
     std::string error;
     Assert::IsTrue(Neuron::WriteFileDurably(path, Bytes({1, 2, 3}), error));
     {
-      std::ofstream torn(folder.Path() / "World.dat.tmp", std::ios::binary);
+      std::ofstream torn(folder.Path() / "Universe.dat.tmp", std::ios::binary);
       torn << "half of something";
     }
     std::vector<std::byte> read;
@@ -122,7 +122,7 @@ public:
     Assert::IsTrue(Neuron::WriteFileDurably(path, Bytes({4, 5}), error));
     Assert::IsTrue(Neuron::ReadWholeFile(path, 1024, read, error) == Neuron::FileReadOutcome::Read);
     Assert::IsTrue(read == Bytes({4, 5}));
-    Assert::IsFalse(std::filesystem::exists(folder.Path() / "World.dat.tmp"));
+    Assert::IsFalse(std::filesystem::exists(folder.Path() / "Universe.dat.tmp"));
   }
 
   TEST_METHOD(AMissingFileIsMissingAndALargeOneIsNotRead)
@@ -149,7 +149,7 @@ public:
   {
     const TemporaryFolder folder;
     std::string error;
-    Assert::IsFalse(Neuron::WriteFileDurably(folder.Path() / "Missing" / "World.dat", Bytes({1}), error));
+    Assert::IsFalse(Neuron::WriteFileDurably(folder.Path() / "Missing" / "Universe.dat", Bytes({1}), error));
     Assert::IsFalse(error.empty());
   }
 };

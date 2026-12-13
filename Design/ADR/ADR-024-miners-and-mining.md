@@ -1,6 +1,6 @@
 # ADR-024 — Miners and mining: owned ships, a work loop beside the order pilot, berths at the dock, and the stockpile
 
-**Status:** accepted, 2026-12-13. Step 3 of MVP 4 ([`MVP-Mining.md`](../MVP-Mining.md) §4, §7, §9). Built on ADR-010's snapshot and events, ADR-011's orders and drones, ADR-012's damage and rams, ADR-015's ship sizes, ADR-017's safe zone, ADR-018's faction colours, ADR-020's sensor grid, ADR-022's world store and ADR-023's belt. Orders are given in code and, in Debug builds, by a test key; the mouse and `OrderRequest` are step 4's.
+**Status:** accepted, 2026-12-13. Step 3 of MVP 4 ([`MVP-Mining.md`](../MVP-Mining.md) §4, §7, §9). Built on ADR-010's snapshot and events, ADR-011's orders and drones, ADR-012's damage and rams, ADR-015's ship sizes, ADR-017's safe zone, ADR-018's faction colours, ADR-020's sensor grid, ADR-022's universe store and ADR-023's belt. Orders are given in code and, in Debug builds, by a test key; the mouse and `OrderRequest` are step 4's.
 
 ## Context
 
@@ -9,7 +9,7 @@
 - where the work loop lives, given that `OrderPilot` only steers;
 - whether two Miners at the dock point jam, and what to do if they would;
 - what exactly goes on the wire, and when the stockpile is sent;
-- what the world store keeps of a Miner;
+- what the universe store keeps of a Miner;
 - a Debug test key that step 4 can delete;
 - what the Miners cost `--measure`.
 
@@ -58,7 +58,7 @@ Nothing jams there: both Miners of a player cut one rock and unload at their own
 
 ### The stockpile
 
-**A `std::uint32_t` of ore per player**, raised only when a Miner unloads (adding saturates rather than wraps), kept with the player while they are away and in the world store. `FlightServer::StockpileOre(playerId)` reads it for a connected or an absent player.
+**A `std::uint32_t` of ore per player**, raised only when a Miner unloads (adding saturates rather than wraps), kept with the player while they are away and in the universe store. `FlightServer::StockpileOre(playerId)` reads it for a connected or an absent player.
 
 ### Destruction and return
 
@@ -78,13 +78,13 @@ A Miner at zero hull is removed as any ship is, with ADR-012's `ShipDestroyed`. 
 - **`FlightClient`** reads a `Stockpile` inside `Receive` and keeps it (`StockpileOre()`, nothing before the first), and keeps the own Miners of the last snapshot (`OwnMiners()`). Anything else a server would not send still closes the connection.
 - **`OrderRequest` is not in this step**; step 4 adds it.
 
-### What the world store keeps
+### What the universe store keeps
 
-**`PLYR` grows from 63 to 161 bytes a player**: after the Frigate, the stockpile (uint32), then for each Miner its ship as the Frigate's (38 bytes, where a destroyed one's position is where it was lost and its countdown is kept), its hold (uint32), its phase (uint8) and the rock its `MineOrder` names (uint32, 0 for a `DockOrder`): 47 bytes a Miner. `DecodeWorld` refuses a hold over capacity, a phase out of range, and a Miner on its way to a rock or cutting one with no rock named. A restored server's Miner carries on with its cycle (`ARestoredServerCarriesOnWithAMinersCycle`), and `WorldRecordTests` round-trips every new field.
+**`PLYR` grows from 63 to 161 bytes a player**: after the Frigate, the stockpile (uint32), then for each Miner its ship as the Frigate's (38 bytes, where a destroyed one's position is where it was lost and its countdown is kept), its hold (uint32), its phase (uint8) and the rock its `MineOrder` names (uint32, 0 for a `DockOrder`): 47 bytes a Miner. `DecodeUniverse` refuses a hold over capacity, a phase out of range, and a Miner on its way to a rock or cutting one with no rock named. A restored server's Miner carries on with its cycle (`ARestoredServerCarriesOnWithAMinersCycle`), and `UniverseRecordTests` round-trips every new field.
 
 **Not kept**: how far a Miner was through cutting its next ore (at most 5 ticks of work) and its stall clock (restarted from where it is), like the drones' orders in ADR-022.
 
-**`WORLD_FORMAT_VERSION` stays 1**, for the same reason as the protocol's: no `World.dat` has left this unreleased MVP. A `World.dat` written by the build before this step has a `PLYR` section of 63-byte records, which this build refuses as unreadable with the message that names the file; it is deleted to start again (§0, 14).
+**`UNIVERSE_FORMAT_VERSION` stays 1**, for the same reason as the protocol's: no `Universe.dat` has left this unreleased MVP. A `Universe.dat` written by the build before this step has a `PLYR` section of 63-byte records, which this build refuses as unreadable with the message that names the file; it is deleted to start again (§0, 14).
 
 ### The Debug test key
 
@@ -97,7 +97,7 @@ Until step 4's mouse, **in Debug builds, holding M sends both of the player's Mi
 ### Other changes
 
 - **`FlightServer::ShipWithId` and `FindShip` halve the ship list** (`std::ranges::lower_bound`) instead of searching it. Ships are added with ever larger ids and erased without reordering, so the list is sorted by id. Every Miner looks its ship up every tick, so with three ships a player a straight search would grow with the square of the players. This was not measured on its own.
-- **Tests that counted ships or shots changed**, because a player is now three ships: `FlightServerTests` counts `1 + MINERS_PER_PLAYER` ships a player and finds each arrival by id; `OnlyShipsOfOneFactionShareTheirSensors` checks the Frigates, since rivals' docked Miners sense each other at the shared berths. In `ADroneBreaksOffWhenItsTargetEntersASafeZone` and `ADroneGivesUpOnAPlayerPastItsLeash`, with no safe zone round the dock, the drone turns on the player's docked Miners once the Frigate is out of its reach: both now count only its shots at the Frigate, and the leash test checks the drone is back by its patrol rather than on it. `FlightProtocolTests` and `WorldRecordTests` follow the new sizes.
+- **Tests that counted ships or shots changed**, because a player is now three ships: `FlightServerTests` counts `1 + MINERS_PER_PLAYER` ships a player and finds each arrival by id; `OnlyShipsOfOneFactionShareTheirSensors` checks the Frigates, since rivals' docked Miners sense each other at the shared berths. In `ADroneBreaksOffWhenItsTargetEntersASafeZone` and `ADroneGivesUpOnAPlayerPastItsLeash`, with no safe zone round the dock, the drone turns on the player's docked Miners once the Frigate is out of its reach: both now count only its shots at the Frigate, and the leash test checks the drone is back by its patrol rather than on it. `FlightProtocolTests` and `UniverseRecordTests` follow the new sizes.
 
 ## Measurements
 

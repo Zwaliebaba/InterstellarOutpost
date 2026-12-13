@@ -23,9 +23,9 @@ constexpr Game::Rock LARGE_ROCK{4u, Game::RockSize::Large, Game::ROCK_ORE_LARGE,
 constexpr Game::Rock SMALL_ROCK{5u, Game::RockSize::Small, Game::ROCK_ORE_SMALL, 1200u, {32.0f, -1.0f}};
 
 /// The first snapshot a player gets: the whole belt.
-[[nodiscard]] Game::WorldSnapshot WholeBelt()
+[[nodiscard]] Game::SectorSnapshot WholeBelt()
 {
-  Game::WorldSnapshot snapshot;
+  Game::SectorSnapshot snapshot;
   snapshot.rocksEntered = {{LARGE_ROCK}, {SMALL_ROCK}};
   return snapshot;
 }
@@ -71,7 +71,7 @@ public:
     Game::RockView view;
     view.Apply(WholeBelt(), 1300.0);
 
-    Game::WorldSnapshot mined;
+    Game::SectorSnapshot mined;
     mined.rocksChanged = {{LARGE_ROCK.id, Game::RockSize::Medium, 150}};
     mined.rocksGone = {{SMALL_ROCK.id}};
     view.Apply(mined, 2400.0);
@@ -89,7 +89,7 @@ public:
   TEST_METHOD(ARockThatEntersAndGoesInOneSnapshotPuffsWhereItEntered)
   {
     Game::RockView view;
-    Game::WorldSnapshot snapshot;
+    Game::SectorSnapshot snapshot;
     snapshot.rocksEntered = {{SMALL_ROCK}};
     snapshot.rocksGone = {{SMALL_ROCK.id}, {99u}}; // and a rock the client never knew: nothing to show
     view.Apply(snapshot, 1300.0);

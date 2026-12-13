@@ -148,7 +148,7 @@ MinerStep MinerWork::Step(const ShipFlightState& _ship, Neuron::WorldVector _doc
   }
   if (m_phase == MinerPhase::Docked)
   {
-    // Ore in the hold of a docked Miner, which only a kept world can make, is unloaded on the way out.
+    // Ore in the hold of a docked Miner, which only a kept universe can make, is unloaded on the way out.
     if (m_cargoOre > 0)
     {
       m_phase = MinerPhase::Hauling;

@@ -215,7 +215,7 @@ Neuron::WorldVector ShotPositionWorld(const ShotFired& _shot, float _ticksInFlig
   return _shot.originWorld + Neuron::DirectionVector(_shot.heading) * flownTiles;
 }
 
-void ApplyRockRecords(const WorldSnapshot& _snapshot, std::vector<Rock>& _rocks)
+void ApplyRockRecords(const SectorSnapshot& _snapshot, std::vector<Rock>& _rocks)
 {
   for (const RockEntered& entered : _snapshot.rocksEntered)
   {
@@ -286,7 +286,7 @@ EncodedShip EncodeShip(const SensedShip& _ship)
   return encoded;
 }
 
-std::vector<std::byte> Encode(const WorldSnapshot& _snapshot)
+std::vector<std::byte> Encode(const SectorSnapshot& _snapshot)
 {
   std::vector<EncodedShip> ships;
   ships.reserve(_snapshot.ships.size());
@@ -297,7 +297,7 @@ std::vector<std::byte> Encode(const WorldSnapshot& _snapshot)
   return Encode(_snapshot, ships);
 }
 
-std::vector<std::byte> Encode(const WorldSnapshot& _snapshot, std::span<const EncodedShip> _ships)
+std::vector<std::byte> Encode(const SectorSnapshot& _snapshot, std::span<const EncodedShip> _ships)
 {
   Neuron::ByteWriter writer;
   writer.Reserve(SNAPSHOT_FIXED_BYTES + _ships.size() * SENSED_SHIP_BYTES + _snapshot.shotsFired.size() * SHOT_FIRED_BYTES +
@@ -305,7 +305,7 @@ std::vector<std::byte> Encode(const WorldSnapshot& _snapshot, std::span<const En
                  _snapshot.destroyed.size() * DESTROYED_BYTES + _snapshot.arrived.size() * ARRIVED_BYTES +
                  _snapshot.rocksEntered.size() * ROCK_ENTERED_BYTES + _snapshot.rocksChanged.size() * ROCK_CHANGED_BYTES +
                  _snapshot.rocksGone.size() * ROCK_GONE_BYTES);
-  writer.WriteUint8(static_cast<std::uint8_t>(MessageKind::WorldSnapshot));
+  writer.WriteUint8(static_cast<std::uint8_t>(MessageKind::SectorSnapshot));
   writer.WriteUint32(_snapshot.tick);
   writer.WriteUint32(_snapshot.lastAppliedSequence);
   writer.WriteUint32(_snapshot.ownShipId);
@@ -438,12 +438,12 @@ bool Decode(std::span<const std::byte> _message, Hello& _outHello) noexcept
   return true;
 }
 
-bool Decode(std::span<const std::byte> _message, WorldSnapshot& _outSnapshot)
+bool Decode(std::span<const std::byte> _message, SectorSnapshot& _outSnapshot)
 {
   Neuron::ByteReader reader(_message);
-  WorldSnapshot snapshot;
+  SectorSnapshot snapshot;
   ShipFlightState& own = snapshot.ownShip;
-  if (!ReadKind(reader, MessageKind::WorldSnapshot) || !reader.ReadUint32(snapshot.tick) ||
+  if (!ReadKind(reader, MessageKind::SectorSnapshot) || !reader.ReadUint32(snapshot.tick) ||
       !reader.ReadUint32(snapshot.lastAppliedSequence) || !reader.ReadUint32(snapshot.ownShipId) ||
       !ReadVector(reader, own.positionWorld) || !ReadVector(reader, own.velocityTilesPerSecond) || !ReadFacing(reader, own.facing) ||
       !reader.ReadFloat(own.speedTilesPerSecond) || !reader.ReadFloat(own.turnCooldownMs) ||

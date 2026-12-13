@@ -56,12 +56,12 @@ public:
       Assert::IsTrue(received.turn == Game::TurnInput::Left);
     }
 
-    Game::WorldSnapshot snapshot;
+    Game::SectorSnapshot snapshot;
     snapshot.tick = 5;
     snapshot.shotsFired.push_back({5u, 9u, 1u, 2u, {1.0f, 2.0f}, Neuron::Direction::D21});
     Assert::IsTrue(pair.server->Send(Game::Encode(snapshot)));
 
-    Game::WorldSnapshot arrived;
+    Game::SectorSnapshot arrived;
     Assert::IsTrue(client.Receive(arrived));
     Assert::AreEqual(5u, arrived.tick);
     Assert::AreEqual(9u, arrived.shotsFired.at(0).shotId);
@@ -81,10 +81,10 @@ public:
     }
     Assert::AreEqual(std::size_t{4}, client.UnappliedCommands().size());
 
-    Game::WorldSnapshot snapshot;
+    Game::SectorSnapshot snapshot;
     snapshot.lastAppliedSequence = 2;
     Assert::IsTrue(pair.server->Send(Game::Encode(snapshot)));
-    Game::WorldSnapshot arrived;
+    Game::SectorSnapshot arrived;
     Assert::IsTrue(client.Receive(arrived));
     const std::span<const Game::ShipCommand> unapplied = client.UnappliedCommands();
     Assert::AreEqual(std::size_t{2}, unapplied.size());
@@ -104,17 +104,17 @@ public:
     Game::FlightClient client(std::move(pair.client));
     Assert::IsTrue(client.Rocks().empty());
 
-    Game::WorldSnapshot whole;
+    Game::SectorSnapshot whole;
     whole.tick = 3;
     whole.rocksEntered = {{{1u, Game::RockSize::Large, 300, 0u, {33.0f, -3.0f}}}, {{2u, Game::RockSize::Small, 40, 0u, {34.0f, -1.0f}}}};
-    Game::WorldSnapshot changes;
+    Game::SectorSnapshot changes;
     changes.tick = 6;
     changes.rocksChanged = {{1u, Game::RockSize::Medium, 120}};
     changes.rocksGone = {{2u}};
     Assert::IsTrue(pair.server->Send(Game::Encode(whole)));
     Assert::IsTrue(pair.server->Send(Game::Encode(changes)));
 
-    Game::WorldSnapshot arrived;
+    Game::SectorSnapshot arrived;
     Assert::IsTrue(client.Receive(arrived));
     Assert::AreEqual(std::size_t{2}, client.Rocks().size());
     Assert::IsTrue(client.Receive(arrived));
@@ -130,7 +130,7 @@ public:
     Game::FlightClient client(std::move(pair.client));
     Assert::IsFalse(client.StockpileOre().has_value());
 
-    Game::WorldSnapshot snapshot;
+    Game::SectorSnapshot snapshot;
     snapshot.tick = 3;
     Game::SensedShip ownMiner;
     ownMiner.id = 4;
@@ -149,7 +149,7 @@ public:
     Assert::IsTrue(pair.server->Send(Game::Encode(snapshot)));
     Assert::IsTrue(pair.server->Send(Game::Encode(Game::Stockpile{250})));
 
-    Game::WorldSnapshot arrived;
+    Game::SectorSnapshot arrived;
     Assert::IsTrue(client.Receive(arrived));
     Assert::AreEqual(std::size_t{1}, client.OwnMiners().size());
     Assert::AreEqual(4u, client.OwnMiners()[0].id);
@@ -168,7 +168,7 @@ public:
     Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();
     Game::FlightClient client(std::move(pair.client));
     Assert::IsTrue(pair.server->Send(std::vector<std::byte>{std::byte{0xFF}}));
-    Game::WorldSnapshot snapshot;
+    Game::SectorSnapshot snapshot;
     Assert::IsFalse(client.Receive(snapshot));
     Assert::IsFalse(client.IsConnected());
   }
@@ -178,7 +178,7 @@ public:
     Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();
     Game::FlightClient client(std::move(pair.client));
     Assert::IsTrue(pair.server->Send(Game::Encode(Game::ShipCommand{})));
-    Game::WorldSnapshot snapshot;
+    Game::SectorSnapshot snapshot;
     Assert::IsFalse(client.Receive(snapshot));
     Assert::IsFalse(client.IsConnected());
   }

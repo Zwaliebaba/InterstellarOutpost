@@ -266,7 +266,7 @@ public:
     }
     static_cast<void>(original.Mine(original.Rocks()[3].id, 150));
 
-    // Through the bytes the world store keeps.
+    // Through the bytes the universe store keeps.
     Neuron::ByteWriter writer;
     Game::EncodeBelt(writer, original.Capture());
     Neuron::ByteReader reader(writer.Bytes());

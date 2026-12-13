@@ -974,7 +974,7 @@ void FlightServer::SendSnapshots()
       pilot.shipId == 0 ? std::span(&pilot.lostWorld, 1) : std::span<const Neuron::WorldVector>();
     pilot.sensed = UpdateSensed(pilot.sensed, contacts, side->second, lostObservers);
 
-    WorldSnapshot snapshot;
+    SectorSnapshot snapshot;
     snapshot.tick = m_tick;
     snapshot.lastAppliedSequence = pilot.command.sequence;
     snapshot.ownShipId = pilot.shipId;
@@ -1144,25 +1144,25 @@ PlayerRecord FlightServer::RecordOf(const Pilot& _pilot) const
   return record;
 }
 
-WorldRecord FlightServer::Capture() const
+UniverseRecord FlightServer::Capture() const
 {
-  WorldRecord world;
-  world.tick = m_tick;
-  world.players.reserve(m_pilots.size() + m_absent.size());
+  UniverseRecord universe;
+  universe.tick = m_tick;
+  universe.players.reserve(m_pilots.size() + m_absent.size());
   for (const Pilot& pilot : m_pilots)
   {
-    world.players.push_back(RecordOf(pilot));
+    universe.players.push_back(RecordOf(pilot));
   }
   for (const auto& [id, kept] : m_absent)
   {
-    world.players.push_back(kept);
+    universe.players.push_back(kept);
   }
-  std::ranges::sort(world.players, {}, &PlayerRecord::id);
+  std::ranges::sort(universe.players, {}, &PlayerRecord::id);
 
-  world.drones.reserve(m_drones.size());
+  universe.drones.reserve(m_drones.size());
   for (const Drone& drone : m_drones)
   {
-    DroneRecord& record = world.drones.emplace_back();
+    DroneRecord& record = universe.drones.emplace_back();
     if (drone.shipId != 0)
     {
       record.ship = RecordOf(*std::ranges::lower_bound(m_ships, drone.shipId, {}, &Ship::id));
@@ -1175,29 +1175,29 @@ WorldRecord FlightServer::Capture() const
       record.ship.respawnTicks = drone.returnTick > m_tick ? drone.returnTick - m_tick : 0;
     }
   }
-  world.belt = m_belt.Capture();
-  return world;
+  universe.belt = m_belt.Capture();
+  return universe;
 }
 
-void FlightServer::Restore(const WorldRecord& _world)
+void FlightServer::Restore(const UniverseRecord& _universe)
 {
-  m_tick = _world.tick;
-  for (const PlayerRecord& player : _world.players)
+  m_tick = _universe.tick;
+  for (const PlayerRecord& player : _universe.players)
   {
     if (std::ranges::find(m_pilots, player.id, &Pilot::playerId) == m_pilots.end())
     {
       m_absent.insert_or_assign(player.id, player);
     }
   }
-  const std::size_t restored = std::min(m_drones.size(), _world.drones.size());
+  const std::size_t restored = std::min(m_drones.size(), _universe.drones.size());
   for (std::size_t index = 0; index < restored; ++index)
   {
-    RestoreDrone(m_drones[index], _world.drones[index].ship);
+    RestoreDrone(m_drones[index], _universe.drones[index].ship);
   }
 
   // The belt's ticks are on the restored tick's clock, so it goes on from there. Whoever is connected is sent all of it again,
   // since what they were sent belongs to another belt.
-  m_belt.Restore(_world.belt);
+  m_belt.Restore(_universe.belt);
   for (Pilot& pilot : m_pilots)
   {
     pilot.beltSent = false;

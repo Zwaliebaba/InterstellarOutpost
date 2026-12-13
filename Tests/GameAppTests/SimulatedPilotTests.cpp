@@ -19,9 +19,9 @@ namespace
 constexpr Neuron::WorldRect AREA_WORLD{0.0f, 0.0f, 40.0f, 40.0f};
 
 /// A snapshot as a pilot at _positionWorld, facing _facing, would be sent it, with the ships of _others around it.
-[[nodiscard]] Game::WorldSnapshot SnapshotOf(const Game::ShipFlightState& _own, const std::vector<Neuron::WorldVector>& _othersWorld = {})
+[[nodiscard]] Game::SectorSnapshot SnapshotOf(const Game::ShipFlightState& _own, const std::vector<Neuron::WorldVector>& _othersWorld = {})
 {
-  Game::WorldSnapshot snapshot;
+  Game::SectorSnapshot snapshot;
   snapshot.ownShipId = 1;
   snapshot.ownShip = _own;
   Game::SensedShip ownShip;
@@ -174,7 +174,7 @@ public:
   TEST_METHOD(ItFiresIfAnyOfSeveralShipsIsInTheSights)
   {
     Game::SimulatedPilot pilot(1, AREA_WORLD);
-    const Game::WorldSnapshot snapshot =
+    const Game::SectorSnapshot snapshot =
       SnapshotOf(FlyingAt({0.0f, 0.0f}, Neuron::Direction::D49), {{-5.0f, 0.0f}, {0.0f, 9.0f}, {6.0f, 0.0f}});
     Assert::IsTrue(pilot.Next(snapshot).fire);
   }
@@ -182,7 +182,7 @@ public:
   TEST_METHOD(WithNoShipItsCommandIsNeutral)
   {
     Game::SimulatedPilot pilot(1, AREA_WORLD);
-    Game::WorldSnapshot snapshot = SnapshotOf(FlyingAt({0.0f, 0.0f}, Neuron::Direction::D49), {{8.0f, 0.0f}});
+    Game::SectorSnapshot snapshot = SnapshotOf(FlyingAt({0.0f, 0.0f}, Neuron::Direction::D49), {{8.0f, 0.0f}});
     snapshot.ownShipId = 0;
     const Game::ShipCommand command = pilot.Next(snapshot);
     Assert::IsTrue(command.throttle == Game::ThrottleInput::Hold);

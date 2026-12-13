@@ -37,9 +37,9 @@ struct Rig
 };
 
 /// A snapshot with the session's own ship at (20, 20) and _otherShips more beside it.
-[[nodiscard]] Game::WorldSnapshot Snapshot(std::uint32_t _tick, std::size_t _otherShips)
+[[nodiscard]] Game::SectorSnapshot Snapshot(std::uint32_t _tick, std::size_t _otherShips)
 {
-  Game::WorldSnapshot snapshot;
+  Game::SectorSnapshot snapshot;
   snapshot.tick = _tick;
   snapshot.ownShipId = 1;
   snapshot.ownShip.positionWorld = {20.0f, 20.0f};
@@ -133,7 +133,7 @@ public:
     Rig rig;
     // Another ship dead ahead of the nose (D1 looks along +Y) and in range, in the newest snapshot only.
     Assert::IsTrue(rig.server->Send(Game::Encode(Snapshot(3, 0))));
-    Game::WorldSnapshot latest = Snapshot(6, 1);
+    Game::SectorSnapshot latest = Snapshot(6, 1);
     latest.ownShip.facing = Neuron::Direction::D1;
     latest.ships[1].positionWorld = {20.0f, 26.0f};
     Assert::IsTrue(rig.server->Send(Game::Encode(latest)));

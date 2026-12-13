@@ -44,14 +44,14 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 **Two HUD panels**, both on the left as in the sample screen, both display-only except the skip choice:
 
 - **Objectives**, under the top bar: the current chapter's name and **one goal at a time**, in the imperative ("Fly to the Starbase"). Once a goal is met it is ticked and fades, and the next one appears. A hint line under the goal names the keys, and appears only after a delay without progress (`HINT_DELAY_SECONDS`, starting at 8).
-- **Comms**, below the objectives: the Steward's lines, newest at the bottom, each on screen for long enough to read (`COMMS_SECONDS_PER_WORD`) and then fading. The panel holds the last four. Nothing pauses the game and no line needs a click, because it is a shared world and the drones don't wait.
+- **Comms**, below the objectives: the Steward's lines, newest at the bottom, each on screen for long enough to read (`COMMS_SECONDS_PER_WORD`) and then fading. The panel holds the last four. Nothing pauses the game and no line needs a click, because it is a shared universe and the drones don't wait.
 
 Both panels use DirectWrite text over the pixel-art panels ([ADR-021](ADR/ADR-021-hud-and-directwrite-text.md)), in `Art/UI/UI-Hud` slices like the rest of the HUD ([`HUD.md`](HUD.md)).
 
 **The Steward's voice:**
 
 - **Short.** One sentence per line, at most about 90 characters, and at most three lines in a row before the player does something. Nobody reads a paragraph while flying.
-- **It names the key once.** The hint line carries the controls, and the Steward talks about the world. "W opens the throttle" is a hint. "The docking clamps froze in the second winter" is the Steward.
+- **It names the key once.** The hint line carries the controls, and the Steward talks about the place. "W opens the throttle" is a hint. "The docking clamps froze in the second winter" is the Steward.
 - **The humour is understatement, never a joke at the player's expense.** It doesn't wink at the fourth wall, and it doesn't use the words *tutorial*, *game*, *player* or *click*.
 - **It is never wrong and never in a hurry.** When the player fails, it reports the fact and moves on.
 - **It speaks for the place.** Each line should tell the player something about Halden, or about the Steward, as well as what to do.
@@ -176,7 +176,7 @@ On the trigger, the **Starbase lights up** (§3), and the stockpile appears in t
 
 ## 5. Rules of the tutorial — *proposed*
 
-**The server decides progress; the client tells it.** Every trigger is a server fact: a position, a destruction, an order, a delivery. The player's **story step** is part of their persisted state, beside the stockpile, in the world store ([ADR-022](ADR/ADR-022-world-store.md)). The client keeps the text, keyed by step, and shows the panels. A crash loses at most what the checkpoint loses.
+**The server decides progress; the client tells it.** Every trigger is a server fact: a position, a destruction, an order, a delivery. The player's **story step** is part of their persisted state, beside the stockpile, in the universe store ([ADR-022](ADR/ADR-022-universe-store.md)). The client keeps the text, keyed by step, and shows the panels. A crash loses at most what the checkpoint loses.
 
 **Nothing is locked.** The Frigate can fire, the Miners can be ordered and the belt can be mined from the first second. Steps are still shown in order, but a step whose trigger has already been met is ticked as soon as it comes up, with its lines shortened to the last one. A player who mines before chapter 3 lights the Starbase early, and chapter 3 then completes on arrival. This keeps the tutorial from fighting a player who reads ahead, and means it never needs to disable a control.
 
@@ -208,7 +208,7 @@ In the order it can be built. Each piece that is an engineering decision gets it
 
 1. **Art** (§3): the dark Starbase and its light-up, the ruins' dark states and the cold wrecks. It doesn't depend on any code.
 2. **The scene**: the field as a claim template placed at an offset, so a second claim can be stamped beside the first; the ruins drawn dark, the two wreck swaps in the placement table, `STORY_ARRIVAL_WORLD` on first arrival, and the Starbase's lit state per player.
-3. **Story state on the server**: the step, the triggers in §4, skip, and persistence in the world store.
+3. **Story state on the server**: the step, the triggers in §4, skip, and persistence in the universe store.
 4. **The objectives and comms panels** in the HUD, with the skip choice as their one clickable control.
 5. **The text**: the lines of §4, kept in one table the client reads, so the owner can edit them without touching code.
 
