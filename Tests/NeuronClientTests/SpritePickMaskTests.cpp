@@ -22,7 +22,7 @@ void PutUint32(std::vector<std::byte>& _bytes, std::size_t _offset, std::uint32_
 
 /// A texture as the bake writes it, _widthPixels across, whose texels are opaque where _rows has a '#' and fully transparent
 /// elsewhere. The opaque texels are a grey, the transparent ones black with zero alpha.
-Neuron::DdsTexture TextureOf(std::uint32_t _widthPixels, const std::vector<std::string_view>& _rows)
+Neuron::DdsTexture TextureOf(std::uint32_t _widthPixels, std::span<const std::string_view> _rows)
 {
   const auto heightPixels = static_cast<std::uint32_t>(_rows.size());
   std::vector<std::byte> bytes(128 + static_cast<std::size_t>(_widthPixels) * heightPixels * 4);
@@ -65,7 +65,7 @@ Neuron::DdsTexture TextureOf(std::uint32_t _widthPixels, const std::vector<std::
 }
 
 // Two cells side by side in a 16 x 3 texture: a 4 x 3 one at (0, 0) and a 10 x 2 one at (5, 0), which crosses a byte.
-const std::vector<std::string_view> TEXELS = {
+constexpr std::array<std::string_view, 3> TEXELS = {
   "#.#..##########.",
   "####.#........#.",
   ".##.............",
