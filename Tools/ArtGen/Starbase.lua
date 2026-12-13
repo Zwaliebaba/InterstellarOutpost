@@ -1,4 +1,4 @@
--- Orbital-Starbase: the large HQ from the starbase mockup, a 6x6 station with hangar doors, amber windows and an
+-- Orbital-Starbase: the large HQ from the sample screen, a 6x6 station with hangar doors, amber windows and an
 -- emblem. Draws the building and the footprint; Deck.lua adds the deck and Accents.lua the beacons.
 -- params: out.
 local HERE = debug.getinfo(1, "S").source:match("^@(.*[/\\])") or ""

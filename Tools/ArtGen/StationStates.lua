@@ -1,5 +1,5 @@
 -- Station states: a scaffold deck (under construction) and a wrecked deck (destroyed), for one footprint size,
--- in the deck style of the starbase mockup. params: kind ("scaffold"|"wreck"), a, b, T, up (headroom px), out.
+-- in the deck style of the sample screen. params: kind ("scaffold"|"wreck"), a, b, T, up (headroom px), out.
 local HERE = debug.getinfo(1, "S").source:match("^@(.*[/\\])") or ""
 local iso = dofile(HERE .. "Iso.lua")
 local hex = iso.hex

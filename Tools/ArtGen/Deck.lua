@@ -1,4 +1,4 @@
--- Puts a station on a floating metal deck the size of its footprint, in the style of the starbase mockup:
+-- Puts a station on a floating metal deck the size of its footprint, in the style of the sample screen:
 -- slate plating with tile seams, a lit front lip, dark sides with amber running lights, amber dots on the back rim.
 -- params: src, out, a, b (footprint tiles), x0, y0 (footprint rect), T (deck depth px),
 --         delete (ground layers to remove), clip (layers clipped to the deck top), cliponly (colour to clip, or "all"),

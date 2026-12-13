@@ -1,4 +1,4 @@
--- Orbital-Solarfield, redrawn after the starbase mockup: a hub module with four solar wings, blue cells on amber
+-- Orbital-Solarfield, redrawn after the sample screen: a hub module with four solar wings, blue cells on amber
 -- frames, a beacon mast, and a glint sweeping across the cells over six frames. A floating 1x1 station.
 -- params: out.
 local HERE = debug.getinfo(1, "S").source:match("^@(.*[/\\])") or ""

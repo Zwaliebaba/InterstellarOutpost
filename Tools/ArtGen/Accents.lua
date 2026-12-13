@@ -1,4 +1,4 @@
--- Station accents from the starbase mockup: amber lit windows (recolours and new window strips) and red beacon masts.
+-- Station accents from the sample screen: amber lit windows (recolours and new window strips) and red beacon masts.
 -- param: dir (folder of the station files, changed in place).
 local dir = app.params["dir"]
 local rgb = app.pixelColor.rgba

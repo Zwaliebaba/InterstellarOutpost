@@ -1,4 +1,4 @@
--- The remaining orbitals, towards the starbase mockup: warm ring segments, amber windows and lights, red beacons,
+-- The remaining orbitals, towards the sample screen: warm ring segments, amber windows and lights, red beacons,
 -- and the Aerostat taken out of its sky. param: dir (files changed in place).
 local dir = app.params["dir"]
 local pc = app.pixelColor

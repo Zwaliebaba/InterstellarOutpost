@@ -26,7 +26,7 @@ constexpr int MARKER_TOP_ART = 4;
 constexpr int MARKER_GAP_ART = 3; // between the sector marker and its label
 constexpr int CLOCK_RIGHT_ART = 6;
 constexpr std::string_view GAME_TITLE = "INTERSTELLAR OUTPOST";
-constexpr std::string_view SECTOR_LABEL = "Sector A-17"; // the mockup's; sectors have no names yet (Design.md §2)
+constexpr std::string_view SECTOR_LABEL = "Sector A-17"; // the sample screen's; sectors have no names yet (Design.md §2)
 
 // The minimap, from the bottom-left corner: the map inside a two-pixel frame.
 constexpr int MINIMAP_FRAME_ART = 2;

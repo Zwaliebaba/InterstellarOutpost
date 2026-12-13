@@ -1,4 +1,4 @@
--- Orbital-MiningRig: an asteroid being mined, from the starbase mockup. A molten dig site that pulses over four
+-- Orbital-MiningRig: an asteroid being mined, from the sample screen. A molten dig site that pulses over four
 -- frames, two rig modules on struts with amber windows and a beacon. A floating 2x2 station.
 -- params: out.
 local HERE = debug.getinfo(1, "S").source:match("^@(.*[/\\])") or ""
