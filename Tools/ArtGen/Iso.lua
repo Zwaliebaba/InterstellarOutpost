@@ -102,12 +102,12 @@ function M.faceLine(c, face, plane, u0, z0, u1, z1, hw, colr)
   end)
 end
 
--- A new RGB sprite with a BG layer (filled #090a14) and the named drawing layers above it; returns sprite, layers.
+-- A new RGB sprite with a BG layer (filled #000000) and the named drawing layers above it; returns sprite, layers.
 function M.sprite(w, h, names)
   local spr = Sprite(w, h, ColorMode.RGB)
   local bg = spr.layers[1]
   bg.name = "BG"
-  local fill = Image(w, h, ColorMode.RGB); fill:clear(M.hex("#090a14"))
+  local fill = Image(w, h, ColorMode.RGB); fill:clear(M.hex("#000000"))
   spr:newCel(bg, 1, fill, Point(0, 0))
   local layers = {}
   for _, n in ipairs(names) do

@@ -14,7 +14,7 @@ end
 local LX, LY, LZ = -0.55, -0.65, 0.52
 do local n = math.sqrt(LX * LX + LY * LY + LZ * LZ); LX, LY, LZ = LX / n, LY / n, LZ / n end
 
-local ROCK = {"#151d28", "#202e37", "#394a50", "#577277", "#819796", "#a8b5b2"}
+local ROCK = {"#000000", "#000055", "#555555", "#555555", "#55aaaa", "#aaaaaa"}
 
 -- Draws a lumpy cratered asteroid centred at (cx, cy) with radius R into img; returns a mask table [y*W+x] = true.
 -- opts: craters (count), squash (vertical scale), hot ({u, v, r} a molten spot in rock-relative units, -1..1).
@@ -72,7 +72,7 @@ function M.asteroid(img, cx, cy, R, seed, opts)
             local h2 = hu * hu + hv * hv
             if h2 <= 1 then
               local heat = 1 - h2 + (grain(x, y) - 0.5) * 0.2
-              colr = hex(heat > 0.75 and "#e8c170" or heat > 0.5 and "#de9e41" or heat > 0.25 and "#be772b" or "#cf573c")
+              colr = hex(heat > 0.75 and "#ffaa55" or heat > 0.5 and "#ffaa00" or heat > 0.25 and "#ff5500" or "#ff5555")
             end
           end
           img:drawPixel(x, y, colr)
@@ -109,10 +109,10 @@ end
 function M.planet(img, cx, cy, R, seed)
   local LX, LY, LZ = -0.45, -0.35, 0.82
   do local n = math.sqrt(LX * LX + LY * LY + LZ * LZ); LX, LY, LZ = LX / n, LY / n, LZ / n end
-  local OCEAN = {hex("#10141f"), hex("#172038"), hex("#253a5e"), hex("#3c5e8b"), hex("#4f8fba")}
-  local LAND = {hex("#10141f"), hex("#19332d"), hex("#25562e"), hex("#468232"), hex("#75a743")}
-  local CLOUD = {hex("#202e37"), hex("#394a50"), hex("#819796"), hex("#c7cfcc"), hex("#ebede9")}
-  local ATMOS_IN, ATMOS_OUT = hex("#73bed3"), hex("#4f8fba")
+  local OCEAN = {hex("#000000"), hex("#000055"), hex("#0000aa"), hex("#0055aa"), hex("#0055ff")}
+  local LAND = {hex("#000000"), hex("#005500"), hex("#00aa00"), hex("#55aa55"), hex("#55ff55")}
+  local CLOUD = {hex("#000055"), hex("#555555"), hex("#55aaaa"), hex("#aaffff"), hex("#ffffff")}
+  local ATMOS_IN, ATMOS_OUT = hex("#55aaff"), hex("#0055ff")
   for y = math.floor(cy - R - 3), math.ceil(cy + R + 3) do
     for x = math.floor(cx - R - 3), math.ceil(cx + R + 3) do
       if x >= 0 and y >= 0 and x < img.width and y < img.height then

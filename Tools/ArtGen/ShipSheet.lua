@@ -30,7 +30,7 @@ for path in app.params.files:gmatch("[^|]+") do
 end
 CW, CH = CW + 4, CH + 4
 local sheet = Image(CW * #dirs, CH * #rows, ColorMode.RGB)
-sheet:clear(app.pixelColor.rgba(9, 10, 20, 255))
+sheet:clear(app.pixelColor.rgba(0, 0, 0, 255))
 for r, row in ipairs(rows) do for c, img in ipairs(row) do
   sheet:drawImage(img, Point((c - 1) * CW + (CW - img.width) // 2, (r - 1) * CH + (CH - img.height) // 2))
 end end

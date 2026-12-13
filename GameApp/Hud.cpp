@@ -48,15 +48,15 @@ constexpr int BAR_BASELINE_BELOW_TRACK_ART = 4; // a bar's label and value sit o
 constexpr int HULL_BAR_TOP_ART = 24;
 constexpr int SHIELD_BAR_TOP_ART = 36;
 
-// Text and minimap colours, from the Apollo colours the HUD art is drawn in.
-constexpr std::uint32_t TEXT_BRIGHT_BGRA = 0xFFEBEDE9u; // #ebede9
-constexpr std::uint32_t TEXT_SOFT_BGRA = 0xFFC7CFCCu;   // #c7cfcc
-constexpr std::uint32_t TEXT_MUTED_BGRA = 0xFF819796u;  // #819796
-constexpr std::uint32_t MINIMAP_SPACE_BGRA = 0xFF090A14u;
-constexpr std::uint32_t MINIMAP_ZONE_BGRA = 0xFF10141Fu;
-constexpr std::uint32_t MINIMAP_ZONE_EDGE_BGRA = 0xFF468232u;
-constexpr std::uint32_t MINIMAP_STATION_BGRA = 0xFF577277u;
-constexpr std::uint32_t MINIMAP_VIEW_BGRA = 0xFF819796u;
+// Text and minimap colours, from the EGA palette (Design.md, "Palette").
+constexpr std::uint32_t TEXT_BRIGHT_BGRA = 0xFFFFFFFFu; // #ffffff
+constexpr std::uint32_t TEXT_SOFT_BGRA = 0xFFAAFFFFu;   // #aaffff
+constexpr std::uint32_t TEXT_MUTED_BGRA = 0xFF55AAAAu;  // #55aaaa
+constexpr std::uint32_t MINIMAP_SPACE_BGRA = 0xFF000000u;
+constexpr std::uint32_t MINIMAP_ZONE_BGRA = 0xFF000055u;
+constexpr std::uint32_t MINIMAP_ZONE_EDGE_BGRA = 0xFF55AA55u;
+constexpr std::uint32_t MINIMAP_STATION_BGRA = 0xFF555555u;
+constexpr std::uint32_t MINIMAP_VIEW_BGRA = 0xFF55AAAAu;
 
 constexpr wchar_t HUD_FONT_FAMILY[] = L"Segoe UI";
 constexpr int HEADING_WEIGHT = 700; // bold
