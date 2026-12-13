@@ -25,6 +25,12 @@ local RAMPS = {
   teal = ramp{"#003971", "#005571", "#007dff", "#00beff", "#7ddfff"},
   glint = ramp{"#7ddfff", "#7ddfff", "#7ddfff", "#7ddfff", "#7ddfff"},
   white = ramp{"#e3e3e3", "#e3e3e3", "#e3e3e3", "#e3e3e3", "#e3e3e3"},
+  solar = ramp{"#002041", "#003971", "#0000aa", "#0000aa", "#5555ff"},
+  solargrid = ramp{"#003971", "#005571", "#5555ff", "#5555ff", "#7d7dff"},
+  yellow = ramp{"#717100", "#ffbe00", "#ffff00", "#ffff00", "#ffff7d"},
+  hot = ramp{"#71001c", "#aa0000", "#ff4100", "#ff4100", "#ff7d00"},
+  grille = ramp{"#141414", "#202020", "#2d2d2d", "#2d2d2d", "#454545"},
+  black = ramp{"#141414", "#141414", "#141414", "#141414", "#202020"},
 }
 local GLOW = ramp{"#e3e3e3", "#7ddfff", "#00beff", "#007dff", "#005571", "#003971", "#002041"}
 local LIGHT = {-0.2, 0.55, 0.8}
@@ -250,6 +256,19 @@ local function render(F, parts)
         if onLat or onLon then rampName = "hull"; idx = math.max(2, idx)
         elseif b > 0.93 then rampName = "glint"
         else rampName = "green" end
+      end
+      if rampName == "glass" then
+        -- The energy dome with darker panels, so its bright lattice and white core stand out against them.
+        local th = math.asin(math.max(-1, math.min(1, nw[3])))
+        local band = math.floor(th / 0.42)
+        local ph = math.atan(nw[2], nw[1]) + band * math.pi / 6
+        local u = ph * 6 / (2 * math.pi)
+        local onLat = math.abs(th - math.floor(th / 0.42 + 0.5) * 0.42) < 0.06
+        local onLon = math.abs(u - math.floor(u + 0.5)) < 0.05 * (1 + th)
+        local facing = (nw[1] + nw[2] + nw[3]) / math.sqrt(3)
+        if facing > 0.985 then rampName = "white"
+        elseif onLat or onLon then rampName = facing > 0.93 and "white" or "glint"
+        else rampName = "teal"; idx = facing > 0.93 and 4 or ((b > 0.2) and 3 or 2) end
       end
       if rampName == "energy" then
         -- A glowing geodesic shield: cyan panels, a bright lattice, and a white core where it faces the viewer.
