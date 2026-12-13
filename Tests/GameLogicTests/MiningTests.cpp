@@ -744,6 +744,85 @@ public:
     TickUntil(restored, pilot, 2 * LEG_TICKS,
               [&] { return restored.StockpileOre(playerId) == static_cast<std::uint32_t>(2 * Game::MINER_CAPACITY); });
   }
+
+  TEST_METHOD(AnOrderRequestTakesEffectOnTheNextTick)
+  {
+    Game::FlightServer server(1);
+    server.Belt().Restore(BeltOf({RockAt(1, Game::ROCK_ORE_LARGE, 0, ROCK_WORLD)}));
+    MiningPilot pilot(server, MiningPlayerId(22));
+    server.Tick();
+    pilot.Drain();
+    const Game::EntityId minerId = server.MinerShips(pilot.playerId).front();
+
+    Assert::IsTrue(pilot.transport->Send(Game::Encode(Game::OrderRequest{minerId, {Game::OrderKind::Mine, 1u}})));
+    Assert::AreEqual(0u, KeptMiner(server, pilot.playerId, 0).orderRockId); // nothing until the server reads it
+    server.Tick();
+    pilot.Drain();
+    Assert::AreEqual(1u, KeptMiner(server, pilot.playerId, 0).orderRockId);
+    Assert::IsTrue(InPhase(server, pilot, 0, Game::MinerPhase::ToRock));    // and it set out in that same tick
+    Assert::AreEqual(0u, KeptMiner(server, pilot.playerId, 1).orderRockId); // the other Miner was not ordered
+
+    Assert::IsTrue(pilot.transport->Send(Game::Encode(Game::OrderRequest{minerId, {Game::OrderKind::Dock, 0u}})));
+    server.Tick();
+    pilot.Drain();
+    Assert::AreEqual(0u, KeptMiner(server, pilot.playerId, 0).orderRockId);
+    Assert::AreEqual(std::uint64_t{0}, server.DroppedOrders());
+    Assert::IsTrue(pilot.transport->IsOpen());
+  }
+
+  TEST_METHOD(AnOrderRequestThePlayerMayNotGiveIsDroppedAndCounted)
+  {
+    Game::FlightServer server(1);
+    server.Belt().Restore(BeltOf({RockAt(1, Game::ROCK_ORE_LARGE, 0, ROCK_WORLD)}));
+    MiningPilot owner(server, MiningPlayerId(23));
+    MiningPilot other(server, MiningPlayerId(24));
+    server.Tick();
+    owner.Drain();
+    other.Drain();
+    const Game::EntityId minerId = server.MinerShips(owner.playerId).front();
+    const Game::OrderRequest mineRock{minerId, {Game::OrderKind::Mine, 1u}};
+
+    // Each of these is well formed and not the sender's to give: each is dropped, counted, and changes nothing.
+    const std::array<std::pair<MiningPilot*, Game::OrderRequest>, 5> refused = {{
+      {&other, mineRock},                                              // another player's Miner
+      {&owner, {owner.latest.ownShipId, {Game::OrderKind::Mine, 1u}}}, // their Frigate, which is not a Miner
+      {&owner, {minerId + 1000u, {Game::OrderKind::Dock, 0u}}},        // a ship that is not in the sector
+      {&owner, {minerId, {Game::OrderKind::Mine, 2u}}},                // a rock that is not in the belt
+      {&owner, {0u, {Game::OrderKind::Mine, 1u}}},                     // no ship at all
+    }};
+    std::uint64_t dropped = 0;
+    for (const auto& [sender, request] : refused)
+    {
+      Assert::IsTrue(sender->transport->Send(Game::Encode(request)));
+      server.Tick();
+      owner.Drain();
+      other.Drain();
+      Assert::AreEqual(++dropped, server.DroppedOrders());
+      Assert::AreEqual(0u, KeptMiner(server, owner.playerId, 0).orderRockId);
+      Assert::IsTrue(InPhase(server, owner, 0, Game::MinerPhase::Docked));
+      Assert::IsTrue(sender->transport->IsOpen()); // dropped, not a reason to close the connection
+    }
+
+    // The owner's own order still goes through.
+    Assert::IsTrue(owner.transport->Send(Game::Encode(mineRock)));
+    server.Tick();
+    Assert::AreEqual(1u, KeptMiner(server, owner.playerId, 0).orderRockId);
+    Assert::AreEqual(dropped, server.DroppedOrders());
+  }
+
+  TEST_METHOD(AMalformedOrderRequestClosesTheConnection)
+  {
+    Game::FlightServer server(1);
+    MiningPilot pilot(server, MiningPlayerId(25));
+    server.Tick();
+    pilot.Drain();
+    std::vector<std::byte> malformed = Game::Encode(Game::OrderRequest{server.MinerShips(pilot.playerId).front(), {}});
+    malformed[5] = std::byte{7}; // no such order kind
+    Assert::IsTrue(pilot.transport->Send(malformed));
+    server.Tick();
+    Assert::IsFalse(pilot.transport->IsOpen());
+    Assert::AreEqual(std::uint64_t{0}, server.DroppedOrders());
+  }
 };
 
 } // namespace GameLogicTests

@@ -24,7 +24,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 | Minimap | Bottom left | The sector round the ship: space, stations, the safe zone with its edge, sensed ships as blips (own side cyan, everyone else red), the own ship, and the view's outline |
 | Ship panel | Bottom right | The own ship's sprite in its faction's colours, its class name, and the **hull** and **shield** bars with their points |
 
-**Display only.** The game reads no mouse input beyond the wheel, so nothing on the HUD can be clicked. The window title keeps the delay as well (MVP-Combat §6).
+**Display only.** Nothing on the HUD can be clicked: clicks go to the world, to select and order Miners ([`MVP-Mining.md`](MVP-Mining.md) §5, [ADR-026](ADR/ADR-026-mouse-selection-and-orders.md)). The window title keeps the delay as well (MVP-Combat §6).
 
 **Left out, because no system exists behind them yet:**
 

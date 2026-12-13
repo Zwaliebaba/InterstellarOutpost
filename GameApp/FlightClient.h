@@ -33,6 +33,10 @@ public:
   /// closed.
   [[nodiscard]] bool SendCommand(const ShipCommand& _command);
 
+  /// Sends an order for one of the player's Miners (Design/MVP-Mining.md §5). Nothing is predicted: the Miner does as the
+  /// server says, from the next tick, if the server takes the order at all. False once the connection is closed.
+  [[nodiscard]] bool SendOrder(const OrderRequest& _request);
+
   /// The oldest snapshot that has arrived. False when there is none. A malformed message from the server, or one a server
   /// does not send, closes the connection: the client has no way to know what else it got wrong. The commands the
   /// snapshot says were applied are forgotten, its rock records are applied to the belt (Rocks), and the player's own Miners

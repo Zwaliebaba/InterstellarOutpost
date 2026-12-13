@@ -15,6 +15,7 @@
 #include "GraphicsDevice.h"
 #include "Keyboard.h"
 #include "MeasureRun.h"
+#include "Mouse.h"
 #include "Profile.h"
 #include "QuicApi.h"
 #include "QuicClientTransport.h"
@@ -280,13 +281,14 @@ int Run(HINSTANCE _instance)
   }
 
   Neuron::Keyboard keyboard;
+  Neuron::Mouse mouse;
   Neuron::Window window;
   if (!window.Create(_instance,
                      {.title = TITLE,
                       .baseWidthPixels = Neuron::MIN_VIEW_WIDTH_PIXELS,
                       .baseHeightPixels = Neuron::MIN_VIEW_HEIGHT_PIXELS,
                       .startFullscreen = true},
-                     keyboard))
+                     keyboard, mouse))
   {
     return Fail("The window could not be created.");
   }
@@ -439,20 +441,19 @@ int Run(HINSTANCE _instance)
     }
     delayKeyWasDown = delayKeyDown;
 
-#if defined(_DEBUG)
-    // Step 3's test key, until step 4's orders replace it (Design/MVP-Mining.md §9, ADR-024): while M is held, both of the
-    // player's Miners are sent to mine the rock nearest the dock. Debug builds only, and this block is all there is of it.
-    if (keyboard.IsDown('M'))
+    // The clicks since the last frame, on what the last frame drew: the HUD's first, then selection and orders (ADR-026). The
+    // orders go to the server ahead of this frame's commands, and take effect on its next tick.
+    for (const Neuron::MouseButton button : {Neuron::MouseButton::Left, Neuron::MouseButton::Right})
     {
-      if (const Game::Rock* rock = Game::NearestRock(server.Belt().Rocks(), Game::SHIP_START_WORLD, server.CurrentTick()); rock != nullptr)
+      if (mouse.WasPressed(button))
       {
-        for (const Game::EntityId minerId : server.MinerShips(profile.playerId))
+        for (const Game::OrderRequest& order : scene.Click(button, mouse.PressedAtPixels(button), mouse.ShiftAtPress(button)))
         {
-          static_cast<void>(server.OrderMiner(profile.playerId, minerId, Game::MineOrder{rock->id}));
+          static_cast<void>(client.SendOrder(order)); // a closed connection is found after the ticks, as for commands
         }
       }
     }
-#endif
+    mouse.EndFrame();
 
     // Each tick in the order a remote server would see it: the command goes out and the client flies it at once, the
     // server ticks, and whatever snapshots have arrived correct the client.

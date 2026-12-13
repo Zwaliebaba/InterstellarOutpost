@@ -1,6 +1,6 @@
 # MVP 4 — Mine a belt, and keep it
 
-**Status: drafted 2026-12-13 from the owner's answers (§0). The build is planned in five steps (§9), each merged on its own. Step 1 is built: identity and the world store ([ADR-022](ADR/ADR-022-world-store.md)). Step 2 is built: the belt ([ADR-023](ADR/ADR-023-asteroid-belt.md)). The two are merged: the world store keeps the belt. Step 3 is built: the Miners, their orders and the stockpile ([ADR-024](ADR/ADR-024-miners-and-mining.md)).**
+**Status: drafted 2026-12-13 from the owner's answers (§0). The build is planned in five steps (§9), each merged on its own. Step 1 is built: identity and the world store ([ADR-022](ADR/ADR-022-world-store.md)). Step 2 is built: the belt ([ADR-023](ADR/ADR-023-asteroid-belt.md)). The two are merged: the world store keeps the belt. Step 3 is built: the Miners, their orders and the stockpile ([ADR-024](ADR/ADR-024-miners-and-mining.md)). Step 4 is built: the mouse, selection and `OrderRequest` ([ADR-026](ADR/ADR-026-mouse-selection-and-orders.md)).**
 
 The fourth playable build, and the first slice of the outpost game `Design.md` settles as the core of play. The first three MVPs built the pilot's half: flying, fighting, and a server that carries a crowd. This one builds the first piece of the other half. **An asteroid belt drifts past the field. The player orders two Miners to it with the mouse. They cut ore, haul it to the Starbase and add it to a stockpile the HUD shows. The drones can kill them on the way.** And from this build on, **the world is kept**: the stockpile, the ships, the drones and the rocks are as they were when the game last closed.
 
@@ -133,15 +133,15 @@ ADR-022 compared the three candidates. **The server writes one versioned binary 
 
 **Kept.** The world store keeps the stockpile and both Miners: each one's ship as the Frigate's is, its hold, its phase and the rock its order names. A restored server's Miners carry on with their cycle.
 
-**Until step 4,** Debug builds order both Miners to the rock nearest the dock while M is held (ADR-024).
+**Orders come from the mouse** (§5). Step 3's Debug test key, M, is gone (ADR-026).
 
 ---
 
-## 5. The mouse — *proposed*
+## 5. The mouse — *built; [ADR-026](ADR/ADR-026-mouse-selection-and-orders.md)*
 
-**Screen to world in one place.** The inverse of the isometric projection, at the current zoom and camera, is a `NeuronClient` function next to the forward one (AGENTS.md R6). Its test round-trips points through both.
+**Screen to world in one place.** The inverse of the isometric projection, at the current zoom and camera, is a `NeuronClient` function next to the forward one (AGENTS.md R6): `WindowToWorld` beside `WorldToWindowPixels` in `ViewLayout.h`, through the upscale pass and its inverse. Its test round-trips points through both.
 
-**Picking** finds what is under the cursor in **reverse draw order**, so the frontmost sprite wins. It tests a sprite's **opaque pixels**, not its rectangle: an isometric scene overlaps rectangles everywhere, and a pick that is in front on screen must also be in front in the pick. Only own Miners and rocks are pickable in this slice. Stations, other ships and the Frigate are skipped, so a click on them falls through to what is behind.
+**Picking** finds what is under the cursor in **reverse draw order**, so the frontmost sprite wins. It tests a sprite's **opaque pixels**, not its rectangle: an isometric scene overlaps rectangles everywhere, and a pick that is in front on screen must also be in front in the pick. The opaque pixels are a one-bit mask a pixel (`SpritePickMask`), built from the texels the GPU draws, for the Miner, the rocks and the Starbase: 14,383 bytes in all. Picking reads the very list the frame drew, so it picks what the player saw. **A left-click looks for own Miners and rocks** (a rock in front of a Miner stops it); **a right-click looks for rocks and the Starbase** (a Miner in front of a rock does not stop it). Other stations, other ships and the Frigate are never picked, so a click on them falls through to what is behind.
 
 **What the buttons do:**
 
@@ -149,13 +149,15 @@ ADR-022 compared the three candidates. **The server writes one versioned binary 
 |---|---|
 | Left-click an own Miner (or its row in the HUD panel) | Selects it, alone. |
 | Shift + left-click | Adds the Miner to the selection, or removes it. |
-| Left-click anything else | Clears the selection. |
+| Left-click anything else | Clears the selection. With Shift held, keeps it. |
 | Right-click a rock, with Miners selected | `MineOrder` on that rock for each selected Miner. |
 | Right-click the Starbase, with Miners selected | `DockOrder` for each. |
 
-The wheel keeps zooming. A selected Miner is drawn with a **selection bracket**, a new `Art/UI` piece in Apollo, opaque, drawn round the ship's pick shape. An order shows a brief marker at the clicked rock.
+The wheel keeps zooming. A right-click does not change the selection. A destroyed Miner leaves it, since it comes back as a new ship. The click that brings the window to the front only does that. Before the world, the HUD is asked whether the click is its own; until step 5 it never is.
 
-**On the wire.** A new **`OrderRequest`** message carries a ship id and an order. The server checks that the ship exists, is a Miner, is owned by the sending connection's player, and that the rock exists. Anything else is dropped and counted, never trusted, because a client is not trusted with another player's ships. The order takes effect on the next tick. The client doesn't predict it: a Miner is a ship it watches, not one it flies.
+A selected Miner is drawn with a **selection bracket**, four corners round the opaque pixels of the frame it shows, and an order shows a **marker** for half a second on the rock, following it, or where the Starbase was clicked. Both are in `Art/UI/UI-Selection.aseprite` (made by `Tools/ArtGen/Selection.lua`), opaque, in the sample screen's selection cyan and none of the hull greys, and are drawn in the world's pixels, so they zoom with it.
+
+**On the wire.** A new **`OrderRequest`** message carries a ship id and an order. The server checks that the ship exists, is a Miner, is owned by the sending connection's player, and that the rock exists. Anything else is dropped and counted, never trusted, because a client is not trusted with another player's ships. A refused order is dropped and counted (`DroppedOrders`); one that does not decode closes the connection. The order takes effect on the next tick. The client doesn't predict it: a Miner is a ship it watches, not one it flies.
 
 ---
 
@@ -171,12 +173,12 @@ The text is DirectWrite, as ADR-021 settles. The new panel and icon are nine-sli
 
 ---
 
-## 7. What the protocol gains — *partly built; [ADR-022](ADR/ADR-022-world-store.md), [ADR-023](ADR/ADR-023-asteroid-belt.md), [ADR-024](ADR/ADR-024-miners-and-mining.md)*
+## 7. What the protocol gains — *built; [ADR-022](ADR/ADR-022-world-store.md), [ADR-023](ADR/ADR-023-asteroid-belt.md), [ADR-024](ADR/ADR-024-miners-and-mining.md), [ADR-026](ADR/ADR-026-mouse-selection-and-orders.md)*
 
-`FLIGHT_PROTOCOL_VERSION` is introduced in step 1, at 1 (there was none before). **It stays 1 through the merge of steps 1 and 2**: both were built in this unreleased MVP, so the rock records are part of version 1. **It stays 1 through step 3 as well**, built in the same unreleased MVP: the Miner's fields in `SensedShip` and the `Stockpile` message are part of version 1.
+`FLIGHT_PROTOCOL_VERSION` is introduced in step 1, at 1 (there was none before). **It stays 1 through the merge of steps 1 and 2**: both were built in this unreleased MVP, so the rock records are part of version 1. **It stays 1 through step 3 as well**, built in the same unreleased MVP: the Miner's fields in `SensedShip` and the `Stockpile` message are part of version 1. **And through step 4**: `OrderRequest` is part of version 1.
 
 - **`Hello{protocolVersion, playerId}`**, client to server, first. *Built in step 1 ([ADR-022](ADR/ADR-022-world-store.md)).*
-- **`OrderRequest{shipId, order}`**, client to server.
+- **`OrderRequest{shipId, order}`**, client to server: ten bytes, the kind (5), the ship id, the order's kind (`Mine` or `Dock`) and the rock id (0 for `Dock`). *Built in step 4 ([ADR-026](ADR/ADR-026-mouse-selection-and-orders.md)).*
 - **`SensedShip`** gains a flag `ownedByYou`, set for each player on the ships that are theirs (the owner's id itself is never sent), `mining`, and for own Miners their `cargo` and `phase`. A ship record is 30 bytes. *Built in step 3 ([ADR-024](ADR/ADR-024-miners-and-mining.md)).*
 - **Rocks** (built in step 2, ADR-023): `RockEntered{id, size, ore, entryTick, entryWorld}`, `RockChanged{id, size, ore}`, `RockGone{id}`, and the whole belt in the first snapshot a player gets after their `Hello`, and again in the next one after a restore. `ShotEndReason` gains `Rock`.
 - **`Stockpile{ore}`** for the player: a message of its own, sent after the snapshot of the tick it rose in, and once after their `Hello`. *Built in step 3 ([ADR-024](ADR/ADR-024-miners-and-mining.md)).*
@@ -223,7 +225,7 @@ Each step is a PR of its own, merged before the next starts, with its ADR in the
 | 1 — *built; [ADR-022](ADR/ADR-022-world-store.md)* | The profile and `Hello`, `WorldStore` with the engine chosen by measurement, checkpoints, and persisting what exists today (the Frigate, the drones). The refused save. | The riskiest decision and the one everything else writes into. Each later step then persists what it adds, in the same PR. |
 | 2 — *built; [ADR-023](ADR/ADR-023-asteroid-belt.md)* | The belt: rocks, drift, refill, circle blocking on server and client, shrinking, drawing, the placement tests. Rocks persist (the `BeltState` and its encoding, written as `World.dat`'s `BELT` section since the merge of steps 1 and 2). | Server and client, and needs no Miner. Mining can be tested once this exists. |
 | 3 — *built; [ADR-024](ADR/ADR-024-miners-and-mining.md)* | Miners, ownership, `MineOrder` and `DockOrder`, cargo, the stockpile, destruction and return. Tested through the server with orders given in code. | Needs the belt. The mouse is not needed to prove it works. |
-| 4 | The mouse: screen to world, picking, selection, the bracket, `OrderRequest` and its validation. | Needs Miners to order. |
+| 4 — *built; [ADR-026](ADR/ADR-026-mouse-selection-and-orders.md)* | The mouse: screen to world, picking, selection, the bracket, `OrderRequest` and its validation. | Needs Miners to order. |
 | 5 | The HUD: ore, the Miners panel, the minimap's rocks and Miners. | Client only. Needs step 3's records; can go beside step 4. |
 
-Each step leaves the game playable: after step 2 the Frigate flies among drifting rocks, and after step 3 the Miners can be watched working, ordered by a test key in Debug builds only, which step 4 removes.
+Each step leaves the game playable: after step 2 the Frigate flies among drifting rocks, and after step 3 the Miners can be watched working, ordered by a test key in Debug builds only, which step 4 removed: after step 4 they are ordered with the mouse.

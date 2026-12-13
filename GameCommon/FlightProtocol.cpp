@@ -52,6 +52,7 @@ constexpr std::uint8_t SHOT_END_REASON_COUNT = 5;
 constexpr std::uint8_t HIT_KIND_COUNT = 3;
 constexpr std::uint8_t MAX_PERCENT = 100;
 constexpr std::uint8_t ROCK_SIZE_COUNT = 3;
+constexpr std::uint8_t ORDER_KIND_COUNT = 2;
 
 constexpr std::size_t SNAPSHOT_FIXED_BYTES = 64; // the header and the six counts, rounded up: only for reserving
 constexpr std::size_t SHOT_FIRED_BYTES = 25;     // tick, shot, shooter, sequence, origin, heading
@@ -397,6 +398,16 @@ std::vector<std::byte> Encode(const Stockpile& _stockpile)
   return writer.TakeBytes();
 }
 
+std::vector<std::byte> Encode(const OrderRequest& _request)
+{
+  Neuron::ByteWriter writer;
+  writer.WriteUint8(static_cast<std::uint8_t>(MessageKind::OrderRequest));
+  writer.WriteUint32(_request.shipId);
+  writer.WriteUint8(static_cast<std::uint8_t>(_request.order.kind));
+  writer.WriteUint32(_request.order.rockId);
+  return writer.TakeBytes();
+}
+
 std::optional<MessageKind> KindOf(std::span<const std::byte> _message) noexcept
 {
   if (_message.empty())
@@ -404,7 +415,7 @@ std::optional<MessageKind> KindOf(std::span<const std::byte> _message) noexcept
     return std::nullopt;
   }
   const auto kind = static_cast<std::uint8_t>(_message.front());
-  if (kind < static_cast<std::uint8_t>(MessageKind::ShipCommand) || kind > static_cast<std::uint8_t>(MessageKind::Stockpile))
+  if (kind < static_cast<std::uint8_t>(MessageKind::ShipCommand) || kind > static_cast<std::uint8_t>(MessageKind::OrderRequest))
   {
     return std::nullopt;
   }
@@ -472,6 +483,20 @@ bool Decode(std::span<const std::byte> _message, Stockpile& _outStockpile) noexc
     return false;
   }
   _outStockpile = stockpile;
+  return true;
+}
+
+bool Decode(std::span<const std::byte> _message, OrderRequest& _outRequest) noexcept
+{
+  Neuron::ByteReader reader(_message);
+  OrderRequest request;
+  if (!ReadKind(reader, MessageKind::OrderRequest) || !reader.ReadUint32(request.shipId) ||
+      !ReadEnum(reader, ORDER_KIND_COUNT, request.order.kind) || !reader.ReadUint32(request.order.rockId) || !reader.IsComplete() ||
+      (request.order.kind == OrderKind::Dock && request.order.rockId != 0))
+  {
+    return false;
+  }
+  _outRequest = request;
   return true;
 }
 

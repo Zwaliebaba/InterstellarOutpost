@@ -25,6 +25,11 @@ bool FlightClient::SendCommand(const ShipCommand& _command)
   return true;
 }
 
+bool FlightClient::SendOrder(const OrderRequest& _request)
+{
+  return m_transport->Send(Encode(_request));
+}
+
 bool FlightClient::Receive(WorldSnapshot& _outSnapshot)
 {
   std::vector<std::byte> message;

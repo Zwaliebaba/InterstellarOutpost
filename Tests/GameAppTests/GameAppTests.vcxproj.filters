@@ -28,6 +28,9 @@
     <Filter Include="Mining">
       <UniqueIdentifier>{dcbba153-8dc6-5a36-814f-9a6cb8c52824}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Selection">
+      <UniqueIdentifier>{40a13c2f-f80e-547d-88f5-3831ffb5c481}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -47,6 +50,9 @@
     <ClCompile Include="HudTests.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
+    <ClCompile Include="PickingTests.cpp">
+      <Filter>Selection</Filter>
+    </ClCompile>
     <ClCompile Include="PredictedShotTests.cpp">
       <Filter>Prediction</Filter>
     </ClCompile>
@@ -58,6 +64,9 @@
     </ClCompile>
     <ClCompile Include="RockViewTests.cpp">
       <Filter>Mining</Filter>
+    </ClCompile>
+    <ClCompile Include="SelectionTests.cpp">
+      <Filter>Selection</Filter>
     </ClCompile>
     <ClCompile Include="ShipEffectsTests.cpp">
       <Filter>Presentation</Filter>

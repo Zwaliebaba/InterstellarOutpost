@@ -34,6 +34,25 @@ public:
     Assert::IsFalse(client.SendHello(playerId));
   }
 
+  TEST_METHOD(AnOrderGoesOutAsItIsAndIsNotACommand)
+  {
+    Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();
+    Game::FlightClient client(std::move(pair.client));
+    Assert::IsTrue(client.SendOrder({12u, {Game::OrderKind::Mine, 34u}}));
+    std::vector<std::byte> message;
+    Assert::IsTrue(pair.server->Receive(message));
+    Game::OrderRequest received;
+    Assert::IsTrue(Game::Decode(message, received));
+    Assert::AreEqual(12u, received.shipId);
+    Assert::IsTrue(received.order.kind == Game::OrderKind::Mine);
+    Assert::AreEqual(34u, received.order.rockId);
+    Assert::AreEqual(0u, client.LastSequence());
+    Assert::IsTrue(client.UnappliedCommands().empty()); // nothing is predicted of it
+
+    pair.server->Close();
+    Assert::IsFalse(client.SendOrder({12u, {Game::OrderKind::Dock, 0u}}));
+  }
+
   TEST_METHOD(CommandsGoOutInSequenceAndSnapshotsComeBack)
   {
     Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();

@@ -28,6 +28,9 @@
     <Filter Include="Mining">
       <UniqueIdentifier>{dcbba153-8dc6-5a36-814f-9a6cb8c52824}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Selection">
+      <UniqueIdentifier>{40a13c2f-f80e-547d-88f5-3831ffb5c481}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Camera.h">
@@ -57,6 +60,9 @@
     <ClInclude Include="Minimap.h">
       <Filter>Interface</Filter>
     </ClInclude>
+    <ClInclude Include="Picking.h">
+      <Filter>Selection</Filter>
+    </ClInclude>
     <ClInclude Include="PredictedShot.h">
       <Filter>Prediction</Filter>
     </ClInclude>
@@ -65,6 +71,9 @@
     </ClInclude>
     <ClInclude Include="RockView.h">
       <Filter>Mining</Filter>
+    </ClInclude>
+    <ClInclude Include="Selection.h">
+      <Filter>Selection</Filter>
     </ClInclude>
     <ClInclude Include="ShipEffects.h">
       <Filter>Presentation</Filter>
@@ -122,6 +131,9 @@
     <ClCompile Include="Minimap.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
+    <ClCompile Include="Picking.cpp">
+      <Filter>Selection</Filter>
+    </ClCompile>
     <ClCompile Include="PredictedShot.cpp">
       <Filter>Prediction</Filter>
     </ClCompile>
@@ -130,6 +142,9 @@
     </ClCompile>
     <ClCompile Include="RockView.cpp">
       <Filter>Mining</Filter>
+    </ClCompile>
+    <ClCompile Include="Selection.cpp">
+      <Filter>Selection</Filter>
     </ClCompile>
     <ClCompile Include="ShipEffects.cpp">
       <Filter>Presentation</Filter>

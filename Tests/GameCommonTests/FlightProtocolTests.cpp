@@ -287,7 +287,38 @@ public:
     Assert::IsFalse(Game::KindOf(std::vector<std::byte>{std::byte{0}}).has_value());
     Assert::IsTrue(Game::KindOf(Game::Encode(Game::Hello{})) == Game::MessageKind::Hello);
     Assert::IsTrue(Game::KindOf(Game::Encode(Game::Stockpile{})) == Game::MessageKind::Stockpile);
-    Assert::IsFalse(Game::KindOf(std::vector<std::byte>{std::byte{5}}).has_value());
+    Assert::IsTrue(Game::KindOf(Game::Encode(Game::OrderRequest{})) == Game::MessageKind::OrderRequest);
+    Assert::IsFalse(Game::KindOf(std::vector<std::byte>{std::byte{6}}).has_value());
+  }
+
+  TEST_METHOD(AnOrderRequestRoundTripsAndIsStrict)
+  {
+    const Game::OrderRequest mine{0x01020304u, {Game::OrderKind::Mine, 0x0A0B0C0Du}};
+    const std::vector<std::byte> bytes = Game::Encode(mine);
+    Assert::AreEqual(std::size_t{1 + 4 + 1 + 4}, bytes.size()); // kind, ship, order kind, rock
+    Game::OrderRequest received;
+    Assert::IsTrue(Game::Decode(bytes, received));
+    Assert::AreEqual(mine.shipId, received.shipId);
+    Assert::IsTrue(received.order.kind == Game::OrderKind::Mine);
+    Assert::AreEqual(mine.order.rockId, received.order.rockId);
+    Assert::IsTrue(Game::Decode(Game::Encode(Game::OrderRequest{7u, {Game::OrderKind::Dock, 0u}}), received));
+    Assert::AreEqual(7u, received.shipId);
+    Assert::IsTrue(received.order.kind == Game::OrderKind::Dock);
+
+    Game::OrderRequest untouched{9u, {Game::OrderKind::Mine, 3u}};
+    Assert::IsFalse(Game::Decode(std::vector<std::byte>(bytes.begin(), bytes.end() - 1), untouched));
+    std::vector<std::byte> longer = bytes;
+    longer.push_back(std::byte{0});
+    Assert::IsFalse(Game::Decode(longer, untouched));
+    std::vector<std::byte> badKind = bytes;
+    badKind[5] = std::byte{2};
+    Assert::IsFalse(Game::Decode(badKind, untouched));
+    Assert::IsFalse(Game::Decode(Game::Encode(Game::OrderRequest{7u, {Game::OrderKind::Dock, 4u}}), untouched)); // a Dock names no rock
+    Assert::IsFalse(Game::Decode(Game::Encode(Game::ShipCommand{}), untouched));
+    Assert::AreEqual(9u, untouched.shipId);
+    Assert::AreEqual(3u, untouched.order.rockId);
+    Game::ShipCommand command;
+    Assert::IsFalse(Game::Decode(bytes, command));
   }
 
   TEST_METHOD(AStockpileRoundTripsAndIsStrict)

@@ -84,6 +84,12 @@ constexpr float SEPARATION_MARGIN_TILES = 1.0e-3f;
   return _orderRockId != 0 ? Order(MineOrder{_orderRockId}) : Order(DockOrder{});
 }
 
+/// The order an OrderRequest asks for.
+[[nodiscard]] Order OrderOf(const RequestedOrder& _requested) noexcept
+{
+  return _requested.kind == OrderKind::Mine ? Order(MineOrder{_requested.rockId}) : Order(DockOrder{});
+}
+
 [[nodiscard]] float Dot(Neuron::WorldVector _a, Neuron::WorldVector _b) noexcept
 {
   return _a.x * _b.x + _a.y * _b.y;
@@ -1061,6 +1067,22 @@ void FlightServer::ReadCommands()
     const auto pilot = std::ranges::find(m_pilots, message.connection, &Pilot::connection);
     if (pilot == m_pilots.end())
     {
+      continue;
+    }
+    // An order for one of the player's Miners takes effect in this tick, the one after it was sent. One the player may not give
+    // is dropped and counted, not trusted: a client is never trusted with another player's ships (ADR-026).
+    if (KindOf(message.bytes) == MessageKind::OrderRequest)
+    {
+      OrderRequest request;
+      if (!Decode(message.bytes, request))
+      {
+        m_connections.Close(message.connection);
+        rejected.push_back(message.connection);
+      }
+      else if (!OrderMiner(pilot->playerId, request.shipId, OrderOf(request.order)))
+      {
+        ++m_droppedOrders;
+      }
       continue;
     }
     // A second Hello is not a command, so it closes the connection like anything else malformed.

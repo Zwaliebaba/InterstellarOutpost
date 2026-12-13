@@ -52,7 +52,8 @@ enum class MessageKind : std::uint8_t
   ShipCommand = 1,
   WorldSnapshot = 2,
   Hello = 3,
-  Stockpile = 4
+  Stockpile = 4,
+  OrderRequest = 5
 };
 
 /// Client to server, the first message on a connection and only then: who the player is (Design/MVP-Mining.md §2). Until it
@@ -70,6 +71,30 @@ struct ShipCommand
   ThrottleInput throttle = ThrottleInput::Hold;
   TurnInput turn = TurnInput::None;
   bool fire = false; // the trigger is held; the server decides when a shot actually leaves
+};
+
+/// What a player can order one of their Miners to do, as the wire carries it (Design/MVP-Mining.md §5): the server's MineOrder
+/// and DockOrder.
+enum class OrderKind : std::uint8_t
+{
+  Mine, // cut ore from a rock, haul it home and go back for more
+  Dock  // fly home, unload and wait
+};
+
+/// One order for one ship.
+struct RequestedOrder
+{
+  OrderKind kind = OrderKind::Dock;
+  RockId rockId = 0; // the rock, for Mine; always 0 for Dock
+};
+
+/// Client to server, whenever the player gives an order: one ship and what it is to do. The server takes it from the next
+/// tick if the ship exists, is a Miner, is the sending player's, and, for Mine, the rock is in the belt; anything else it
+/// drops and counts (FlightServer::DroppedOrders). The client does not predict it.
+struct OrderRequest
+{
+  EntityId shipId = 0;
+  RequestedOrder order;
 };
 
 /// Where a Miner is in its work (Design/MVP-Mining.md §4). Kept by the server as the Miner's state, not worked out from where
@@ -232,6 +257,7 @@ void ApplyRockRecords(const WorldSnapshot& _snapshot, std::vector<Rock>& _rocks)
 [[nodiscard]] std::vector<std::byte> Encode(const Hello& _hello);
 [[nodiscard]] std::vector<std::byte> Encode(const WorldSnapshot& _snapshot);
 [[nodiscard]] std::vector<std::byte> Encode(const Stockpile& _stockpile);
+[[nodiscard]] std::vector<std::byte> Encode(const OrderRequest& _request);
 
 /// The bytes of one SensedShip as a snapshot carries it: id, faction, class, hull, shield, position, velocity, facing, thrusting,
 /// owned by you, mining, cargo, phase.
@@ -254,5 +280,8 @@ using EncodedShip = std::array<std::byte, SENSED_SHIP_BYTES>;
 [[nodiscard]] bool Decode(std::span<const std::byte> _message, Hello& _outHello) noexcept;
 [[nodiscard]] bool Decode(std::span<const std::byte> _message, WorldSnapshot& _outSnapshot);
 [[nodiscard]] bool Decode(std::span<const std::byte> _message, Stockpile& _outStockpile) noexcept;
+/// Also false for an order kind out of range, and for a Dock that names a rock. Whether the ship and the rock exist is the
+/// server's to check.
+[[nodiscard]] bool Decode(std::span<const std::byte> _message, OrderRequest& _outRequest) noexcept;
 
 } // namespace Game

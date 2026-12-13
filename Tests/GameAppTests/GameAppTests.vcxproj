@@ -108,10 +108,12 @@
     <ClCompile Include="FlightClientTests.cpp" />
     <ClCompile Include="FlightInputTests.cpp" />
     <ClCompile Include="HudTests.cpp" />
+    <ClCompile Include="PickingTests.cpp" />
     <ClCompile Include="PredictedShotTests.cpp" />
     <ClCompile Include="PresentationTests.cpp" />
     <ClCompile Include="ProfileTests.cpp" />
     <ClCompile Include="RockViewTests.cpp" />
+    <ClCompile Include="SelectionTests.cpp" />
     <ClCompile Include="ShipEffectsTests.cpp" />
     <ClCompile Include="ShipPredictionTests.cpp" />
     <ClCompile Include="SimulatedPilotTests.cpp" />

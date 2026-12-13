@@ -13,6 +13,9 @@
     <Filter Include="Interface">
       <UniqueIdentifier>{c5550376-e305-54c2-b7fb-421795989175}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Selection">
+      <UniqueIdentifier>{40a13c2f-f80e-547d-88f5-3831ffb5c481}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -31,6 +34,9 @@
     </ClCompile>
     <ClCompile Include="SpriteFileTests.cpp">
       <Filter>Sprites</Filter>
+    </ClCompile>
+    <ClCompile Include="SpritePickMaskTests.cpp">
+      <Filter>Selection</Filter>
     </ClCompile>
     <ClCompile Include="ViewLayoutTests.cpp">
       <Filter>Rendering</Filter>

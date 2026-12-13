@@ -112,11 +112,13 @@
     <ClInclude Include="GlyphRasterizer.h" />
     <ClInclude Include="GraphicsDevice.h" />
     <ClInclude Include="Keyboard.h" />
+    <ClInclude Include="Mouse.h" />
     <ClInclude Include="OverlayBatch.h" />
     <ClInclude Include="QuicApi.h" />
     <ClInclude Include="QuicClientTransport.h" />
     <ClInclude Include="SpriteAnimator.h" />
     <ClInclude Include="SpriteAsset.h" />
+    <ClInclude Include="SpritePickMask.h" />
     <ClInclude Include="SpriteRenderer.h" />
     <ClInclude Include="SpriteSheet.h" />
     <ClInclude Include="SwapChain.h" />
@@ -136,6 +138,7 @@
     <ClCompile Include="QuicClientTransport.cpp" />
     <ClCompile Include="SpriteAnimator.cpp" />
     <ClCompile Include="SpriteAsset.cpp" />
+    <ClCompile Include="SpritePickMask.cpp" />
     <ClCompile Include="SpriteRenderer.cpp" />
     <ClCompile Include="SpriteSheet.cpp" />
     <ClCompile Include="SwapChain.cpp" />
