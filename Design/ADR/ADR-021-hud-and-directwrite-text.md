@@ -1,10 +1,10 @@
 # ADR-021 — The HUD: an overlay pass at the whole-number scale, with DirectWrite text
 
-**Status:** accepted, 2026-12-13, on the owner's two decisions that day: build the mockup's HUD with what the game has, and draw its text with DirectWrite. The design is [`Design/HUD.md`](../HUD.md). Settles ADR-002's "Text and UI" left open, differently from how it guessed; supersedes MVP-Combat §0's "No hull or shield readout".
+**Status:** accepted, 2026-12-13, on the owner's two decisions that day: build the sample screen's HUD with what the game has, and draw its text with DirectWrite. The design is [`Design/HUD.md`](../HUD.md). Settles ADR-002's "Text and UI" left open, differently from how it guessed; supersedes MVP-Combat §0's "No hull or shield readout".
 
 ## Context
 
-The game had no interface. The owner asked for the HUD of the starbase mockup, limited to what the game can fill: a top bar, a minimap and the own ship's panel (`HUD.md` §1). The first answer drew text with a pixel font drawn by Claude; the owner replaced it the same day with DirectWrite, smooth text over pixel-art panels.
+The game had no interface. The owner asked for the HUD of the sample screen, limited to what the game can fill: a top bar, a minimap and the own ship's panel (`HUD.md` §1). The first answer drew text with a pixel font drawn by Claude; the owner replaced it the same day with DirectWrite, smooth text over pixel-art panels.
 
 Four things had to be decided:
 
@@ -47,8 +47,8 @@ Four things had to be decided:
 ## Left open
 
 - **Gamma.** Glyph edges are blended in the back buffer's `B8G8R8A8_UNORM` space, not in linear light, so light text on a dark panel looks a little thinner than DirectWrite's own rendering would. ClearType's subpixel coverage is not used; grayscale is.
-- **The sector's name.** Sectors have none yet; the top bar shows the mockup's "Sector A-17".
-- **Everything the mockup shows that the game cannot fill** (`HUD.md` §1), and any mouse interaction with the HUD.
+- **The sector's name.** Sectors have none yet; the top bar shows the sample screen's "Sector A-17".
+- **Everything the sample screen shows that the game cannot fill** (`HUD.md` §1), and any mouse interaction with the HUD.
 
 ## Verification
 

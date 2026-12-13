@@ -2,7 +2,7 @@
 
 **Status: drafted and built 2026-12-13 from the owner's two decisions (§0); engineering in [ADR-021](ADR/ADR-021-hud-and-directwrite-text.md). Built and unit-tested on Linux, syntax-checked against the Windows SDK; not yet run on the owner's machine.**
 
-The owner's starbase mockup, [`Reference/Starbase-Interface.png`](Reference/Starbase-Interface.png), shows a full strategy interface: resources across the top, objectives on the left, a minimap, a ship panel with orders, and tabs for fleets, build, research and logistics. This slice builds **the parts of it the game can already fill**, laid out where the mockup puts them, and leaves the rest out until there is a system behind it (§1).
+The owner's sample screen, [`Reference/Sample-Screen.png`](Reference/Sample-Screen.png), shows a full strategy interface: resources across the top, objectives on the left, a minimap, a ship panel with orders, and tabs for fleets, build, research and logistics. This slice builds **the parts of it the game can already fill**, laid out where the sample screen puts them, and leaves the rest out until there is a system behind it (§1).
 
 The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts carry the owner's date. **Proposed** parts are Claude's design, built in the same commit as ADR-021; the owner can change any of them.
 
@@ -10,7 +10,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 ## 0. Owner's decisions — *settled 2026-12-13*
 
-1. **Build the HUD shown in the starbase mockup**, showing only what the game has.
+1. **Build the HUD shown in the sample screen**, showing only what the game has.
 2. **The HUD's text is drawn with DirectWrite**, smooth text over the pixel-art panels. It replaces "a pixel font drawn by Claude", the first answer the same day. Panels, bars, the emblem and the minimap frame stay pixel art.
 3. **A hull and shield readout is in.** That supersedes MVP-Combat §0's fourth decision ("No hull or shield readout").
 
@@ -37,7 +37,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 - ship names and hull numbers ("Asteria", "F-1146"): ships have no names;
 - the buttons down the minimap's side.
 
-**Placeholders.** Sectors have no names yet (`Design.md` §2), so the label is the mockup's own, **Sector A-17**, until they do. The session clock counts the client's ticks since the game started, which is the only session there is.
+**Placeholders.** Sectors have no names yet (`Design.md` §2), so the label is the sample screen's own, **Sector A-17**, until they do. The session clock counts the client's ticks since the game started, which is the only session there is.
 
 ---
 
@@ -156,7 +156,7 @@ A bar's label and value stand on the line 4 below the bar's top. **The fill roun
 
 ## 7. Colours and art — *proposed*
 
-**Apollo only, and opaque.** The mockup's panels are translucent glass. The opacity rule (`Design.md`, "Opacity") turns them into **opaque dark panels with a lit edge**: fill `#10141f`, a top and left edge lit in `#4f8fba`, a bottom and right edge in shade `#253a5e`, rounded corners. The top bar is `#10141f` with a `#3c5e8b` and `#4f8fba` rule along its bottom edge and a `#151d28` line under it. Text is in the three lightest neutrals: `#ebede9` for values, `#c7cfcc` for labels, `#819796` for muted ones.
+**Apollo only, and opaque.** The sample screen's panels are translucent glass. The opacity rule (`Design.md`, "Opacity") turns them into **opaque dark panels with a lit edge**: fill `#10141f`, a top and left edge lit in `#4f8fba`, a bottom and right edge in shade `#253a5e`, rounded corners. The top bar is `#10141f` with a `#3c5e8b` and `#4f8fba` rule along its bottom edge and a `#151d28` line under it. Text is in the three lightest neutrals: `#ebede9` for values, `#c7cfcc` for labels, `#819796` for muted ones.
 
 **Text is the one thing that is not opaque**: a glyph's edge is blended over the panel at its coverage. That blending happens on screen; nothing translucent is in the art.
 

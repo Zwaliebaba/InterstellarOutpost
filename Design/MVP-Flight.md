@@ -171,7 +171,7 @@ Animation time follows the render clock, not the tick. It is presentation, and f
 
 **The field.** The stations are hand-placed in code for the MVP; there is no level format yet. They sit on whole tiles inside the 48 × 48 field, and no two footprints overlap. The set is chosen to exercise every footprint size, and to keep animation per-object logic free (whole-sheet loops without tags):
 
-- **6×6:** `Orbital-Starbase`, the HQ from the starbase mockup.
+- **6×6:** `Orbital-Starbase`, the HQ from the sample screen.
 - **5×5:** `Structure-PowerStation`. One large station, the real test of draw order.
 - **2×2:** `Orbital-PlasmaAccelerator`, `Structure-Fusionreactor`, `Orbital-Biosphere`, `Orbital-City`, `Orbital-Depot`, `Orbital-MiningRig` (animated); `Structure-PowerPlant`, `Orbital-Spacestation` (still). All but the PlasmaAccelerator and the MiningRig stand on decks.
 - **1×1:** `Orbital-Solarfield`, `Orbital-Defenseplatform1` (animated); `Orbital-Satellite`, `Orbital-Tradeport` (still).

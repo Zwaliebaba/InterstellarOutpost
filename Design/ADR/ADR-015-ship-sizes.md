@@ -17,3 +17,5 @@ MVP-Combat §0 drew the drones with the Destroyer because, at the time, its hull
 - A collision square is still a square, the same at every facing. A long hull that turns would need a shape per facing; that would be a new decision, and it would touch the sweep, the rams and the station blocking together.
 - Sizes are per class, not per ship. A ship that changes size (an upgrade, a fitted module) would need the size carried in the snapshot.
 - The ratio is measured from the art as it is now. A redraw that changes the ladder changes `DESTROYER_HALF_EXTENT_TILES` with it.
+
+**2026-12-13:** the Frigate was rebuilt as a 3D model (`Tools/ArtGen/Models/Frigate.lua`) at its drawn size. Measured the same way, from the `Idle_D<n>` frames, its hull is 34 × 23 px at D1 and D13 and 34 × 21 at D5 and D9 (it was 36 × 23 and 36 × 21). The Destroyer is now 1.24 to 1.29 times as large; 1.25 still sits inside that range, so neither constant changes.

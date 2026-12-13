@@ -39,12 +39,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_ART = REPO_ROOT / "Art"
 DEFAULT_OUT = REPO_ROOT / "x64" / "Sprites"
 
-# Not game sprites: the drawing guides (exempt from the palette lock, Design.md).
-EXCLUDED = (
-  "*/8directionanimation.aseprite",
-  "*/8directiongraph.aseprite",
-  "Isometric Template/*",
-)
+# Not game sprites: the drawing guide (exempt from the palette lock, Design.md).
+EXCLUDED = ("Isometric Template/*",)
 
 BACKDROP_LAYER = "BG"
 
