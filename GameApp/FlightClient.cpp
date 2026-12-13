@@ -25,6 +25,11 @@ bool FlightClient::SendCommand(const ShipCommand& _command)
   return true;
 }
 
+bool FlightClient::SendOrder(const OrderRequest& _request)
+{
+  return m_transport->Send(Encode(_request));
+}
+
 bool FlightClient::Receive(SectorSnapshot& _outSnapshot)
 {
   std::vector<std::byte> message;
@@ -49,6 +54,7 @@ bool FlightClient::Receive(SectorSnapshot& _outSnapshot)
     m_ownMiners.clear();
     std::ranges::copy_if(_outSnapshot.ships, std::back_inserter(m_ownMiners),
                          [](const SensedShip& _ship) { return _ship.ownedByYou && _ship.shipClass == ShipClass::Miner; });
+    m_minerSlots = _outSnapshot.minerSlots;
     return true;
   }
   return false;

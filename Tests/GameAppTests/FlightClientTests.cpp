@@ -4,6 +4,7 @@
 #include "LoopbackTransport.h"
 
 #include <array>
+#include <cstdint>
 #include <utility>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
@@ -32,6 +33,25 @@ public:
 
     pair.server->Close();
     Assert::IsFalse(client.SendHello(playerId));
+  }
+
+  TEST_METHOD(AnOrderGoesOutAsItIsAndIsNotACommand)
+  {
+    Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();
+    Game::FlightClient client(std::move(pair.client));
+    Assert::IsTrue(client.SendOrder({12u, {Game::OrderKind::Mine, 34u}}));
+    std::vector<std::byte> message;
+    Assert::IsTrue(pair.server->Receive(message));
+    Game::OrderRequest received;
+    Assert::IsTrue(Game::Decode(message, received));
+    Assert::AreEqual(12u, received.shipId);
+    Assert::IsTrue(received.order.kind == Game::OrderKind::Mine);
+    Assert::AreEqual(34u, received.order.rockId);
+    Assert::AreEqual(0u, client.LastSequence());
+    Assert::IsTrue(client.UnappliedCommands().empty()); // nothing is predicted of it
+
+    pair.server->Close();
+    Assert::IsFalse(client.SendOrder({12u, {Game::OrderKind::Dock, 0u}}));
   }
 
   TEST_METHOD(CommandsGoOutInSequenceAndSnapshotsComeBack)
@@ -161,6 +181,37 @@ public:
     Assert::IsFalse(client.Receive(arrived));
     Assert::IsTrue(client.IsConnected());
     Assert::AreEqual(250u, client.StockpileOre().value_or(0u));
+  }
+
+  TEST_METHOD(TheClientKeepsEveryMinersSlotADestroyedOneIncluded)
+  {
+    Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();
+    Game::FlightClient client(std::move(pair.client));
+    Assert::IsTrue(client.MinerSlots().empty());
+
+    // The first Miner is destroyed and back in 600 ticks; the second flies as ship 9.
+    Game::SectorSnapshot snapshot;
+    Game::SensedShip ownMiner;
+    ownMiner.id = 9;
+    ownMiner.shipClass = Game::ShipClass::Miner;
+    ownMiner.ownedByYou = true;
+    snapshot.ships = {ownMiner};
+    snapshot.minerSlots = {{0u, std::uint16_t{600}}, {9u, std::uint16_t{0}}};
+    Assert::IsTrue(pair.server->Send(Game::Encode(snapshot)));
+    Game::SectorSnapshot arrived;
+    Assert::IsTrue(client.Receive(arrived));
+    Assert::AreEqual(std::size_t{1}, client.OwnMiners().size());
+    Assert::AreEqual(std::size_t{2}, client.MinerSlots().size());
+    Assert::AreEqual(0u, client.MinerSlots()[0].shipId);
+    Assert::AreEqual(600, static_cast<int>(client.MinerSlots()[0].respawnTicks));
+    Assert::AreEqual(9u, client.MinerSlots()[1].shipId);
+
+    // The next snapshot's slots replace them: the first is back as ship 11.
+    snapshot.minerSlots = {{11u, std::uint16_t{0}}, {9u, std::uint16_t{0}}};
+    Assert::IsTrue(pair.server->Send(Game::Encode(snapshot)));
+    Assert::IsTrue(client.Receive(arrived));
+    Assert::AreEqual(11u, client.MinerSlots()[0].shipId);
+    Assert::AreEqual(0, static_cast<int>(client.MinerSlots()[0].respawnTicks));
   }
 
   TEST_METHOD(AMalformedSnapshotClosesTheConnection)

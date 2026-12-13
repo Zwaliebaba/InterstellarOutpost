@@ -51,6 +51,9 @@
     <ClInclude Include="OrderPilot.h">
       <Filter>Orders</Filter>
     </ClInclude>
+    <ClInclude Include="PoseHistory.h">
+      <Filter>Simulation</Filter>
+    </ClInclude>
     <ClInclude Include="SafeZones.h">
       <Filter>Zones</Filter>
     </ClInclude>
@@ -94,6 +97,9 @@
     </ClCompile>
     <ClCompile Include="OrderPilot.cpp">
       <Filter>Orders</Filter>
+    </ClCompile>
+    <ClCompile Include="PoseHistory.cpp">
+      <Filter>Simulation</Filter>
     </ClCompile>
     <ClCompile Include="SafeZones.cpp">
       <Filter>Zones</Filter>

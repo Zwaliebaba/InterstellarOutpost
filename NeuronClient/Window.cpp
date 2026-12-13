@@ -19,6 +19,18 @@ SIZE WindowSizeForClient(int _clientWidthPixels, int _clientHeightPixels, DWORD 
   return {rect.right - rect.left, rect.bottom - rect.top};
 }
 
+/// The cursor's position a mouse message carries, in client pixels: signed, as it is left of or above the client area while a
+/// button is held outside it.
+PixelPoint CursorOf(LPARAM _lParam) noexcept
+{
+  return {static_cast<short>(LOWORD(_lParam)), static_cast<short>(HIWORD(_lParam))};
+}
+
+bool ShiftOf(WPARAM _wParam) noexcept
+{
+  return (_wParam & MK_SHIFT) != 0;
+}
+
 } // namespace
 
 Window::~Window()
@@ -33,9 +45,10 @@ Window::~Window()
   }
 }
 
-bool Window::Create(HINSTANCE _instance, const Desc& _desc, Keyboard& _keyboard)
+bool Window::Create(HINSTANCE _instance, const Desc& _desc, Keyboard& _keyboard, Mouse& _mouse)
 {
   m_keyboard = &_keyboard;
+  m_mouse = &_mouse;
 
   WNDCLASSEXW windowClass{};
   windowClass.cbSize = sizeof(windowClass);
@@ -233,8 +246,35 @@ LRESULT Window::HandleMessage(UINT _message, WPARAM _wParam, LPARAM _lParam)
     m_wheelDelta += GET_WHEEL_DELTA_WPARAM(_wParam);
     return 0;
 
+  case WM_MOUSEMOVE:
+    m_mouse->MoveTo(CursorOf(_lParam), ShiftOf(_wParam));
+    return 0;
+
+  // A press counts only while the window has the focus, as keys do; its release always does, so no button sticks down.
+  case WM_LBUTTONDOWN:
+  case WM_RBUTTONDOWN:
+    if (GetFocus() == m_handle)
+    {
+      m_mouse->Press(_message == WM_LBUTTONDOWN ? MouseButton::Left : MouseButton::Right, CursorOf(_lParam), ShiftOf(_wParam));
+    }
+    return 0;
+
+  case WM_LBUTTONUP:
+  case WM_RBUTTONUP:
+    m_mouse->Release(_message == WM_LBUTTONUP ? MouseButton::Left : MouseButton::Right, CursorOf(_lParam), ShiftOf(_wParam));
+    return 0;
+
+  case WM_MOUSEACTIVATE:
+    // The click that brings the window back to the front only does that: it is not a click in the game.
+    if (LOWORD(_lParam) == HTCLIENT)
+    {
+      return MA_ACTIVATEANDEAT;
+    }
+    break;
+
   case WM_KILLFOCUS:
     m_keyboard->ReleaseAll();
+    m_mouse->ReleaseAll();
     return 0;
 
   case WM_ERASEBKGND:

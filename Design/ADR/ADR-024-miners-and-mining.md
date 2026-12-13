@@ -140,11 +140,11 @@ What the figures say:
 
 ## Left open
 
-- **Every Miner at the dock is sensed by everyone near it.** The berths are shared, every player's Miners are observers, and in the measurement above that is what costs the most: about 800 more ships in every snapshot at 400 players, three to four times the tick and the bytes. A per-player dock, or not sending docked Miners to other players, is for the owner to decide with the load target (`MVP-Mining.md` §0, 15; ADR-020).
+- **Every Miner at the dock was sensed by everyone near it.** *Settled by the owner on 2026-12-13: a docked Miner is sent to its owner alone ([ADR-031](ADR-031-miner-visibility-and-ramming.md)). The table above is as measured before that change.*
 - **A destroyed Miner's countdown is not on the wire.** `OwnMiners()` holds only Miners in the sector, so step 5's `Destroyed 12 s` needs either the countdown in a record or the client counting from the `ShipDestroyed` it saw.
 - **`Hud.cpp` does not know a Miner**: `ShipClassName`, `FullHullPoints` and `FullShieldPoints` read a Miner as a Frigate. They are only asked about the own ship, which is never a Miner; step 5 changes them if its panel uses them.
 - **A drone can hold at a bearing it cannot fire on.** ADR-011's attack steering closes to `ATTACK_RANGE_TILES` and fires within half a facing step; a target a few degrees past that, as a docked Miner was in one test, is held at range and never shot. It was so before this step and is not changed here.
-- **Different players' Miners ram each other** outside the safe zone, as any two players' ships do in PvP (ADR-012). Miners sent to one rock converge on it and destroy each other, which the `mining` measurement shows at every size. Whether Miners should ram, or stand off a rock at separate points, is for the owner.
+- **Different players' Miners rammed each other** outside the safe zone. *Settled by the owner on 2026-12-13: they pass through each other ([ADR-031](ADR-031-miner-visibility-and-ramming.md)). The `mining` rows above include those rams.*
 - **Absent players' Miners stand still.** Whether a player's Miners should work while they are away is a design question.
 - **Path-finding**: still none (§4).
 

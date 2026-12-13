@@ -1,10 +1,13 @@
 #include "pch.h"
 
 #include "AsteroidBelt.h"
+#include "CombatTuning.h"
 #include "FlightTuning.h"
+#include "HullBox.h"
 #include "LaserShots.h"
 #include "MiningTuning.h"
 #include "PlayerId.h"
+#include "PoseHistory.h"
 #include "ShipFlight.h"
 
 #include <array>
@@ -33,10 +36,14 @@ constexpr Game::Combatant DRONE{Game::ENEMY_FACTION, Game::NO_PLAYER};
 constexpr Game::EntityId SHOOTER_ID = 1;
 constexpr Neuron::Direction HEADING = Neuron::Direction::D41;
 
+/// A hull box as large as a ship's collision square, and facing D1 so that it is that square: these tests are about what a shot
+/// strikes, not the shape it strikes (HullBoxTests).
+constexpr Game::HullBox SQUARE_HULL{Game::SHIP_HALF_EXTENT_TILES, Game::SHIP_HALF_EXTENT_TILES, Game::SHIP_HALF_EXTENT_TILES};
+
 /// A ship's square, _tiles along HEADING from the origin.
 [[nodiscard]] Game::ShotTarget TargetAhead(Game::EntityId _id, Game::Combatant _combatant, float _tiles)
 {
-  return {_id, _combatant, Game::ShipBoundsWorld(Neuron::DirectionVector(HEADING) * _tiles)};
+  return {_id, _combatant, SQUARE_HULL, {Neuron::DirectionVector(HEADING) * _tiles, Neuron::Direction::D1}};
 }
 
 /// Fires from the origin along HEADING at _ships and steps until the shot ends; the one ShotEnded.
@@ -52,6 +59,69 @@ constexpr Neuron::Direction HEADING = Neuron::Direction::D41;
   }
   Assert::AreEqual(std::size_t{1}, shots.Ended().size());
   return shots.Ended()[0];
+}
+
+/// A drone flying straight at a steady speed: where it stands at the end of each tick.
+struct MovingDrone
+{
+  Neuron::WorldVector at20World; // at the end of tick 20
+  Neuron::WorldVector perTickWorld;
+  Neuron::Direction facing = Neuron::Direction::D1;
+  Game::Combatant combatant = DRONE;
+
+  [[nodiscard]] Game::HullPose At(std::uint32_t _tick) const
+  {
+    return {at20World + perTickWorld * (static_cast<float>(_tick) - 20.0f), facing};
+  }
+};
+
+/// A drone's speed at full throttle, in tiles a tick.
+constexpr float DRONE_TILES_PER_TICK = Game::MAX_SPEED_TILES_PER_SECOND * Game::TICK_SECONDS;
+
+constexpr Game::EntityId DRONE_ID = 7;
+constexpr std::uint32_t FIRE_TICK = 21;
+
+/// How a shot at a MovingDrone ended, and the tick it ended in.
+struct DroneShot
+{
+  Game::ShotEnded ended;
+  std::uint32_t tick = 0;
+};
+
+/// Fires from the origin along _heading in tick FIRE_TICK, rewound _rewindTicks, at _drone, as the server runs it: the history
+/// holds the drone at the end of every tick so far, and the scene has it where it stands now. Steps until the shot ends. With
+/// _drone recorded under _recordedId, a drone the history does not know.
+[[nodiscard]] DroneShot FireAtMovingDrone(const MovingDrone& _drone, Neuron::Direction _heading, int _rewindTicks,
+                                          Game::EntityId _recordedId = DRONE_ID)
+{
+  Game::PoseHistory history;
+  for (std::uint32_t tick = 1; tick < FIRE_TICK; ++tick)
+  {
+    const std::array<Game::ShipPose, 1> frame = {Game::ShipPose{_recordedId, _drone.At(tick)}};
+    history.Record(tick, frame);
+  }
+  std::array<Game::ShotTarget, 1> ships = {
+    Game::ShotTarget{DRONE_ID, _drone.combatant, Game::DESTROYER_HULL_BOX, _drone.At(FIRE_TICK - 1)}};
+  Game::LaserShots shots;
+  shots.Fire({0.0f, 0.0f}, _heading, {{}, ships, Game::ZoneKind::PvP, {}, &history, FIRE_TICK}, SHOOTER_ID, PLAYER, _rewindTicks);
+  std::uint32_t tick = FIRE_TICK;
+  while (shots.Ended().empty())
+  {
+    Assert::IsTrue(tick < FIRE_TICK + static_cast<std::uint32_t>(Game::LASER_LIFETIME_TICKS));
+    const std::array<Game::ShipPose, 1> frame = {Game::ShipPose{_recordedId, _drone.At(tick)}};
+    history.Record(tick, frame);
+    ++tick;
+    ships[0].pose = _drone.At(tick - 1);
+    shots.Step({{}, ships, Game::ZoneKind::PvP, {}, &history, tick});
+  }
+  Assert::AreEqual(std::size_t{1}, shots.Ended().size());
+  return {shots.Ended()[0], tick};
+}
+
+/// Where _shot's end puts the point it struck: LASER_HIT_STANDOFF_TILES further along its heading.
+[[nodiscard]] Neuron::WorldVector ContactWorld(const DroneShot& _shot, Neuron::Direction _heading)
+{
+  return _shot.ended.positionWorld + Neuron::DirectionVector(_heading) * Game::LASER_HIT_STANDOFF_TILES;
 }
 
 } // namespace
@@ -227,7 +297,7 @@ public:
     shots.Fire({0.0f, 0.0f}, HEADING, {{}, openShips, Game::ZoneKind::PvP}, SHOOTER_ID, PLAYER);
     Game::Combatant safePlayer = PLAYER;
     safePlayer.inSafeZone = true;
-    const std::array<Game::ShotTarget, 2> nowShips = {TargetAhead(7, DRONE, 5.0f), Game::ShotTarget{SHOOTER_ID, safePlayer, {}}};
+    const std::array<Game::ShotTarget, 2> nowShips = {TargetAhead(7, DRONE, 5.0f), Game::ShotTarget{SHOOTER_ID, safePlayer, {}, {}}};
     for (int tick = 0; tick < Game::LASER_LIFETIME_TICKS; ++tick)
     {
       shots.Step({{}, nowShips, Game::ZoneKind::PvP});
@@ -268,6 +338,153 @@ public:
       second.Step(frontScene);
     }
     Assert::AreEqual(Game::EntityId{7}, second.Ended().at(0).targetId);
+  }
+
+  TEST_METHOD(ARewoundShotStrikesTheHullWhereTheShooterSawIt)
+  {
+    // The owner's case: a drone flying straight away from the shooter, along the shot's line, at full speed.
+    const MovingDrone drone{{6.0f, 0.0f}, {DRONE_TILES_PER_TICK, 0.0f}, Neuron::Direction::D49};
+    constexpr Neuron::Direction LINE = Neuron::Direction::D49;
+
+    // Fired from a view six ticks old: it strikes the back of the hull where the shooter's client drew it, the frame six
+    // before the one the ships stand at now.
+    const DroneShot rewound = FireAtMovingDrone(drone, LINE, 6);
+    Assert::AreEqual(DRONE_ID, rewound.ended.targetId);
+    Assert::IsTrue(rewound.ended.reason == Game::ShotEndReason::Hull);
+    const Game::HullPose seen = drone.At(rewound.tick - 1 - 6);
+    Assert::AreEqual(seen.positionWorld.x - Game::DESTROYER_HULL_BOX.backTiles, ContactWorld(rewound, LINE).x, 1.0e-4f);
+    Assert::AreEqual(0.0f, ContactWorld(rewound, LINE).y, 1.0e-4f);
+
+    // With no rewind, today's choice of where the drone stands: the frame before the tick, its back face, only the box's shape new.
+    const DroneShot present = FireAtMovingDrone(drone, LINE, 0);
+    Assert::AreEqual(DRONE_ID, present.ended.targetId);
+    const Game::HullPose now = drone.At(present.tick - 1);
+    Assert::AreEqual(now.positionWorld.x - Game::DESTROYER_HULL_BOX.backTiles, ContactWorld(present, LINE).x, 1.0e-4f);
+    // Today's square would have stopped it 0.5 tiles behind the centre, inside the drawn hull.
+    Assert::IsTrue(ContactWorld(present, LINE).x < now.positionWorld.x - Game::DESTROYER_HALF_EXTENT_TILES - 0.5f);
+    // The drone the shooter saw was further back, so the rewound shot strikes sooner.
+    Assert::IsTrue(rewound.ended.positionWorld.x < present.ended.positionWorld.x);
+  }
+
+  TEST_METHOD(AShotAimedWhereATargetWasDrawnStrikesItThereThoughItHasMovedOn)
+  {
+    // A drone crossing the line of fire side on, its stern just over the line when the shooter saw it, clear of it now.
+    constexpr Neuron::Direction LINE = Neuron::Direction::D49;
+    const MovingDrone drone{{3.0f, Game::DESTROYER_HULL_BOX.backTiles - 0.2f}, {0.0f, DRONE_TILES_PER_TICK}, Neuron::Direction::D1};
+
+    const DroneShot rewound = FireAtMovingDrone(drone, LINE, 6);
+    Assert::AreEqual(DRONE_ID, rewound.ended.targetId);
+    Assert::AreEqual(27u, rewound.tick); // the shot reaches the drone's flank in tick 27, so it meets the drone of tick 20
+    Assert::AreEqual(3.0f - Game::DESTROYER_HULL_BOX.halfWidthTiles, ContactWorld(rewound, LINE).x, 1.0e-4f);
+
+    // Unrewound, the same shot finds the drone already past its line and flies on.
+    const DroneShot present = FireAtMovingDrone(drone, LINE, 0);
+    Assert::IsTrue(present.ended.reason == Game::ShotEndReason::Expired);
+    Assert::AreEqual(Game::EntityId{0}, present.ended.targetId);
+  }
+
+  TEST_METHOD(ARewindIsHeldToTheCap)
+  {
+    const std::array<Game::ShotTarget, 0> noShips{};
+    Game::LaserShots shots;
+    shots.Fire({0.0f, 0.0f}, HEADING, {{}, noShips, Game::ZoneKind::PvP}, SHOOTER_ID, PLAYER, 1000);
+    shots.Fire({0.0f, 0.0f}, HEADING, {{}, noShips, Game::ZoneKind::PvP}, SHOOTER_ID, PLAYER, -3);
+    Assert::AreEqual(Game::REWIND_MAX_TICKS, shots.Shots().at(0).rewindTicks);
+    Assert::AreEqual(0, shots.Shots().at(1).rewindTicks);
+  }
+
+  TEST_METHOD(ARewoundShotObeysTheZoneRuleAsItIsNowAndSkipsAShipWithNoPose)
+  {
+    // The crossing drone of the case above, struck where it was drawn: but it has since entered a safe zone, so no rewound shot
+    // can touch it, wherever it stood.
+    constexpr Neuron::Direction LINE = Neuron::Direction::D49;
+    MovingDrone drone{{3.0f, Game::DESTROYER_HULL_BOX.backTiles - 0.2f}, {0.0f, DRONE_TILES_PER_TICK}, Neuron::Direction::D1};
+    drone.combatant.inSafeZone = true;
+    Assert::IsTrue(FireAtMovingDrone(drone, LINE, 6).ended.reason == Game::ShotEndReason::Expired);
+
+    // A ship the history does not know has nowhere to be rewound to: a rewound shot passes it by.
+    drone.combatant.inSafeZone = false;
+    Assert::IsTrue(FireAtMovingDrone(drone, LINE, 6, DRONE_ID + 1).ended.reason == Game::ShotEndReason::Expired);
+  }
+
+  TEST_METHOD(ShotsInOneStepEachMeetTheShipsWhereTheirOwnRewindHasThem)
+  {
+    // Ship 7 stood across HEADING's line, 3 tiles out, until the end of tick 9, and has stood far off it since. In tick 11 a
+    // shot rewound one tick meets it there; one fired beside it with no rewind does not, though both fly in the same calls.
+    const Neuron::WorldVector onLineWorld = Neuron::DirectionVector(HEADING) * 3.0f;
+    const Neuron::WorldVector offLineWorld = onLineWorld + Neuron::WorldVector{40.0f, -40.0f};
+    Game::PoseHistory history;
+    for (std::uint32_t tick = 1; tick <= 10; ++tick)
+    {
+      const std::array<Game::ShipPose, 1> frame = {
+        Game::ShipPose{DRONE_ID, {tick <= 9 ? onLineWorld : offLineWorld, Neuron::Direction::D1}}};
+      history.Record(tick, frame);
+    }
+    const std::array<Game::ShotTarget, 1> ships = {Game::ShotTarget{DRONE_ID, DRONE, SQUARE_HULL, {offLineWorld, Neuron::Direction::D1}}};
+    const Game::ShotScene scene{{}, ships, Game::ZoneKind::PvP, {}, &history, 11};
+    Game::LaserShots shots;
+    const std::uint32_t presentId = shots.Fire({0.0f, 0.0f}, HEADING, scene, SHOOTER_ID, PLAYER, 0);
+    const std::uint32_t rewoundId = shots.Fire({0.0f, 0.0f}, HEADING, scene, SHOOTER_ID, PLAYER, 1);
+    const std::uint32_t againId = shots.Fire({0.0f, 0.0f}, HEADING, scene, SHOOTER_ID, PLAYER, 0);
+    Assert::AreEqual(std::size_t{3}, shots.Shots().size());
+    while (shots.Ended().empty())
+    {
+      shots.Step(scene);
+    }
+    Assert::AreEqual(std::size_t{1}, shots.Ended().size());
+    Assert::AreEqual(rewoundId, shots.Ended()[0].shotId);
+    Assert::AreEqual(DRONE_ID, shots.Ended()[0].targetId);
+    Assert::AreEqual(std::size_t{2}, shots.Shots().size());
+    Assert::AreEqual(presentId, shots.Shots()[0].id);
+    Assert::AreEqual(againId, shots.Shots()[1].id);
+
+    // A Fire with another scene meets the ships of that scene, not of the one before.
+    Game::LaserShots muzzle;
+    const std::array<Game::ShotTarget, 1> atMuzzle = {Game::ShotTarget{
+      DRONE_ID, DRONE, SQUARE_HULL, {Neuron::DirectionVector(HEADING) * (Game::LASER_MUZZLE_TILES * 0.75f), Neuron::Direction::D1}}};
+    muzzle.Fire({0.0f, 0.0f}, HEADING, scene, SHOOTER_ID, PLAYER, 0);
+    Assert::IsTrue(muzzle.Ended().empty());
+    muzzle.Fire({0.0f, 0.0f}, HEADING, {{}, atMuzzle, Game::ZoneKind::PvP, {}, &history, 11}, SHOOTER_ID, PLAYER, 0);
+    Assert::AreEqual(std::size_t{1}, muzzle.Ended().size());
+    Assert::AreEqual(DRONE_ID, muzzle.Ended()[0].targetId);
+  }
+
+  TEST_METHOD(ShotsFiredWithOneSceneShareItsBoundsAndAnotherSceneStartsThemAgain)
+  {
+    // A ship far off HEADING's line, or inside the muzzle, where a shot fired along it strikes it at once. Bounds shared between
+    // shots are for the ships and the tick they were worked out for: ships moved in place need Forget, another tick or
+    // other ships start them again by themselves.
+    const Game::HullPose farPose{Neuron::WorldVector{40.0f, -40.0f}, Neuron::Direction::D1};
+    const Game::HullPose muzzlePose{Neuron::DirectionVector(HEADING) * (Game::LASER_MUZZLE_TILES * 0.75f), Neuron::Direction::D1};
+    std::array<Game::ShotTarget, 1> ships = {Game::ShotTarget{DRONE_ID, DRONE, SQUARE_HULL, farPose}};
+    const std::array<Game::ShotTarget, 1> others = {Game::ShotTarget{DRONE_ID, DRONE, SQUARE_HULL, muzzlePose}};
+    Game::ShotBounds bounds;
+    Game::LaserShots shots;
+    const auto fire = [&](std::span<const Game::ShotTarget> _ships, std::uint32_t _tick)
+    { shots.Fire({0.0f, 0.0f}, HEADING, {{}, _ships, Game::ZoneKind::PvP, {}, nullptr, _tick, &bounds}, SHOOTER_ID, PLAYER); };
+
+    // Each time, the bounds kept are where the ship was far off the line, and it is now in the muzzle.
+    fire(ships, 5);
+    Assert::IsTrue(shots.Ended().empty());
+    ships[0].pose = muzzlePose;
+    fire(ships, 6); // another tick
+    Assert::AreEqual(std::size_t{1}, shots.Ended().size());
+
+    ships[0].pose = farPose;
+    bounds.Forget();
+    fire(ships, 6);
+    Assert::AreEqual(std::size_t{1}, shots.Ended().size());
+    ships[0].pose = muzzlePose;
+    bounds.Forget(); // moved in place
+    fire(ships, 6);
+    Assert::AreEqual(std::size_t{2}, shots.Ended().size());
+
+    ships[0].pose = farPose;
+    bounds.Forget();
+    fire(ships, 6);
+    Assert::AreEqual(std::size_t{2}, shots.Ended().size());
+    fire(others, 6); // other ships
+    Assert::AreEqual(std::size_t{3}, shots.Ended().size());
   }
 };
 

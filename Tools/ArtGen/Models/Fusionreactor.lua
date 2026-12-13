@@ -6,6 +6,8 @@
 local PULSE = {0, 0.25, 0.5, 1, 1, 0.5, 0.25, 0}
 local model = {
   mode = "station", a = 2, b = 2, up = 10, frames = #PULSE, duration = 0.12, seams = true,
+  -- Where damage strikes, in order (Design/StationStates.md): the dome's front, the front-left and right modules, the dome's top and its left.
+  breaches = {{20.9, 20.9, 8.25}, {12, 30, 3}, {30, 18, 3}, {13.5, 13.5, 14.5}, {11.6, 24.1, 8.25}},
   parts = function(frame)
     local R = 0.8
     return {

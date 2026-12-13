@@ -56,6 +56,11 @@ TILE_HALF_HEIGHT_PIXELS = 8
 # at 7 ms were: they flash past faster than a 60 Hz display can show them.
 MIN_FRAME_DURATION_MS = 20
 
+# A building's states (Design/StationStates.md §3): none of these, or every one of them, once, and maybe PowerUp.
+STATE_TAGS = ("On", "Dark", "Damaged1", "Damaged2", "Damaged3", "Damaged4", "Damaged5", "Destroyed")
+OPTIONAL_STATE_TAGS = ("PowerUp",)
+BREACH_SLICES = tuple(f"Breach_{n}" for n in range(1, 6))
+
 SHEET_GAP_PIXELS = 1
 MAX_TEXTURE_PIXELS = 16384  # D3D12_REQ_TEXTURE2D_U_OR_V_DIMENSION
 SIDECAR_VERSION = 1
@@ -440,6 +445,31 @@ def check_footprint(sprite: Sprite, relative: PurePosixPath) -> None:
     raise SpriteError(f"slice '{footprint['name']}' reaches outside the canvas")
 
 
+def check_states(sprite: Sprite, relative: PurePosixPath) -> None:
+  """A building with any state tag has all eight, no other tags but PowerUp, and its five breach points
+  (Design/StationStates.md §3). A building without states has one animation, tagged or not."""
+  names = [tag["name"] for tag in sprite.tags]
+  if relative.parts[0] not in FOOTPRINT_FOLDERS or not any(name in STATE_TAGS for name in names):
+    return
+  missing = [name for name in STATE_TAGS if name not in names]
+  if missing:
+    raise SpriteError(f"a building with tags needs all eight states; missing {', '.join(missing)}")
+  unknown = sorted({name for name in names if name not in STATE_TAGS + OPTIONAL_STATE_TAGS})
+  if unknown:
+    raise SpriteError(f"tag{'s' if len(unknown) > 1 else ''} {', '.join(unknown)} {'are' if len(unknown) > 1 else 'is'} not a state")
+  repeated = sorted({name for name in names if names.count(name) > 1})
+  if repeated:
+    raise SpriteError(f"state{'s' if len(repeated) > 1 else ''} {', '.join(repeated)} tagged more than once")
+  slices = {s["name"]: s for s in sprite.slices}
+  for name in BREACH_SLICES:
+    breach = slices.get(name)
+    if breach is None:
+      raise SpriteError(f"a building with states needs the slices {', '.join(BREACH_SLICES)}; missing {name}")
+    key = breach["keys"][0]
+    if len(breach["keys"]) != 1 or (key["width"], key["height"]) != (1, 1):
+      raise SpriteError(f"slice '{name}' is a 1 x 1 point, the same in every frame")
+
+
 def check_durations(sprite: Sprite) -> None:
   """Every frame lasts at least MIN_FRAME_DURATION_MS."""
   short = [(index, frame.duration_ms) for index, frame in enumerate(sprite.frames)
@@ -595,6 +625,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
       sprite = read_sprite(path)
       check_footprint(sprite, relative)
+      check_states(sprite, relative)
       check_durations(sprite)
       sheet = bake(sprite)
     except SpriteError as error:

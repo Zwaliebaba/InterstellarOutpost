@@ -7,12 +7,14 @@
 #include "ConnectionTable.h"
 #include "Durability.h"
 #include "FlightProtocol.h"
+#include "HullBox.h"
 #include "IsoProjection.h"
 #include "LaserShots.h"
 #include "Mining.h"
 #include "MiningTuning.h"
 #include "OrderPilot.h"
 #include "PlayerId.h"
+#include "PoseHistory.h"
 #include "SafeZones.h"
 #include "SensorRange.h"
 #include "ShipFlight.h"
@@ -31,6 +33,13 @@
 namespace Game
 {
 
+/// A ship's hull box as a shot is tested against it, for debugging (FlightServer::DebugShotHulls).
+struct ShotHull
+{
+  EntityId id = 0;
+  std::array<Neuron::WorldVector, 4> cornersWorld; // HullCornersWorld's, in order round the box
+};
+
 /// Owns the sector: every ship in it, each an entity, and every shot. Each connection flies one ship. Its commands are
 /// queued and applied one a tick, in order; every SNAPSHOT_INTERVAL_TICKS the player is sent a SectorSnapshot of what their
 /// side's sensors reach. Drones are flown by orders, through the same commands. Shots and rams do damage under the zone
@@ -46,7 +55,8 @@ namespace Game
 /// player, work by the orders OrderMiner gives them (MinerWork), deliver into the stockpile, leave and return with their
 /// player, and come back docked after MINER_RESPAWN_TICKS when destroyed, with their order and without their cargo. A
 /// player's Frigate and Miners are all their side's sensors. Each player is sent their stockpile once after their Hello and
-/// again whenever it rises, and is told which of the ships they sense are their own.
+/// again whenever it rises, and is told which of the ships they sense are their own. A player orders their Miners with
+/// OrderRequests, which reach OrderMiner as their commands reach their Frigate (Design/MVP-Mining.md §5; ADR-029).
 class FlightServer
 {
 public:
@@ -86,6 +96,11 @@ public:
     return m_tick;
   }
 
+  /// For debugging only: F9's shot diagnostics draw these in a Debug build (Design/MVP-Combat.md §6). Every ship in the sector
+  /// now, with the hull box shots are tested against where it stood at the end of _frameTick (PoseHistory::PoseAt): where a
+  /// shot from a command made at that view tick meets it in the next tick, unless that is further back than REWIND_MAX_TICKS.
+  [[nodiscard]] std::vector<ShotHull> DebugShotHulls(std::uint32_t _frameTick) const;
+
   /// The sector's belt: what it holds, mining it (BeltSimulation::Mine) and saving and restoring it. What is done to it
   /// between ticks goes to every player with the next tick's events.
   [[nodiscard]] BeltSimulation& Belt() noexcept
@@ -105,6 +120,14 @@ public:
   /// nothing, unless the ship is in the sector, is a Miner, is _playerId's, and the order is a DockOrder or a MineOrder on a
   /// rock in the belt.
   [[nodiscard]] bool OrderMiner(const PlayerId& _playerId, EntityId _shipId, const Order& _order);
+
+  /// How many OrderRequests the server has dropped since it started: well formed, from a player, and not one OrderMiner takes
+  /// (a ship that is not in the sector, not a Miner or not the sender's, or a rock not in the belt). A malformed one closes its
+  /// connection instead, as any malformed message does.
+  [[nodiscard]] std::uint64_t DroppedOrders() const noexcept
+  {
+    return m_droppedOrders;
+  }
 
   /// The ore in _playerId's stockpile; 0 for a player the server has never seen.
   [[nodiscard]] std::uint32_t StockpileOre(const PlayerId& _playerId) const;
@@ -230,11 +253,15 @@ private:
   [[nodiscard]] Combatant Standing(const Ship& _ship) const noexcept;
   /// Every ship a shot can strike, where it stands now.
   [[nodiscard]] std::vector<ShotTarget> ShotTargets() const;
+  /// Adds _ship to the sector, where its history of poses starts again: wherever it was, a shot is never tested against it there.
+  void PlaceShip(const Ship& _ship);
+  /// Keeps where every ship stands at the end of this tick, for the shots rewound to it.
+  void RecordPoses();
   /// Applies the damage of every shot in _ended that struck a ship, and says whether its shield or hull took it.
   void StrikeShips(std::span<ShotEnded> _ended);
-  /// Applies _command to _ship for this tick: flight, then the gun, against _targets. A shot fired is added to the
-  /// tick's events, and so is one that strikes something at once, inside the muzzle.
-  void Fly(Ship& _ship, const ShipCommand& _command, std::span<const ShotTarget> _targets);
+  /// Applies _command to _ship for this tick: flight, then the gun, against _targets, rewound _rewindTicks (RewindTicks). A
+  /// shot fired is added to the tick's events, and so is one that strikes something at once, inside the muzzle.
+  void Fly(Ship& _ship, const ShipCommand& _command, std::span<const ShotTarget> _targets, int _rewindTicks = 0);
   /// Every pair of ships whose squares overlap after the tick's flying, and that can damage each other, collides.
   void ResolveRams();
   /// Removes every ship with no hull left, and starts the clock on its return.
@@ -261,7 +288,9 @@ private:
   std::vector<Drone> m_drones;
   std::vector<Neuron::WorldRect> m_obstaclesWorld;
   LaserShots m_shots;
-  SectorEvents m_events; // this tick's, and any from between ticks (a player joining)
+  ShotBounds m_firingBounds; // the hull boxes' bounds the shots fired in a tick share: forgotten when their targets are taken
+  PoseHistory m_poses;       // every ship's pose at the end of the last ticks, for the shots rewound to what their shooter saw
+  SectorEvents m_events;     // this tick's, and any from between ticks (a player joining)
   SafeZones m_safeZones;
   BeltSimulation m_belt;
   std::vector<FactionCoverage> m_coverage; // valid while !m_coverageStale
@@ -270,6 +299,7 @@ private:
   int m_snapshotIntervalTicks = SNAPSHOT_INTERVAL_TICKS;
   std::uint32_t m_tick = 0;
   EntityId m_nextEntityId = 1;
+  std::uint64_t m_droppedOrders = 0;
 };
 
 } // namespace Game

@@ -5,6 +5,8 @@ local rb, slots = S.rb, S.slots
 local RADAR_EL = math.rad(35)
 local model = {
   mode = "station", a = 2, b = 2, up = 46, frames = 16, duration = 0.12,
+  -- Where damage strikes, in order (Design/StationStates.md): the base's two front faces, its roof, the mast and the front corner.
+  breaches = {{27, 16, 5}, {16, 27, 6}, {10, 10, 9}, {18.1, 18.1, 13}, {24, 24, 9}},
   parts = function(fr)
     local yaw = math.rad((fr - 1) * 22.5 + 45)
     local ax = {math.cos(RADAR_EL) * math.cos(yaw), math.cos(RADAR_EL) * math.sin(yaw), math.sin(RADAR_EL)}

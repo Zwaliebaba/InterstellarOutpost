@@ -2,7 +2,10 @@
 
 #include "SnapshotTimeline.h"
 
+#include <cmath>
+#include <cstdint>
 #include <iterator>
+#include <limits>
 
 namespace Game
 {
@@ -64,6 +67,13 @@ void SnapshotTimeline::AdvanceTick() noexcept
   {
     m_serverTickEstimate += 1.0;
   }
+}
+
+std::uint32_t ViewTickOf(double _drawTick) noexcept
+{
+  const double nearest = std::round(_drawTick);
+  return nearest >= 1.0 && nearest <= static_cast<double>(std::numeric_limits<std::uint32_t>::max()) ? static_cast<std::uint32_t>(nearest)
+                                                                                                     : 0;
 }
 
 double SnapshotTimeline::DrawTick(float _tickFraction) const noexcept

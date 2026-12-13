@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """Regenerate the sprites Claude made from scripts, or check that the scripts still reproduce what is committed.
 
-Every recipe below writes one or more files under Art/. Generators draw from nothing (the 3D ship and station models in
-Models/, rendered by RenderModels.lua, and the procedural stations, decks, effects and icons). Conversions rework the
-owner's original art, read from the git revision just before it was converted, so they never stack on their own output.
+Every recipe below writes one or more files under Art/. They draw from nothing: the 3D ship and station models in
+Models/, rendered by RenderModels.lua, and the procedural stations, decks, effects and icons. (The conversions that once
+reworked the owner's hand-drawn stations from git went when those stations became models.)
 
   python Tools/ArtGen/Generate.py                  every recipe, written into Art/
-  python Tools/ArtGen/Generate.py ships decks      only the recipes named
+  python Tools/ArtGen/Generate.py ships stations   only the recipes named
   python Tools/ArtGen/Generate.py --verify         regenerate into a temporary folder and compare the baked result with
                                                    the committed art; writes nothing into Art/
   python Tools/ArtGen/Generate.py --list           the recipes and what they write
 
-Aseprite runs headless; set ASEPRITE if it is not at its default path. Needs git (for the conversions' inputs).
+Aseprite runs headless; set ASEPRITE if it is not at its default path.
 """
 
 from __future__ import annotations
@@ -19,7 +19,6 @@ from __future__ import annotations
 import argparse
 import filecmp
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -48,15 +47,6 @@ class Job:
     result = subprocess.run(command, capture_output=True, text=True)
     if result.returncode != 0 or "error" in (result.stdout + result.stderr).lower():
       raise RuntimeError(f"{script} {params}: {result.stdout}{result.stderr}")
-
-  def from_git(self, revision: str, relative: str, folder: str) -> Path:
-    """The file Art/<relative> as it was at <revision>, copied into the scratch folder and converted to VGA."""
-    target = self.work / folder / Path(relative).name
-    target.parent.mkdir(parents=True, exist_ok=True)
-    blob = subprocess.run(["git", "show", f"{revision}:Art/{relative}"], cwd=REPO_ROOT, capture_output=True, check=True).stdout
-    target.write_bytes(blob)
-    self.aseprite("Vga.lua", f=target.as_posix())  # the originals are in Apollo; the scripts work in VGA (ADR-027)
-    return target
 
   def out(self, relative: str) -> Path:
     path = self.art / relative
@@ -96,15 +86,38 @@ SHIPS = {
   "Fighter": "Units/Unit-Fighter.aseprite",
 }
 
-# Model, output, footprint tiles, footprint top (the model's headroom) and deck depth.
+# Model, output, footprint tiles, footprint top (the model's headroom, its `up`) and deck depth; None for a station that
+# floats with no deck. Every one renders the eight station states (Design/StationStates.md).
 STATIONS = [
   ("Radar", "Orbitals/Orbital-Radar.aseprite", 2, 46, 5),
   ("Greenhouse", "Orbitals/Orbital-Greenhouse.aseprite", 2, 14, 5),
   ("Habitat", "Orbitals/Orbital-Habitat.aseprite", 2, 20, 5),
   ("Module", "Orbitals/Orbital-Module.aseprite", 1, 22, 4),
-  ("PowerStation", "Structures/Structure-PowerStation.aseprite", 5, 40, 9),
+  ("PowerStation", "Structures/Structure-PowerStation.aseprite", 5, None, None),
   ("PowerPlant", "Structures/Structure-PowerPlant.aseprite", 2, 24, 5),
   ("Fusionreactor", "Structures/Structure-Fusionreactor.aseprite", 2, 10, 5),
+  # The owner's hand-drawn buildings, redrawn as models after their drawings (StationStates.md §0, item 3).
+  ("PlasmaAccelerator", "Orbitals/Orbital-PlasmaAccelerator.aseprite", 2, None, None),
+  ("Biosphere", "Orbitals/Orbital-Biosphere.aseprite", 2, 26, 5),
+  ("City", "Orbitals/Orbital-City.aseprite", 2, 44, 5),
+  ("Depot", "Orbitals/Orbital-Depot.aseprite", 2, 34, 5),
+  ("Defenseplatform1", "Orbitals/Orbital-Defenseplatform1.aseprite", 1, None, None),
+  ("Spacestation", "Orbitals/Orbital-Spacestation.aseprite", 2, 22, 5),
+  ("Satellite", "Orbitals/Orbital-Satellite.aseprite", 1, None, None),
+  ("Tradeport", "Orbitals/Orbital-Tradeport.aseprite", 1, None, None),
+  ("Aerostat", "Orbitals/Orbital-Aerostat.aseprite", 1, None, None),
+  ("Colony", "Orbitals/Orbital-Colony.aseprite", 1, None, None),
+  ("Construction", "Orbitals/Orbital-Construction.aseprite", 2, None, None),
+  ("Refinery", "Orbitals/Orbital-Refinery.aseprite", 2, 34, 5),
+  ("Shipyard", "Orbitals/Orbital-Shipyard.aseprite", 2, 30, 5),
+  ("Shipyard1", "Orbitals/Orbital-Shipyard1.aseprite", 2, 40, 5),
+  ("Shipyard3", "Orbitals/Orbital-Shipyard3.aseprite", 2, None, None),
+  ("Unknown", "Orbitals/Orbital-Unknown.aseprite", 2, 28, 5),
+  ("FOB", "Structures/Structure-FOB.aseprite", 2, 32, 5),
+  ("Mine", "Structures/Structure-Mine.aseprite", 2, 34, 5),
+  # Once 2D scripts after the sample screen; the MiningRig's asteroid is still painted in 2D, behind the model.
+  ("MiningRig", "Orbitals/Orbital-MiningRig.aseprite", 2, None, None),
+  ("Solarfield", "Orbitals/Orbital-Solarfield.aseprite", 1, None, None),
 ]
 
 STATES = [(kind, size, depth, headroom) for kind in ("Scaffold", "Wreck") for size, depth, headroom in ((2, 5, 28), (5, 9, 36), (6, 9, 40))]
@@ -117,25 +130,21 @@ def ships(job: Job) -> None:
 
 def stations(job: Job) -> None:
   for model, relative, size, top, depth in STATIONS:
+    if top is None:
+      job.aseprite("RenderModels.lua", model=model, out=job.out(relative).as_posix())
+      continue
     raw = job.work / f"{model}-raw.aseprite"
     job.aseprite("RenderModels.lua", model=model, out=raw.as_posix())
     job.deck(raw, job.out(relative), size, 0, top, depth)
 
 
 def starbase(job: Job) -> None:
-  raw = job.work / "Starbase-raw.aseprite"
-  job.aseprite("Starbase.lua", out=raw.as_posix())
-  decked = job.work / "accents" / "Orbital-Starbase.aseprite"
-  decked.parent.mkdir(parents=True, exist_ok=True)
-  job.deck(raw, decked, 6, 0, 44, 9)
-  job.aseprite("Accents.lua", dir=decked.parent.as_posix())
-  shutil.copyfile(decked, job.out("Orbitals/Orbital-Starbase.aseprite"))
+  # A ring station with no deck, after the owner's picture of 2026-12-13.
+  job.aseprite("RenderModels.lua", model="Starbase", out=job.out("Orbitals/Orbital-Starbase.aseprite").as_posix())
 
 
 def environment(job: Job) -> None:
-  job.aseprite("MiningRig.lua", out=job.out("Orbitals/Orbital-MiningRig.aseprite").as_posix())
   job.aseprite("Environment.lua", outdir=job.out("Environment/Planet.aseprite").parent.as_posix())
-  job.aseprite("Solarfield.lua", out=job.out("Orbitals/Orbital-Solarfield.aseprite").as_posix())
 
 
 def states(job: Job) -> None:
@@ -143,6 +152,7 @@ def states(job: Job) -> None:
     relative = f"Structures/Structure-{kind}-{size}x{size}.aseprite"
     job.aseprite("StationStates.lua", kind=kind.lower(), a=size, b=size, T=depth, up=headroom, out=job.out(relative).as_posix())
   job.aseprite("StationDamage.lua", out=job.out("Effects/Effect-StationDamage.aseprite").as_posix())
+  job.aseprite("StationDamage.lua", small="1", out=job.out("Effects/Effect-StationDamage-Small.aseprite").as_posix())
 
 
 def icons(job: Job) -> None:
@@ -150,68 +160,26 @@ def icons(job: Job) -> None:
                spark=job.out("Effects/Effect-MiningSpark.aseprite").as_posix())
 
 
-# ── Conversions of the owner's art ──────────────────────────────────────────────────────────────────────────────────
-
-# Commit 2dc2eb25 put eleven stations on lit decks. The structures had first had darker decks (8c3ee13e), so their
-# input is the art before that; the rest come from just before 2dc2eb25. Name, input revision, deck and Deck.lua extras.
-# The PowerStation, the PowerPlant and the Fusionreactor were among them until they became models (STATIONS).
-SHADOW = "recolor=#2d2d2d>#2d2d2d,#204128>#2d2d2d"
-DECKED = [
-  ("Structures/Structure-Mine", "8c3ee13e~1", 2, 24, 31, 5, ("delete=Layer 5", "clip=shadow", "cliponly=#204128", SHADOW)),
-  ("Structures/Structure-FOB", "8c3ee13e~1", 2, 0, 23, 5, ("delete=Layer 6", "clip=Layer 8", SHADOW)),
-  ("Orbitals/Orbital-Biosphere", "2dc2eb25~1", 2, 0, 29, 5, ()),
-  ("Orbitals/Orbital-City", "2dc2eb25~1", 2, 0, 38, 5, ()),
-  ("Orbitals/Orbital-Depot", "2dc2eb25~1", 2, 0, 24, 5, ()),
-  ("Orbitals/Orbital-Refinery", "2dc2eb25~1", 2, 0, 29, 5, ()),
-  ("Orbitals/Orbital-Unknown", "2dc2eb25~1", 2, 0, 24, 5, ()),
-  ("Orbitals/Orbital-Shipyard", "2dc2eb25~1", 2, 0, 26, 5, ()),
-]
-
-# Commit 7ab072c8 reworked the remaining orbitals in place (Orbitals.lua) and put two of them on decks.
-REWORKED = ["PlasmaAccelerator", "Tradeport", "Satellite", "Defenseplatform1", "Colony", "Construction", "Shipyard3", "Aerostat"]
-DECKED_LATER = [("Orbitals/Orbital-Spacestation", 0, 22), ("Orbitals/Orbital-Shipyard1", 22, 50)]
+def selection(job: Job) -> None:
+  job.aseprite("Selection.lua", out=job.out("UI/UI-Selection.aseprite").as_posix())
 
 
-def decks(job: Job) -> None:
-  folder = job.work / "decked"
-  for relative, revision, size, x0, y0, depth, extra in DECKED:
-    source = job.from_git(revision, relative + ".aseprite", "original")
-    job.deck(source, folder / Path(relative + ".aseprite").name, size, x0, y0, depth, *extra)
-  job.aseprite("Accents.lua", dir=folder.as_posix())
-  for relative, *_ in DECKED:
-    shutil.copyfile(folder / Path(relative + ".aseprite").name, job.out(relative + ".aseprite"))
-
-
-def orbitals(job: Job) -> None:
-  folder = job.work / "orbitals"
-  for name in REWORKED:
-    job.from_git("7ab072c8~1", f"Orbitals/Orbital-{name}.aseprite", "orbitals")
-  job.aseprite("Orbitals.lua", dir=folder.as_posix())
-  for relative, x0, y0 in DECKED_LATER:
-    source = job.from_git("7ab072c8~1", relative + ".aseprite", "original")
-    job.deck(source, folder / Path(relative + ".aseprite").name, 2, x0, y0, 5)
-  job.aseprite("Accents.lua", dir=folder.as_posix())
-  for name in REWORKED:
-    shutil.copyfile(folder / f"Orbital-{name}.aseprite", job.out(f"Orbitals/Orbital-{name}.aseprite"))
-  for relative, *_ in DECKED_LATER:
-    shutil.copyfile(folder / Path(relative + ".aseprite").name, job.out(relative + ".aseprite"))
-
-
+def hud(job: Job) -> None:
+  # Hud.py writes the .aseprite itself, so this recipe needs no Aseprite.
+  subprocess.run([sys.executable, str(HERE / "Hud.py"), str(job.out("UI/UI-Hud.aseprite"))], check=True)
 
 
 RECIPES = [
   Recipe("ships", list(SHIPS.values()), ships, "the twelve ship models (RenderModels.lua)"),
-  Recipe("stations", [s[1] for s in STATIONS], stations, "the seven station models on decks (RenderModels.lua, Deck.lua)"),
-  Recipe("starbase", ["Orbitals/Orbital-Starbase.aseprite"], starbase, "the HQ (Starbase.lua, Deck.lua, Accents.lua)"),
-  Recipe("environment", ["Orbitals/Orbital-MiningRig.aseprite", "Orbitals/Orbital-Solarfield.aseprite"]
-         + [f"Environment/{n}.aseprite" for n in ("Asteroid-Large", "Asteroid-Medium", "Asteroid-Small", "Planet")],
-         environment, "the mining rig, the solar field, asteroids and planet (MiningRig.lua, Solarfield.lua, Environment.lua)"),
-  Recipe("states", [f"Structures/Structure-{k}-{s}x{s}.aseprite" for k, s, _, _ in STATES] + ["Effects/Effect-StationDamage.aseprite"],
+  Recipe("stations", [s[1] for s in STATIONS], stations, "the 27 station models, most on decks (RenderModels.lua, Deck.lua)"),
+  Recipe("starbase", ["Orbitals/Orbital-Starbase.aseprite"], starbase, "the HQ, a ring station (Models/Starbase.lua)"),
+  Recipe("environment", [f"Environment/{n}.aseprite" for n in ("Asteroid-Large", "Asteroid-Medium", "Asteroid-Small", "Planet")],
+         environment, "asteroids and the planet (Environment.lua)"),
+  Recipe("states", [f"Structures/Structure-{k}-{s}x{s}.aseprite" for k, s, _, _ in STATES] + ["Effects/Effect-StationDamage.aseprite", "Effects/Effect-StationDamage-Small.aseprite"],
          states, "wreck and scaffold decks, station damage (StationStates.lua, StationDamage.lua)"),
   Recipe("icons", ["Icons/Icon-ShipClass.aseprite", "Effects/Effect-MiningSpark.aseprite"], icons, "class glyphs and the mining spark (Icons.lua)"),
-  Recipe("decks", [d[0] + ".aseprite" for d in DECKED], decks, "conversion: eight stations put on decks (Deck.lua, Accents.lua)"),
-  Recipe("orbitals", [f"Orbitals/Orbital-{n}.aseprite" for n in REWORKED] + [d[0] + ".aseprite" for d in DECKED_LATER], orbitals,
-         "conversion: the remaining orbitals reworked (Orbitals.lua, Deck.lua, Accents.lua)"),
+  Recipe("selection", ["UI/UI-Selection.aseprite"], selection, "the selection bracket and the order marker (Selection.lua)"),
+  Recipe("hud", ["UI/UI-Hud.aseprite"], hud, "the HUD's pieces (Hud.py, no Aseprite)"),
 ]
 
 
