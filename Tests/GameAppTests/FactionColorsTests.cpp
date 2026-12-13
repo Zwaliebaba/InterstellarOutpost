@@ -12,21 +12,21 @@ TEST_CLASS(FactionColorsTests)
 public:
   TEST_METHOD(TheHullStepsAreThoseOfDesignMd)
   {
-    const std::array<std::uint32_t, 4> expected{0x394A50u, 0x819796u, 0xA8B5B2u, 0xC7CFCCu};
+    const std::array<std::uint32_t, 4> expected{0x555555u, 0x55AAAAu, 0xAAAAAAu, 0xAAFFFFu};
     Assert::IsTrue(Game::HULL_RAMP.stepsRgb == expected);
   }
 
   TEST_METHOD(TheEightRampsMatchDesignMdInOrder)
   {
     // Design.md, "Faction ramps", darkest first: Gray, Navy, Cyan, Green, Brown, Red, Purple, Pink.
-    const std::array<std::array<std::uint32_t, 4>, 8> expected{{{0x394A50u, 0x819796u, 0xA8B5B2u, 0xC7CFCCu},
-                                                                {0x172038u, 0x253A5Eu, 0x3C5E8Bu, 0x4F8FBAu},
-                                                                {0x3C5E8Bu, 0x4F8FBAu, 0x73BED3u, 0xA4DDDBu},
-                                                                {0x19332Du, 0x25562Eu, 0x468232u, 0x75A743u},
-                                                                {0x341C27u, 0x4D2B32u, 0x7A4841u, 0xAD7757u},
-                                                                {0x411D31u, 0x752438u, 0xA53030u, 0xCF573Cu},
-                                                                {0x1E1D39u, 0x402751u, 0x7A367Bu, 0xA23E8Cu},
-                                                                {0x7A367Bu, 0xA23E8Cu, 0xC65197u, 0xDF84A5u}}};
+    const std::array<std::array<std::uint32_t, 4>, 8> expected{{{0x555555u, 0x55AAAAu, 0xAAAAAAu, 0xAAFFFFu},
+                                                                {0x000055u, 0x0000AAu, 0x0055AAu, 0x0055FFu},
+                                                                {0x0055AAu, 0x0055FFu, 0x55AAFFu, 0x55FFFFu},
+                                                                {0x005500u, 0x00AA00u, 0x55AA55u, 0x55FF55u},
+                                                                {0x550055u, 0x550000u, 0xAA5500u, 0xFFAA55u},
+                                                                {0x550000u, 0xAA0000u, 0xFF0000u, 0xFF5555u},
+                                                                {0x000055u, 0x550055u, 0xAA00AAu, 0xAA55AAu},
+                                                                {0xAA00AAu, 0xAA55AAu, 0xFF55AAu, 0xFFAAFFu}}};
     for (std::size_t ramp = 0; ramp < Game::FACTION_RAMP_COUNT; ++ramp)
     {
       Assert::IsTrue(Game::FACTION_RAMPS[ramp].stepsRgb == expected[ramp]);

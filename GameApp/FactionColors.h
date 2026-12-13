@@ -27,18 +27,18 @@ enum class FactionRamp : std::uint8_t
 inline constexpr std::size_t FACTION_RAMP_COUNT = 8;
 
 /// The four hull steps every ship is drawn in, darkest first: the colours the ramp swap looks for.
-inline constexpr Neuron::ColorRamp HULL_RAMP{{0x394A50u, 0x819796u, 0xA8B5B2u, 0xC7CFCCu}};
+inline constexpr Neuron::ColorRamp HULL_RAMP{{0x555555u, 0x55AAAAu, 0xAAAAAAu, 0xAAFFFFu}};
 
 /// Every ramp by FactionRamp, so entry N is what rampIndex N draws. Entry 0, Gray, is the hull itself.
 inline constexpr std::array<Neuron::ColorRamp, FACTION_RAMP_COUNT> FACTION_RAMPS{{
-  {{0x394A50u, 0x819796u, 0xA8B5B2u, 0xC7CFCCu}}, // Gray
-  {{0x172038u, 0x253A5Eu, 0x3C5E8Bu, 0x4F8FBAu}}, // Navy
-  {{0x3C5E8Bu, 0x4F8FBAu, 0x73BED3u, 0xA4DDDBu}}, // Cyan
-  {{0x19332Du, 0x25562Eu, 0x468232u, 0x75A743u}}, // Green
-  {{0x341C27u, 0x4D2B32u, 0x7A4841u, 0xAD7757u}}, // Brown
-  {{0x411D31u, 0x752438u, 0xA53030u, 0xCF573Cu}}, // Red
-  {{0x1E1D39u, 0x402751u, 0x7A367Bu, 0xA23E8Cu}}, // Purple
-  {{0x7A367Bu, 0xA23E8Cu, 0xC65197u, 0xDF84A5u}}  // Pink
+  {{0x555555u, 0x55AAAAu, 0xAAAAAAu, 0xAAFFFFu}}, // Gray
+  {{0x000055u, 0x0000AAu, 0x0055AAu, 0x0055FFu}}, // Navy
+  {{0x0055AAu, 0x0055FFu, 0x55AAFFu, 0x55FFFFu}}, // Cyan
+  {{0x005500u, 0x00AA00u, 0x55AA55u, 0x55FF55u}}, // Green
+  {{0x550055u, 0x550000u, 0xAA5500u, 0xFFAA55u}}, // Brown
+  {{0x550000u, 0xAA0000u, 0xFF0000u, 0xFF5555u}}, // Red
+  {{0x000055u, 0x550055u, 0xAA00AAu, 0xAA55AAu}}, // Purple
+  {{0xAA00AAu, 0xAA55AAu, 0xFF55AAu, 0xFFAAFFu}}  // Pink
 }};
 
 /// What SpriteRenderer::SetColorRamps takes as replacements: every ramp but Gray, so that replacement N - 1 is rampIndex N.

@@ -11,11 +11,16 @@ python Tools\ArtGen\Generate.py ships       # regenerate one recipe straight int
 python Tools\ArtGen\Generate.py             # regenerate everything into Art/
 ```
 
+**Palette.** Everything here draws in EGA's 64 colours (`Design.md`, "Palette"). `Ega.lua` holds the table that
+converted the Apollo art, maps one file or a folder in place, and is run by `Generate.py` on every original it reads
+from git, so the conversions start from EGA too.
+
 Aseprite must be installed. Set `ASEPRITE` if it is not at `C:\Program Files\Aseprite\Aseprite.exe`. The conversions
 also need `git`, because they read their inputs from history.
 
 `--verify` is the check that the scripts still match what is committed. It bakes both sets with `Tools/BakeSprites.py`
-and compares the DDS and JSON byte for byte. On 2026-12-13 all 53 sprites reproduced exactly.
+and compares the DDS and JSON byte for byte. On 2026-12-13 all 53 sprites reproduced exactly, after the conversion
+to EGA as before it.
 
 ## The 3D models
 
@@ -31,7 +36,7 @@ position and colour ramp:
 - `dish`, a paraboloid on any axis
 
 For every pixel, the renderer casts the isometric ray (screen x = X − Y, screen y = (X + Y) / 2 − Z) into the shapes.
-It shades the nearest hit by its surface normal into five-step Apollo ramps: underside, shade side, lit side, top
+It shades the nearest hit by its surface normal into five-step ramps: underside, shade side, lit side, top
 and highlight.
 
 - **Ships** (Frigate, Electronic Warfare, Battleship, Carrier, Colonyship, Cruiser, Destroyer, Tanker, Freighter,

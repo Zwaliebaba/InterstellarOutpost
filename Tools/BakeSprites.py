@@ -13,7 +13,8 @@ Design/ADR/ADR-001-sprite-textures.md records what this tool decides and why. In
   colour, which runtime faction recolouring matches.
 - The sidecar carries the frames, tags and slices the game needs, in the art's own canvas coordinates.
 - It enforces the art conventions in Design/Design.md and fails instead of guessing: a `BG` bottom layer,
-  normal blending only, and a footprint slice on every station. Any 8-bit RGBA colour is allowed.
+  normal blending only, every drawn pixel one of EGA's 64 colours (each channel 00, 55, AA or FF; alpha is free),
+  and a footprint slice on every station.
 
 Usage:
   python Tools/BakeSprites.py                 # every sprite under Art/ into x64/Sprites/
@@ -59,6 +60,8 @@ SHEET_GAP_PIXELS = 1
 MAX_TEXTURE_PIXELS = 16384  # D3D12_REQ_TEXTURE2D_U_OR_V_DIMENSION
 SIDECAR_VERSION = 1
 
+# The palette: EGA's 64 colours, each of R, G and B one of four levels (Design.md, "Palette"; ADR-028).
+EGA_LEVELS = (0x00, 0x55, 0xAA, 0xFF)
 OPAQUE_RUN = re.compile(b"\xff+")
 TRANSLUCENT = re.compile(b"[\x01-\xfe]")
 VISIBLE = re.compile(b"[\x01-\xff]")
@@ -339,6 +342,16 @@ def _blend_normal(canvas: bytearray, at: int, source: bytes, offset: int, opacit
   canvas[at + 3] = ra
 
 
+def _check_palette(cel: Cel) -> None:
+  """Every visible pixel of a cel is an EGA colour. The cel is checked, not the composite: translucent layers blended
+  over each other make colours between the levels, as they are meant to."""
+  odd = sorted({v & 0xFFFFFF for v in set(memoryview(cel.rgba).cast("I")) if v >> 24 and
+                not all(((v >> shift) & 0xFF) in EGA_LEVELS for shift in (0, 8, 16))})
+  if odd:
+    shown = ", ".join(f"#{v & 0xFF:02x}{(v >> 8) & 0xFF:02x}{(v >> 16) & 0xFF:02x}" for v in odd[:5])
+    raise SpriteError(f"{len(odd)} colour{'s' if len(odd) > 1 else ''} outside the EGA palette ({shown})")
+
+
 def _blit(canvas: bytearray, width: int, height: int, cel: Cel, opacity: int) -> None:
   """Draws a cel over the canvas: runs of opaque pixels are copied, everything else is blended."""
   alpha = cel.rgba[3::4]
@@ -379,6 +392,10 @@ def composite_frame(sprite: Sprite, frame_index: int, drawn: dict[int, int]) -> 
 
   canvas = bytearray(sprite.width * sprite.height * 4)
   for cel in cels:
+    try:
+      _check_palette(cel)
+    except SpriteError as error:
+      raise SpriteError(f"frame {frame_index}, layer '{sprite.layers[cel.layer].name}': {error}") from None
     _blit(canvas, sprite.width, sprite.height, cel, _mul_un8(cel.opacity, drawn[cel.layer]))
   return canvas
 
@@ -524,7 +541,7 @@ def write_sidecar(path: Path, source: str, texture: str, sprite: Sprite, sheet: 
     "cells": sheet.cells,
     "frames": sheet.frames,
     "tags": sprite.tags,
-    "slices": sprite.slices,
+    "slices": sorted(sprite.slices, key=lambda s: s["name"]),  # by name: the order Aseprite stores them in is not meaningful
   }
   path.write_text(json.dumps(sidecar, indent=2) + "\n", encoding="utf-8", newline="\n")
 

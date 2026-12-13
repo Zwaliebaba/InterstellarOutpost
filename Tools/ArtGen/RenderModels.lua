@@ -9,24 +9,24 @@ local function ramp(t) local r = {} for i, s in ipairs(t) do r[i] = hex(s) end r
 
 -- Ramps, darkest first: 1 underside, 2 shade side, 3 lit side, 4 top, 5 highlight.
 local RAMPS = {
-  hull = ramp{"#394a50", "#819796", "#a8b5b2", "#c7cfcc", "#ebede9"},
-  stripe = ramp{"#884b2b", "#be772b", "#de9e41", "#e8c170", "#e8c170"},
-  red = ramp{"#411d31", "#752438", "#a53030", "#cf573c", "#da863e"},
-  nose = ramp{"#752438", "#a53030", "#cf573c", "#da863e", "#e8c170"},
-  green = ramp{"#19332d", "#25562e", "#468232", "#75a743", "#a8ca58"},
-  blue = ramp{"#172038", "#253a5e", "#3c5e8b", "#4f8fba", "#73bed3"},
-  window = ramp{"#151d28", "#253a5e", "#3c5e8b", "#73bed3", "#a4dddb"},
-  dark = ramp{"#151d28", "#202e37", "#394a50", "#577277", "#819796"},
-  dish = ramp{"#577277", "#a8b5b2", "#c7cfcc", "#ebede9", "#ebede9"},
-  panel = ramp{"#172038", "#253a5e", "#3c5e8b", "#4f8fba", "#73bed3"},
-  station = ramp{"#394a50", "#577277", "#819796", "#a8b5b2", "#c7cfcc"},
-  amber = ramp{"#de9e41", "#de9e41", "#e8c170", "#e8c170", "#e8c170"},
-  redlamp = ramp{"#cf573c", "#cf573c", "#cf573c", "#cf573c", "#cf573c"},
-  teal = ramp{"#253a5e", "#3c5e8b", "#4f8fba", "#73bed3", "#a4dddb"},
-  glint = ramp{"#a4dddb", "#a4dddb", "#a4dddb", "#a4dddb", "#a4dddb"},
-  white = ramp{"#ebede9", "#ebede9", "#ebede9", "#ebede9", "#ebede9"},
+  hull = ramp{"#555555", "#55aaaa", "#aaaaaa", "#aaffff", "#ffffff"},
+  stripe = ramp{"#aa5500", "#ff5500", "#ffaa00", "#ffaa55", "#ffaa55"},
+  red = ramp{"#550000", "#aa0000", "#ff0000", "#ff5555", "#ff5500"},
+  nose = ramp{"#aa0000", "#ff0000", "#ff5555", "#ff5500", "#ffaa55"},
+  green = ramp{"#005500", "#00aa00", "#55aa55", "#55ff55", "#aaff55"},
+  blue = ramp{"#000055", "#0000aa", "#0055aa", "#0055ff", "#55aaff"},
+  window = ramp{"#000000", "#0000aa", "#0055aa", "#55aaff", "#55ffff"},
+  dark = ramp{"#000000", "#000055", "#555555", "#555555", "#55aaaa"},
+  dish = ramp{"#555555", "#aaaaaa", "#aaffff", "#ffffff", "#ffffff"},
+  panel = ramp{"#000055", "#0000aa", "#0055aa", "#0055ff", "#55aaff"},
+  station = ramp{"#555555", "#555555", "#55aaaa", "#aaaaaa", "#aaffff"},
+  amber = ramp{"#ffaa00", "#ffaa00", "#ffaa55", "#ffaa55", "#ffaa55"},
+  redlamp = ramp{"#ff5555", "#ff5555", "#ff5555", "#ff5555", "#ff5555"},
+  teal = ramp{"#0000aa", "#0055aa", "#0055ff", "#55aaff", "#55ffff"},
+  glint = ramp{"#55ffff", "#55ffff", "#55ffff", "#55ffff", "#55ffff"},
+  white = ramp{"#ffffff", "#ffffff", "#ffffff", "#ffffff", "#ffffff"},
 }
-local GLOW = ramp{"#ebede9", "#a4dddb", "#73bed3", "#4f8fba", "#3c5e8b", "#253a5e", "#172038"}
+local GLOW = ramp{"#ffffff", "#55ffff", "#55aaff", "#0055ff", "#0055aa", "#0000aa", "#000055"}
 local LIGHT = {-0.2, 0.55, 0.8}
 do local l = math.sqrt(LIGHT[1] ^ 2 + LIGHT[2] ^ 2 + LIGHT[3] ^ 2) for i = 1, 3 do LIGHT[i] = LIGHT[i] / l end end
 
@@ -366,7 +366,7 @@ if model.mode == "station" then
   local F = frame(13)        -- D13: forward is +X and right is +Y, so ship coordinates are world coordinates
   for fr = 1, model.frames do
     if fr > 1 then spr:newFrame() end
-    local fill = Image(W, H, ColorMode.RGB); fill:clear(hex("#090a14"))
+    local fill = Image(W, H, ColorMode.RGB); fill:clear(hex("#000000"))
     spr:newCel(spr.layers[1], fr, fill, Point(0, 0))
     local img = render(F, model.parts(fr))
     spr:newCel(layer, fr, img, Point(0, 0))
@@ -399,7 +399,7 @@ for _, n in ipairs(dirs) do
     for i, g in ipairs(ph[2]) do
       frameNo = frameNo + 1
       if frameNo > 1 then spr:newFrame() end
-      local fill = Image(W, H, ColorMode.RGB); fill:clear(hex("#090a14"))
+      local fill = Image(W, H, ColorMode.RGB); fill:clear(hex("#000000"))
       spr:newCel(spr.layers[1], frameNo, fill, Point(0, 0))
       spr:newCel(hullLayer, frameNo, hull, Point(0, 0))
       spr:newCel(glowLayer, frameNo, glow(F, depth, math.floor(g[1] * (model.glowLen or 1) + 0.5), ph[1] == "Loop" and i or nil), Point(0, 0))

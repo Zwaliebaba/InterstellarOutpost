@@ -127,19 +127,19 @@ public:
   TEST_METHOD(EmptyRectanglesDrawNothing)
   {
     Neuron::OverlayBatch batch(2);
-    batch.AddSolid({0, 0, 0, 5}, 0xFF090A14u);
+    batch.AddSolid({0, 0, 0, 5}, 0xFF000000u);
     batch.AddStretched({ART_SLOT, {0, 0, 1, 3}, {}}, {0, 0, 0, 6});
     Assert::IsTrue(batch.Instances().empty());
-    batch.AddSolid({1, 2, 3, 4}, 0xFF090A14u);
+    batch.AddSolid({1, 2, 3, 4}, 0xFF000000u);
     Assert::AreEqual(Neuron::SOLID_COLOR_SLOT, batch.Instances().front().textureSlot);
-    Assert::AreEqual(0xFF090A14u, batch.Instances().front().colorBgra);
+    Assert::AreEqual(0xFF000000u, batch.Instances().front().colorBgra);
   }
 
   TEST_METHOD(TextIsPlacedFromItsBaselineAndTinted)
   {
     const Neuron::GlyphAtlas atlas = TestAtlas();
     Neuron::OverlayBatch batch(3);
-    const int advance = batch.AddText(atlas, FONT_SLOT, "A V", {100, 200}, 0xFFEBEDE9u);
+    const int advance = batch.AddText(atlas, FONT_SLOT, "A V", {100, 200}, 0xFFFFFFFFu);
     // The space has nothing to draw: two glyphs, at the pen rounded to a whole pixel.
     Assert::AreEqual(std::size_t{2}, batch.Instances().size());
     Assert::AreEqual(100, batch.Instances()[0].xPixels);
@@ -147,7 +147,7 @@ public:
     Assert::AreEqual(110, batch.Instances()[1].xPixels); // 6.4 + 3.0 = 9.4 rounds to 9, then V's offset of 1
     Assert::AreEqual(5u, batch.Instances()[1].widthPixels);
     Assert::AreEqual(FONT_SLOT, batch.Instances()[1].textureSlot);
-    Assert::AreEqual(0xFFEBEDE9u, batch.Instances()[1].colorBgra);
+    Assert::AreEqual(0xFFFFFFFFu, batch.Instances()[1].colorBgra);
     Assert::AreEqual(16, advance); // 6.4 + 3.0 + 6.4 = 15.8
   }
 };

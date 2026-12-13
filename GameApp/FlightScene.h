@@ -41,8 +41,8 @@ class SpriteRenderer;
 namespace Game
 {
 
-/// The backdrop colour: the `BG` layer the art was drawn against, #090a14.
-inline constexpr std::uint32_t SPACE_COLOR_BGRA = 0xFF090A14u;
+/// The backdrop colour: the `BG` layer the art was drawn against, #000000.
+inline constexpr std::uint32_t SPACE_COLOR_BGRA = 0xFF000000u;
 
 class FlightScene
 {

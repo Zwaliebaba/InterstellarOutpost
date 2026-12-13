@@ -10,10 +10,10 @@ local W, H = 16 * (a + b), UP + 8 * (a + b) + T
 local x0, y0, cx = 0, UP, 16 * b
 local FRAMES = 4
 
-local TOP, SEAM, RIM, LIP_L, LIP_R = hex("#394a50"), hex("#202e37"), hex("#577277"), hex("#819796"), hex("#577277")
-local SIDE_L, SIDE_R, SIDE_LOW, VOID = hex("#202e37"), hex("#151d28"), hex("#10141f"), hex("#10141f")
-local AMBER, AMBER2, RED, RED2 = hex("#e8c170"), hex("#de9e41"), hex("#cf573c"), hex("#a53030")
-local SCORCH, SCORCH2 = hex("#151d28"), hex("#202e37")
+local TOP, SEAM, RIM, LIP_L, LIP_R = hex("#555555"), hex("#000055"), hex("#555555"), hex("#55aaaa"), hex("#555555")
+local SIDE_L, SIDE_R, SIDE_LOW, VOID = hex("#000055"), hex("#000000"), hex("#000000"), hex("#000000")
+local AMBER, AMBER2, RED, RED2 = hex("#ffaa55"), hex("#ffaa00"), hex("#ff5555"), hex("#ff0000")
+local SCORCH, SCORCH2 = hex("#000000"), hex("#000055")
 
 -- Seeded noise, the same in every frame unless the frame is part of the seed.
 local function hash(x, y, s)
@@ -81,7 +81,7 @@ for f = 1, FRAMES do
       return fu < 0.07 or fu > 0.93 or fv < 0.07 or fv > 0.93 or u > a - 0.07 or v > b - 0.07
     end
     local function topColor(u, v, px, py, col)
-      if u + v > (a + b) * 0.55 then return ((px + py) % 4 < 2) and RIM or hex("#394a50") end
+      if u + v > (a + b) * 0.55 then return ((px + py) % 4 < 2) and RIM or hex("#555555") end
       return col
     end
     -- Sides: a truss, beams top and bottom and a zigzag between.
@@ -90,7 +90,7 @@ for f = 1, FRAMES do
         local yb = bottomOf[px]
         if yb then
           local left = px < bottomX
-          local beam = left and hex("#577277") or hex("#394a50")
+          local beam = left and hex("#555555") or hex("#555555")
           img:drawPixel(px, yb + 1, beam)
           img:drawPixel(px, yb + T, SEAM)
           local period = 2 * (T - 1)
@@ -104,7 +104,7 @@ for f = 1, FRAMES do
     deck(deckImg, keep, topColor, sides)
 
     -- Scaffold towers on the back half, a crane on the back corner.
-    local POLE = {top = hex("#de9e41"), left = hex("#be772b"), right = hex("#884b2b"), edge = hex("#e8c170"), base = hex("#602c2c")}
+    local POLE = {top = hex("#ffaa00"), left = hex("#ff5500"), right = hex("#aa5500"), edge = hex("#ffaa55"), base = hex("#550000")}
     local hgt = math.min(UP - 6, 8 + 4 * math.min(a, b))
     local towers = {}
     for i = 1, a - 1 do towers[#towers + 1] = {16 * i, 3} end
@@ -112,10 +112,10 @@ for f = 1, FRAMES do
     for _, t in ipairs(towers) do
       local X, Y = t[1], t[2]
       iso.box(c, X - 1, X + 1, Y - 1, Y + 1, 0, hgt, POLE)
-      for z = 6, hgt - 1, 6 do iso.box(c, X - 1, X + 1, Y - 1, Y + 1, z, z + 1, {top = AMBER, left = AMBER2, right = hex("#be772b"), edge = AMBER, base = AMBER2}) end
+      for z = 6, hgt - 1, 6 do iso.box(c, X - 1, X + 1, Y - 1, Y + 1, z, z + 1, {top = AMBER, left = AMBER2, right = hex("#ff5500"), edge = AMBER, base = AMBER2}) end
     end
     -- Crane: a mast on the back corner and a jib swinging over the open bays.
-    local CRANE = {top = hex("#c7cfcc"), left = hex("#a8b5b2"), right = hex("#819796"), edge = hex("#ebede9"), base = hex("#577277")}
+    local CRANE = {top = hex("#aaffff"), left = hex("#aaaaaa"), right = hex("#55aaaa"), edge = hex("#ffffff"), base = hex("#555555")}
     local mh = hgt + 6
     iso.box(c, 3, 5, 3, 5, 0, mh, CRANE)
     local reach = 8 * math.min(a, b) + 6
@@ -125,23 +125,23 @@ for f = 1, FRAMES do
     local drop = ({0, 1, 2, 1})[f]
     for z = mh - 2, 8 - drop, -1 do
       local sx, sy = math.floor(cx + hx - 4), math.floor(y0 + (hx + 4) / 2 - z)
-      buildImg:drawPixel(sx, sy, hex("#577277"))
+      buildImg:drawPixel(sx, sy, hex("#555555"))
     end
     iso.box(c, hx - 3, hx + 3, 1, 7, 4 - drop, 6 - drop, {top = TOP, left = SEAM, right = SIDE_R, edge = RIM, base = SIDE_LOW})
     -- Welding sparks on the open frame, and amber warning lights on the tower tops blinking in turn.
     local weld = {{0.75, 0.6}, {0.6, 0.8}, {0.85, 0.85}, {0.7, 0.7}}
     local w = weld[f]
     local wx, wy = math.floor(cx + (w[1] * a - w[2] * b) * 16), math.floor(y0 + (w[1] * a + w[2] * b) * 8)
-    lightImg:drawPixel(wx, wy, hex("#ebede9"))
+    lightImg:drawPixel(wx, wy, hex("#ffffff"))
     for k = 1, 4 do
       local ang = hash(k, f, 7) * 6.283
       local d = 1 + math.floor(hash(k, f, 9) * 3)
-      lightImg:drawPixel(wx + math.floor(math.cos(ang) * d + 0.5), wy + math.floor(math.sin(ang) * d * 0.6 + 0.5), (k % 2 == 0) and hex("#a4dddb") or AMBER)
+      lightImg:drawPixel(wx + math.floor(math.cos(ang) * d + 0.5), wy + math.floor(math.sin(ang) * d * 0.6 + 0.5), (k % 2 == 0) and hex("#55ffff") or AMBER)
     end
     for i, t in ipairs(towers) do
       local on = (i + f) % 2 == 0
       local sx, sy = math.floor(cx + t[1] - t[2]), math.floor(y0 + (t[1] + t[2]) / 2 - hgt) - 1
-      lightImg:drawPixel(sx, sy, on and AMBER or hex("#be772b"))
+      lightImg:drawPixel(sx, sy, on and AMBER or hex("#ff5500"))
     end
     local tx, ty = math.floor(cx + 4 - 4), math.floor(y0 + 4 - mh) - 1
     lightImg:drawPixel(tx, ty, (f % 2 == 1) and RED or RED2)
@@ -176,14 +176,14 @@ for f = 1, FRAMES do
           local left = px < bottomX
           local depth = T - math.floor(smooth(px, 0, seed + 3, 6) * 3)
           for i = 1, depth do img:drawPixel(px, yb + i, (i == depth) and SIDE_LOW or (left and SIDE_L or SIDE_R)) end
-          if (px - x0) % 8 == 3 and hash(px, 0, seed) > 0.7 and depth > 3 then img:drawPixel(px, yb + 2, left and AMBER2 or hex("#be772b")) end
+          if (px - x0) % 8 == 3 and hash(px, 0, seed) > 0.7 and depth > 3 then img:drawPixel(px, yb + 2, left and AMBER2 or hex("#ff5500")) end
         end
       end
     end
     local mask = deck(deckImg, keep, topColor, sides)
     -- Rubble: broken wall stubs and bent girders, scaled to the deck.
-    local GREY = {top = hex("#a8b5b2"), left = hex("#819796"), right = hex("#577277"), edge = hex("#c7cfcc"), base = hex("#394a50")}
-    local BURNT = {top = hex("#819796"), left = hex("#577277"), right = hex("#394a50"), edge = hex("#a8b5b2"), base = hex("#202e37")}
+    local GREY = {top = hex("#aaaaaa"), left = hex("#55aaaa"), right = hex("#555555"), edge = hex("#aaffff"), base = hex("#555555")}
+    local BURNT = {top = hex("#55aaaa"), left = hex("#555555"), right = hex("#555555"), edge = hex("#aaaaaa"), base = hex("#000055")}
     local count = math.max(3, math.floor(a * b * 0.8))
     local pieces = {}
     for k = 1, count do
@@ -224,7 +224,7 @@ for f = 1, FRAMES do
         local xx = bx + math.floor(age * 3)
         local r = age < 0.5 and 1 or 2
         for dy = -r + 1, r - 1 do for dx = -r, r - 1 do
-          if yy + dy >= 0 then lightImg:drawPixel(xx + dx, yy + dy, age < 0.4 and hex("#a8b5b2") or (age < 0.75 and hex("#819796") or hex("#577277"))) end
+          if yy + dy >= 0 then lightImg:drawPixel(xx + dx, yy + dy, age < 0.4 and hex("#aaaaaa") or (age < 0.75 and hex("#55aaaa") or hex("#555555"))) end
         end end
       end
     end
@@ -233,7 +233,7 @@ for f = 1, FRAMES do
   spr:newCel(layers["Deck"], f, deckImg, Point(0, 0))
   spr:newCel(layers["Build"], f, buildImg, Point(0, 0))
   spr:newCel(layers["Lights"], f, lightImg, Point(0, 0))
-  local fill = Image(W, H, ColorMode.RGB); fill:clear(hex("#090a14"))
+  local fill = Image(W, H, ColorMode.RGB); fill:clear(hex("#000000"))
   spr:newCel(spr.layers[1], f, fill, Point(0, 0))
   spr.frames[f].duration = 0.15
 end

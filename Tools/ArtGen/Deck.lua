@@ -13,10 +13,10 @@ local w, h = 16 * (a + b), 8 * (a + b)
 assert(x0 >= 0 and x0 + w <= spr.width, "deck does not fit across the canvas")
 
 -- Apollo colours.
-local TOP, SEAM = hex("#394a50"), hex("#202e37")
-local RIM, LIP_LEFT, LIP_RIGHT = hex("#577277"), hex("#819796"), hex("#577277")
-local SIDE_LEFT, SIDE_RIGHT, SIDE_LOW = hex("#202e37"), hex("#151d28"), hex("#10141f")
-local AMBER_LIT, AMBER_SHADE, AMBER_RIM = hex("#e8c170"), hex("#de9e41"), hex("#de9e41")
+local TOP, SEAM = hex("#555555"), hex("#000055")
+local RIM, LIP_LEFT, LIP_RIGHT = hex("#555555"), hex("#55aaaa"), hex("#555555")
+local SIDE_LEFT, SIDE_RIGHT, SIDE_LOW = hex("#000055"), hex("#000000"), hex("#000000")
+local AMBER_LIT, AMBER_SHADE, AMBER_RIM = hex("#ffaa55"), hex("#ffaa00"), hex("#ffaa00")
 
 -- 1. Room below for the deck's sides, and a backdrop over the whole canvas.
 local need = y0 + h + T
@@ -25,7 +25,7 @@ local W, H = spr.width, spr.height
 local bg = spr.layers[1]
 assert(bg.name == "BG")
 for _, fr in ipairs(spr.frames) do
-  local fill = Image(W, H, ColorMode.RGB); fill:clear(hex("#090a14"))
+  local fill = Image(W, H, ColorMode.RGB); fill:clear(hex("#000000"))
   spr:newCel(bg, fr.frameNumber, fill, Point(0, 0))
 end
 

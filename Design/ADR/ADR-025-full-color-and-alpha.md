@@ -1,6 +1,6 @@
 # ADR-025 — Full colour and alpha in sprites
 
-**Status:** accepted, 2026-12-13, on the owner's decision that day to drop the Apollo palette for any 8-bit RGBA colour, alpha included. Amends ADR-001 (what the bake accepts and how it composites), ADR-002 (no blending) and ADR-018 (alpha is 0 or 1).
+**Status:** accepted, 2026-12-13; its "any colour" is superseded the same day by [ADR-028](ADR-028-ega-palette.md) (EGA's 64 colours), while its alpha stands. Accepted on the owner's decision that day to drop the Apollo palette for any 8-bit RGBA colour, alpha included. Amends ADR-001 (what the bake accepts and how it composites), ADR-002 (no blending) and ADR-018 (alpha is 0 or 1).
 
 *Renumbered 2026-12-13 from ADR-022, which ADR-022-world-store.md took when both merged the same day.*
 
