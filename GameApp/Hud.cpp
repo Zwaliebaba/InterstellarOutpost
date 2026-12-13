@@ -48,7 +48,7 @@ constexpr int BAR_BASELINE_BELOW_TRACK_ART = 4; // a bar's label and value sit o
 constexpr int HULL_BAR_TOP_ART = 24;
 constexpr int SHIELD_BAR_TOP_ART = 36;
 
-// Text and minimap colours, all Apollo (Design.md, "Palette").
+// Text and minimap colours, from the Apollo colours the HUD art is drawn in.
 constexpr std::uint32_t TEXT_BRIGHT_BGRA = 0xFFEBEDE9u; // #ebede9
 constexpr std::uint32_t TEXT_SOFT_BGRA = 0xFFC7CFCCu;   // #c7cfcc
 constexpr std::uint32_t TEXT_MUTED_BGRA = 0xFF819796u;  // #819796

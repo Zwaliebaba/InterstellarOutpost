@@ -62,6 +62,8 @@ The palette lock (`Design.md`: Apollo only, fully opaque, normal blending, a `BG
 - **One texture per sprite.** Drawing two sprites means two texture bindings unless the renderer uses a descriptor table or texture array. Merging sheets into an atlas later is possible and would not change the sidecar's frame, tag or slice data, only which texture a cell lives in.
 - **Tilemap layers and cels are not supported**; the tool fails on them. No file uses them today.
 
+*Amended 2026-12-13 by [ADR-022](ADR-022-full-color-and-alpha.md): the bake accepts any 8-bit RGBA colour and composites semi-transparent pixels, cel opacity and layer opacity as Aseprite does; it no longer checks against Apollo or rejects translucency. Blend modes stay refused, and so does block compression.*
+
 ## Left open
 
 - **Faction recolour.** The faction ramps are still open in `Design.md`. BGRA with exact Apollo colours supports either a lookup keyed on colour in the shader or a later R8 palette-index output from the same tool.

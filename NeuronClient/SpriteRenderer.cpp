@@ -105,9 +105,9 @@ D3D12_GRAPHICS_PIPELINE_STATE_DESC PipelineDesc(ID3D12RootSignature* _rootSignat
   desc.VS = _vertexShader;
   desc.PS = _pixelShader;
 
-  // No blending for the art: every texel is fully opaque or fully transparent (ADR-001), and transparent ones are
-  // discarded. The overlay blends by alpha, for the coverage at the edges of its text (ADR-021); its art, opaque, comes
-  // out exactly as drawn.
+  // The art and the overlay blend by alpha, straight alpha, back to front in the CPU's order (ADR-001, ADR-002): a texel
+  // at alpha 1 replaces what is below, one at 0 is discarded, anything between mixes. The target's own alpha is blended
+  // the same way, so a frame cleared opaque stays opaque for the upscale pass (ADR-009). The upscale pass replaces.
   D3D12_RENDER_TARGET_BLEND_DESC& blend = desc.BlendState.RenderTarget[0];
   blend.BlendEnable = _blendByAlpha ? TRUE : FALSE;
   blend.LogicOpEnable = FALSE;
@@ -115,7 +115,7 @@ D3D12_GRAPHICS_PIPELINE_STATE_DESC PipelineDesc(ID3D12RootSignature* _rootSignat
   blend.DestBlend = _blendByAlpha ? D3D12_BLEND_INV_SRC_ALPHA : D3D12_BLEND_ZERO;
   blend.BlendOp = D3D12_BLEND_OP_ADD;
   blend.SrcBlendAlpha = D3D12_BLEND_ONE;
-  blend.DestBlendAlpha = D3D12_BLEND_ZERO;
+  blend.DestBlendAlpha = _blendByAlpha ? D3D12_BLEND_INV_SRC_ALPHA : D3D12_BLEND_ZERO;
   blend.BlendOpAlpha = D3D12_BLEND_OP_ADD;
   blend.LogicOp = D3D12_LOGIC_OP_NOOP;
   blend.RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
@@ -335,7 +335,8 @@ bool SpriteRenderer::CreateRootSignature(std::string& _outError)
 
 bool SpriteRenderer::CreatePipelines(std::string& _outError)
 {
-  const D3D12_GRAPHICS_PIPELINE_STATE_DESC spriteDesc = PipelineDesc(m_rootSignature.Get(), Bytecode(g_SpritesVS), Bytecode(g_SpritesPS));
+  const D3D12_GRAPHICS_PIPELINE_STATE_DESC spriteDesc =
+    PipelineDesc(m_rootSignature.Get(), Bytecode(g_SpritesVS), Bytecode(g_SpritesPS), true);
   HRESULT result = m_device->Device()->CreateGraphicsPipelineState(&spriteDesc, IID_PPV_ARGS(&m_spritePipeline));
   if (FAILED(result))
   {

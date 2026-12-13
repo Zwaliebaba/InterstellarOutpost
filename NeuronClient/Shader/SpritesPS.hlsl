@@ -1,4 +1,5 @@
-// Fetches one texel per pixel with Load: there is no sampler, so there is no filtering (ADR-002).
+// Fetches one texel per pixel with Load: there is no sampler, so there is no filtering (ADR-002). The texel's straight
+// alpha goes out with it and the pipeline blends by it; a texel at alpha 0 is discarded.
 
 struct SpriteVertex
 {

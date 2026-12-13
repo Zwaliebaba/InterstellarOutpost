@@ -31,6 +31,8 @@ R12 asks for the renderer's shape to be decided once and written down. The settl
 - **Shader Model 5.1 hardware.** Feature level 11_0 GPUs whose drivers lack SM 6.0 are refused at start-up rather than served by a second shader path.
 - **Hot-loading shaders.** A shader change is a rebuild (AGENTS.md §2).
 
+*Amended 2026-12-13 by [ADR-022](ADR-022-full-color-and-alpha.md): sprites now blend by straight alpha, back to front in the same CPU order, and the target's alpha blends so the frame stays opaque. Texels at alpha 0 are still discarded.*
+
 ## Left open
 
 - **Text and UI.** There is none in the MVP; when there is, it goes into the same 640 × 360 image. *Settled otherwise by [ADR-021](ADR-021-hud-and-directwrite-text.md), 2026-12-13: since ADR-009 that image is scaled with the zoom, so the HUD is a third pass drawn into the window after it.*

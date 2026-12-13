@@ -1,4 +1,4 @@
-// Colours one overlay pixel (ADR-021). Art texels are fully opaque or fully transparent; glyph texels are white with
+// Colours one overlay pixel (ADR-021). Art texels carry their own straight alpha; glyph texels are white with
 // DirectWrite's coverage as alpha, and the pipeline blends by that alpha. Texels are read with Load: no sampler, so no
 // filtering, and a stretched rectangle repeats whole texels.
 

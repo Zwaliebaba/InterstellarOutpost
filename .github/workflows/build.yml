@@ -265,8 +265,8 @@ jobs:
     timeout-minutes: 10
 
     # Reads every sprite in Art/ the way the game's bake does, and fails on a file that breaks the
-    # art conventions in Design/Design.md: no BG layer, a blend mode or opacity, a semi-transparent
-    # pixel, a colour outside Apollo, a station without its footprint. --check writes nothing. Design/ADR/ADR-001-sprite-textures.md
+    # art conventions in Design/Design.md: no BG layer, a blend mode other than normal, a group with
+    # its own opacity, a station without its footprint, a frame shorter than 20 ms. --check writes nothing. Design/ADR/ADR-001-sprite-textures.md
     # has the why. Standard library only, so there is nothing to install.
     steps:
       - uses: actions/checkout@v4

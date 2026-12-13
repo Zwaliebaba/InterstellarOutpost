@@ -43,13 +43,6 @@ constexpr std::string_view HUD_SIDECAR = R"({
   ]
 })";
 
-// The 46 Apollo colours (Design.md, "Palette"), as 0xRRGGBB.
-constexpr std::array<std::uint32_t, 46> APOLLO{
-  0x172038, 0x253A5E, 0x3C5E8B, 0x4F8FBA, 0x73BED3, 0xA4DDDB, 0x19332D, 0x25562E, 0x468232, 0x75A743, 0xA8CA58, 0xD0DA91,
-  0x4D2B32, 0x7A4841, 0xAD7757, 0xC09473, 0xD7B594, 0xE7D5B3, 0x341C27, 0x602C2C, 0x884B2B, 0xBE772B, 0xDE9E41, 0xE8C170,
-  0x241527, 0x411D31, 0x752438, 0xA53030, 0xCF573C, 0xDA863E, 0x1E1D39, 0x402751, 0x7A367B, 0xA23E8C, 0xC65197, 0xDF84A5,
-  0x090A14, 0x10141F, 0x151D28, 0x202E37, 0x394A50, 0x577277, 0x819796, 0xA8B5B2, 0xC7CFCC, 0xEBEDE9};
-
 Game::HudArt ReadTestArt()
 {
   Neuron::SpriteSheet sheet;
@@ -259,7 +252,7 @@ public:
     Assert::IsFalse(Game::ReadHudArt(sheet, HUD_SLOT, art, error));
   }
 
-  TEST_METHOD(TheHudStaysInsideTheWindowAndInApollo)
+  TEST_METHOD(TheHudStaysInsideTheWindowWithOpaquePanels)
   {
     const Neuron::GlyphAtlas font = TestFont();
     Game::Hud hud;
@@ -290,14 +283,9 @@ public:
         Assert::IsTrue(instance.yPixels + static_cast<int>(instance.heightPixels) <= window.heightPixels);
         if (instance.textureSlot == Neuron::SOLID_COLOR_SLOT)
         {
-          Assert::IsTrue((instance.colorBgra >> 24) == 0xFFu);
-          Assert::IsTrue(std::ranges::find(APOLLO, instance.colorBgra & 0xFFFFFFu) != APOLLO.end());
+          Assert::IsTrue((instance.colorBgra >> 24) == 0xFFu); // the panels are opaque (HUD.md)
         }
-        else if (instance.textureSlot == FONT_SLOT)
-        {
-          Assert::IsTrue(std::ranges::find(APOLLO, instance.colorBgra & 0xFFFFFFu) != APOLLO.end());
-        }
-        else
+        else if (instance.textureSlot != FONT_SLOT)
         {
           // Art is drawn whole art pixels at a time: each texel exactly the scale, or stretched along a strip.
           Assert::AreEqual(HUD_SLOT, instance.textureSlot);

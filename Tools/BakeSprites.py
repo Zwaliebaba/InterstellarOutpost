@@ -6,14 +6,14 @@ Design/ADR/ADR-001-sprite-textures.md records what this tool decides and why. In
 - It reads .aseprite files itself, following the published format
   (https://github.com/aseprite/aseprite/blob/main/docs/ase-file-specs.md), so it needs neither Aseprite nor
   any package outside the Python standard library, and it can run anywhere Python runs, CI included.
-- Each .aseprite file becomes one texture: every frame composited without its `BG` layer, trimmed to its
-  opaque pixels, identical frames stored once, packed on shelves with a 1 px gap.
-- The texture is uncompressed B8G8R8A8_UNORM with one mip level, so every pixel keeps its exact Apollo colour
-  for runtime faction recolouring.
+- Each .aseprite file becomes one texture: every frame composited without its `BG` layer (normal blending, with
+  pixel alpha, cel opacity and layer opacity, as Aseprite does), trimmed to its visible pixels, identical frames
+  stored once, packed on shelves with a 1 px gap.
+- The texture is uncompressed B8G8R8A8_UNORM with straight alpha and one mip level, so every pixel keeps its exact
+  colour, which runtime faction recolouring matches.
 - The sidecar carries the frames, tags and slices the game needs, in the art's own canvas coordinates.
 - It enforces the art conventions in Design/Design.md and fails instead of guessing: a `BG` bottom layer,
-  normal blending, full opacity, no semi-transparent pixels, Apollo colours only, and a footprint slice on every
-  station.
+  normal blending only, and a footprint slice on every station. Any 8-bit RGBA colour is allowed.
 
 Usage:
   python Tools/BakeSprites.py                 # every sprite under Art/ into x64/Sprites/
@@ -59,23 +59,9 @@ SHEET_GAP_PIXELS = 1
 MAX_TEXTURE_PIXELS = 16384  # D3D12_REQ_TEXTURE2D_U_OR_V_DIMENSION
 SIDECAR_VERSION = 1
 
-# The 46 Apollo colours (AdamCYounis), in the palette order the art files store them.
-APOLLO = (
-  "172038 253a5e 3c5e8b 4f8fba 73bed3 a4dddb 19332d 25562e 468232 75a743 a8ca58 d0da91 "
-  "4d2b32 7a4841 ad7757 c09473 d7b594 e7d5b3 341c27 602c2c 884b2b be772b de9e41 e8c170 "
-  "241527 411d31 752438 a53030 cf573c da863e 1e1d39 402751 7a367b a23e8c c65197 df84a5 "
-  "090a14 10141f 151d28 202e37 394a50 577277 819796 a8b5b2 c7cfcc ebede9"
-).split()
-
-
-def _opaque_pixel_value(hex_rgb: str) -> int:
-  """The 32-bit little-endian value of an opaque RGBA pixel, as memoryview.cast("I") yields it."""
-  r, g, b = (int(hex_rgb[i:i + 2], 16) for i in (0, 2, 4))
-  return r | (g << 8) | (b << 16) | (0xFF << 24)
-
-
-APOLLO_PIXELS = frozenset(_opaque_pixel_value(h) for h in APOLLO)
 OPAQUE_RUN = re.compile(b"\xff+")
+TRANSLUCENT = re.compile(b"[\x01-\xfe]")
+VISIBLE = re.compile(b"[\x01-\xff]")
 
 # Aseprite file format constants.
 FILE_MAGIC = 0xA5E0
@@ -87,6 +73,7 @@ CHUNK_TAGS = 0x2018
 CHUNK_PALETTE = 0x2019
 CHUNK_SLICE = 0x2022
 HEADER_LAYER_OPACITY_VALID = 1
+HEADER_GROUP_OPACITY_VALID = 2  # groups composited on their own first, then blended with their opacity
 HEADER_LAYER_UUIDS = 4
 LAYER_VISIBLE = 1
 LAYER_REFERENCE = 64
@@ -198,6 +185,8 @@ def read_sprite(path: Path) -> Sprite:
         level_parents.append(len(sprite.layers))
         if not header_flags & HEADER_LAYER_OPACITY_VALID:
           opacity = 255
+        if kind == LAYER_GROUP and not header_flags & HEADER_GROUP_OPACITY_VALID:
+          blend, opacity = 0, 255  # Aseprite ignores a group's own blend and opacity unless the header says otherwise
         sprite.layers.append(Layer(name, flags, kind, blend, opacity, parent))
 
       elif chunk_type == CHUNK_CEL:
@@ -292,15 +281,16 @@ def read_sprite(path: Path) -> Sprite:
 # ── Compositing ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 
-def _drawn_layers(sprite: Sprite) -> list[int]:
-  """The layers that end up in the texture, after checking the conventions every drawn layer must meet."""
+def _drawn_layers(sprite: Sprite) -> dict[int, int]:
+  """The layers that end up in the texture, each with its opacity (its own times its groups'), after checking the
+  conventions every drawn layer must meet."""
   if not sprite.layers or sprite.layers[0].name != BACKDROP_LAYER:
     raise SpriteError(f"the bottom layer must be named '{BACKDROP_LAYER}'")
-  drawn = []
+  drawn: dict[int, int] = {}
   for index, layer in enumerate(sprite.layers):
     if index == 0 or layer.kind == LAYER_GROUP:
       continue
-    chain, shown = index, True
+    chain, shown, opacity = index, True, 255
     while chain is not None:
       ancestor = sprite.layers[chain]
       if not ancestor.flags & LAYER_VISIBLE or ancestor.flags & LAYER_REFERENCE:
@@ -308,36 +298,71 @@ def _drawn_layers(sprite: Sprite) -> list[int]:
         break
       if ancestor.blend != 0:
         raise SpriteError(f"layer '{ancestor.name}' uses a blend mode; only normal blending is allowed")
-      if ancestor.opacity != 255:
-        raise SpriteError(f"layer '{ancestor.name}' has opacity {ancestor.opacity}; layers must be fully opaque")
+      if ancestor.kind == LAYER_GROUP and ancestor.opacity != 255:
+        raise SpriteError(f"group '{ancestor.name}' has opacity {ancestor.opacity}; give its layers the opacity instead")
+      opacity = _mul_un8(opacity, ancestor.opacity)
       chain = ancestor.parent
     if not shown:
       continue
     if layer.kind == LAYER_TILEMAP:
       raise SpriteError(f"layer '{layer.name}' is a tilemap layer, which is not supported")
-    drawn.append(index)
+    drawn[index] = opacity
   return drawn
 
 
-def _blit(canvas: bytearray, width: int, height: int, cel: Cel) -> None:
+def _mul_un8(a: int, b: int) -> int:
+  """a * b / 255, rounded, in Aseprite's integer arithmetic (MUL_UN8)."""
+  t = a * b + 0x80
+  return ((t >> 8) + t) >> 8
+
+
+def _toward_zero(numerator: int, denominator: int) -> int:
+  """Integer division that truncates toward zero, as C++ does."""
+  quotient = abs(numerator) // denominator
+  return quotient if numerator >= 0 else -quotient
+
+
+def _blend_normal(canvas: bytearray, at: int, source: bytes, offset: int, opacity: int) -> None:
+  """One pixel of Aseprite's normal blend (rgba_blender_normal), straight alpha, onto the canvas at byte `at`."""
+  sa = _mul_un8(source[offset + 3], opacity)
+  if sa == 0:
+    return
+  ba = canvas[at + 3]
+  if ba == 0:
+    canvas[at:at + 3] = source[offset:offset + 3]
+    canvas[at + 3] = sa
+    return
+  ra = sa + ba - _mul_un8(ba, sa)
+  for channel in range(3):
+    backdrop = canvas[at + channel]
+    canvas[at + channel] = backdrop + _toward_zero((source[offset + channel] - backdrop) * sa, ra)
+  canvas[at + 3] = ra
+
+
+def _blit(canvas: bytearray, width: int, height: int, cel: Cel, opacity: int) -> None:
+  """Draws a cel over the canvas: runs of opaque pixels are copied, everything else is blended."""
   alpha = cel.rgba[3::4]
-  if alpha.translate(None, b"\x00\xff"):
-    raise SpriteError("semi-transparent pixels; every pixel must be fully opaque or fully transparent")
   for row in range(cel.height):
     y = cel.y + row
     if not 0 <= y < height:
       continue
     row_start = row * cel.width
-    for run in OPAQUE_RUN.finditer(alpha, row_start, row_start + cel.width):
-      left = max(cel.x + run.start() - row_start, 0)
-      right = min(cel.x + run.end() - row_start, width)
-      if left >= right:
-        continue
-      source = row_start + left - cel.x
-      canvas[(y * width + left) * 4:(y * width + right) * 4] = cel.rgba[source * 4:(source + right - left) * 4]
+    if opacity == 255:
+      for run in OPAQUE_RUN.finditer(alpha, row_start, row_start + cel.width):
+        left = max(cel.x + run.start() - row_start, 0)
+        right = min(cel.x + run.end() - row_start, width)
+        if left >= right:
+          continue
+        source = row_start + left - cel.x
+        canvas[(y * width + left) * 4:(y * width + right) * 4] = cel.rgba[source * 4:(source + right - left) * 4]
+    blended = TRANSLUCENT if opacity == 255 else VISIBLE
+    for pixel in blended.finditer(alpha, row_start, row_start + cel.width):
+      x = cel.x + pixel.start() - row_start
+      if 0 <= x < width:
+        _blend_normal(canvas, (y * width + x) * 4, cel.rgba, pixel.start() * 4, opacity)
 
 
-def composite_frame(sprite: Sprite, frame_index: int, drawn: list[int]) -> bytearray:
+def composite_frame(sprite: Sprite, frame_index: int, drawn: dict[int, int]) -> bytearray:
   frame = sprite.frames[frame_index]
   cels = []
   for layer in drawn:
@@ -354,18 +379,7 @@ def composite_frame(sprite: Sprite, frame_index: int, drawn: list[int]) -> bytea
 
   canvas = bytearray(sprite.width * sprite.height * 4)
   for cel in cels:
-    if cel.opacity != 255:
-      raise SpriteError(f"frame {frame_index}: a cel on '{sprite.layers[cel.layer].name}' is not fully opaque")
-    try:
-      _blit(canvas, sprite.width, sprite.height, cel)
-    except SpriteError as error:
-      raise SpriteError(f"frame {frame_index}, layer '{sprite.layers[cel.layer].name}': {error}") from None
-
-  off_palette = set(memoryview(canvas).cast("I")) - APOLLO_PIXELS - {0}
-  if off_palette:
-    shown = ", ".join(f"#{v & 0xFF:02x}{(v >> 8) & 0xFF:02x}{(v >> 16) & 0xFF:02x}" for v in sorted(off_palette)[:5])
-    count = len(off_palette)
-    raise SpriteError(f"frame {frame_index}: {count} colour{'s' if count > 1 else ''} outside Apollo ({shown})")
+    _blit(canvas, sprite.width, sprite.height, cel, _mul_un8(cel.opacity, drawn[cel.layer]))
   return canvas
 
 
