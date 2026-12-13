@@ -82,6 +82,8 @@ A fresh wreck smoulders, which fits a wreck from today's fight but not one thirt
 2. A **dark state** for each of the eleven ruins that stay. A layer or a tag, not a second file per station; the bake convention is the ADR's to decide.
 3. The **Destroyed** states of the Spacestation and the Depot ([`StationStates.md`](StationStates.md)), shown cold.
 
+*All three were drawn on 2026-12-13* ([ADR-034](ADR/ADR-034-station-state-sprites.md)): every building has `Dark` and `Destroyed` tags, and the Starbase has a `PowerUp` and a two-frame `Dark` with its beacon blinking. The game does not yet set a station dark or destroyed: that waits on the server's station state (`StationStates.md` §5).
+
 ---
 
 ## 4. Chapters 1–3 — *proposed*
