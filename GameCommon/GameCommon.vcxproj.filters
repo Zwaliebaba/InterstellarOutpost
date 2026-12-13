@@ -16,8 +16,14 @@
     <Filter Include="Combat">
       <UniqueIdentifier>{c08b41c5-2afe-5910-9eb0-4c203f6ec36a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Mining">
+      <UniqueIdentifier>{dcbba153-8dc6-5a36-814f-9a6cb8c52824}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AsteroidBelt.h">
+      <Filter>Mining</Filter>
+    </ClInclude>
     <ClInclude Include="CombatTuning.h">
       <Filter>Combat</Filter>
     </ClInclude>
@@ -26,6 +32,12 @@
     </ClInclude>
     <ClInclude Include="FlightTuning.h">
       <Filter>Flight</Filter>
+    </ClInclude>
+    <ClInclude Include="MiningTuning.h">
+      <Filter>Mining</Filter>
+    </ClInclude>
+    <ClInclude Include="RockBlocking.h">
+      <Filter>Mining</Filter>
     </ClInclude>
     <ClInclude Include="SegmentSweep.h">
       <Filter>Combat</Filter>
@@ -41,8 +53,14 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="AsteroidBelt.cpp">
+      <Filter>Mining</Filter>
+    </ClCompile>
     <ClCompile Include="FlightProtocol.cpp">
       <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="RockBlocking.cpp">
+      <Filter>Mining</Filter>
     </ClCompile>
     <ClCompile Include="SegmentSweep.cpp">
       <Filter>Combat</Filter>

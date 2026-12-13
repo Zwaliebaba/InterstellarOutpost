@@ -1,11 +1,15 @@
 #include "pch.h"
 
+#include "AsteroidBelt.h"
+#include "BeltSimulation.h"
 #include "CombatTuning.h"
 #include "FlightProtocol.h"
 #include "FlightServer.h"
 #include "FlightTuning.h"
 #include "LoopbackTransport.h"
+#include "MiningTuning.h"
 #include "OrderPilot.h"
+#include "RockBlocking.h"
 #include "SafeZones.h"
 #include "StationField.h"
 
@@ -984,6 +988,93 @@ public:
     }
     Assert::IsTrue(shots > 0); // the gun fires, and the shots fly on through the drone
     Assert::IsFalse(struck);
+  }
+
+  TEST_METHOD(EveryPlayerIsSentTheWholeBeltFirstAndThenWhatChanges)
+  {
+    Game::FlightServer server(1);
+    TestPilot nearby(server);
+    TestPilot distant(server, {5.0f, 45.0f}, 7); // the far corner, on a side of its own: its sensors reach nowhere near the belt
+    server.Tick();
+    const std::size_t rockCount = server.Belt().Rocks().size();
+    Assert::AreEqual(static_cast<std::size_t>(Game::BELT_START_ROCKS), rockCount);
+    for (const TestPilot* pilot : {&nearby, &distant})
+    {
+      const Game::WorldSnapshot first = pilot->Latest();
+      Assert::AreEqual(rockCount, first.rocksEntered.size());
+      Assert::AreEqual(server.Belt().Rocks()[2].id, first.rocksEntered[2].rock.id);
+      Assert::AreEqual(server.Belt().Rocks()[2].entryTick, first.rocksEntered[2].rock.entryTick);
+    }
+
+    // Nothing happens to the belt: nothing about it is sent.
+    server.Tick();
+    for (const TestPilot* pilot : {&nearby, &distant})
+    {
+      const Game::WorldSnapshot quiet = pilot->Latest();
+      Assert::IsTrue(quiet.rocksEntered.empty() && quiet.rocksChanged.empty() && quiet.rocksGone.empty());
+    }
+
+    // A rock mined between ticks: every player hears of it with the next tick.
+    const Game::RockId minedId = server.Belt().Rocks().front().id;
+    Assert::IsTrue(server.Belt().Mine(minedId, Game::ROCK_ORE_LARGE) > 0);
+    server.Tick();
+    for (const TestPilot* pilot : {&nearby, &distant})
+    {
+      const Game::WorldSnapshot news = pilot->Latest();
+      Assert::AreEqual(std::size_t{1}, news.rocksGone.size());
+      Assert::AreEqual(minedId, news.rocksGone[0].id);
+    }
+
+    // A player who joins now is sent the belt as it is, without the rock that went.
+    TestPilot late(server);
+    server.Tick();
+    const Game::WorldSnapshot lateFirst = late.Latest();
+    Assert::AreEqual(rockCount - 1, lateFirst.rocksEntered.size());
+    Assert::IsTrue(lateFirst.rocksGone.empty());
+  }
+
+  TEST_METHOD(ARockStopsAShipAndAShotOnTheServer)
+  {
+    // One Large rock, six tiles straight ahead of where a player enters, and no refill.
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones());
+    const Game::Rock rock{1u, Game::RockSize::Large, Game::ROCK_ORE_LARGE, 0u, {Game::SHIP_START_WORLD.x, Game::SHIP_START_WORLD.y + 6.0f}};
+    Game::BeltState state;
+    state.rocks = {rock};
+    state.nextRockId = 2;
+    state.nextRefillTick = 1000000u;
+    server.Belt().Restore(state);
+    TestPilot pilot(server);
+
+    pilot.Send(FIRE);
+    pilot.Send(HOLD);
+    std::vector<Game::ShotEnded> ended;
+    for (int tick = 0; tick < Game::LASER_LIFETIME_TICKS + 2; ++tick)
+    {
+      server.Tick();
+      for (const Game::WorldSnapshot& snapshot : pilot.Drain())
+      {
+        ended.insert(ended.end(), snapshot.shotsEnded.begin(), snapshot.shotsEnded.end());
+      }
+    }
+    Assert::AreEqual(std::size_t{1}, ended.size());
+    Assert::IsTrue(ended[0].reason == Game::ShotEndReason::Rock);
+    Assert::AreEqual(rock.entryWorld.y - Game::ROCK_RADIUS_LARGE_TILES - Game::LASER_HIT_STANDOFF_TILES, ended[0].positionWorld.y, 1.0e-3f);
+
+    // Full ahead into it: the ship stops at its edge and never enters it. The rock drifts on across its nose, and the ship,
+    // still pressing, follows its edge round, held short of its middle.
+    pilot.Send(FULL_AHEAD);
+    Game::WorldSnapshot snapshot;
+    for (int tick = 0; tick < 5 * 60; ++tick)
+    {
+      server.Tick();
+      snapshot = pilot.Latest();
+      Assert::IsFalse(Game::SquareOverlapsCircle(Game::ShipBoundsWorld(snapshot.ownShip.positionWorld),
+                                                 Game::RockPositionWorld(rock, snapshot.tick), Game::ROCK_RADIUS_LARGE_TILES));
+    }
+    Assert::AreEqual(Game::SHIP_START_WORLD.x, snapshot.ownShip.positionWorld.x);
+    Assert::IsTrue(snapshot.ownShip.positionWorld.y >=
+                   rock.entryWorld.y - Game::ROCK_RADIUS_LARGE_TILES - Game::SHIP_HALF_EXTENT_TILES - 1.0e-3f);
+    Assert::IsTrue(snapshot.ownShip.positionWorld.y < rock.entryWorld.y - Game::ROCK_RADIUS_LARGE_TILES);
   }
 };
 

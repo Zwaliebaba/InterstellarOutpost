@@ -1,6 +1,6 @@
 # MVP 4 — Mine a belt, and keep it
 
-**Status: drafted 2026-12-13 from the owner's answers (§0). Nothing is built yet. The build is planned in five steps (§9), each merged on its own.**
+**Status: drafted 2026-12-13 from the owner's answers (§0). Step 2 is built: the belt ([ADR-023](ADR/ADR-023-asteroid-belt.md)). The build is planned in five steps (§9), each merged on its own.**
 
 The fourth playable build, and the first slice of the outpost game `Design.md` settles as the core of play. The first three MVPs built the pilot's half: flying, fighting, and a server that carries a crowd. This one builds the first piece of the other half. **An asteroid belt drifts past the field. The player orders two Miners to it with the mouse. They cut ore, haul it to the Starbase and add it to a stockpile the HUD shows. The drones can kill them on the way.** And from this build on, **the world is kept**: the stockpile, the ships, the drones and the rocks are as they were when the game last closed.
 
@@ -91,7 +91,9 @@ It records what each costs per checkpoint (time on the tick thread, time on the 
 
 ---
 
-## 3. The belt — *proposed*
+## 3. The belt — *built; [ADR-023](ADR/ADR-023-asteroid-belt.md)*
+
+**Built as ADR-023 describes.** The band runs from (34, −3), drifting along +x: x 34–58, y −6 to 0, its middle 25.2 tiles from the Starbase's deck, its near edge 3 tiles beyond route B. The rock radii measured from the art are 1.26, 0.86 and 0.40 tiles. A shot stops on a rock, which takes no damage (`ShotEndReason::Rock`); this section did not say. A rock that enters Medium or Small holds that size's most ore (199 or 99). The belt is kept in a `BeltState` with its own encoding, ready for step 1's world store, and is wired into it when the two steps merge. What follows is the plan as it was written; where the build differs, the ADR says so.
 
 **Rocks are world, like stations.** Every player is sent every rock, without sensor filtering, because `Design.md` §1 gives a player the whole sector's map. A rock has an **id**, a **size** (Large, Medium or Small), **ore left**, and an **entry**: the tick it entered the belt and the point where it did. **Its position at any tick is a function of its entry**: it moves along the belt's axis at `BELT_DRIFT_TILES_PER_SECOND` (0.1, a tile every 10 s, as `Design.md` settles). Client and server compute it with the same `GameCommon` function, so a drifting rock costs no bytes per snapshot. The client is sent a rock when it enters, when it changes size, and when it is gone, plus the whole belt when the player connects.
 
@@ -168,7 +170,7 @@ The text is DirectWrite, as ADR-021 settles. The new panel and icon are nine-sli
 - **`Hello{playerId}`**, client to server, first.
 - **`OrderRequest{shipId, order}`**, client to server.
 - **`SensedShip`** gains `owner`, a flag `ownedByYou` (the id itself isn't sent to others), `mining`, and for own Miners their `cargo`.
-- **Rocks**: `RockEntered{id, size, ore, entryTick, entryWorld}`, `RockChanged{id, size}`, `RockGone{id}`, and the whole belt in the first snapshot after `Hello`.
+- **Rocks** (built in step 2, ADR-023): `RockEntered{id, size, ore, entryTick, entryWorld}`, `RockChanged{id, size, ore}`, `RockGone{id}`, and the whole belt in the first snapshot a connection gets (after `Hello` once step 1 is merged). `ShotEndReason` gains `Rock`.
 - **`Stockpile{ore}`** for the player, sent when it changes.
 
 ---
@@ -211,7 +213,7 @@ Each step is a PR of its own, merged before the next starts, with its ADR in the
 | Step | What | Why in this order |
 |---|---|---|
 | 1 | The profile and `Hello`, `WorldStore` with the engine chosen by measurement, checkpoints, and persisting what exists today (the Frigate, the drones). The refused save. | The riskiest decision and the one everything else writes into. Each later step then persists what it adds, in the same PR. |
-| 2 | The belt: rocks, drift, refill, circle blocking on server and client, shrinking, drawing, the placement tests. Rocks persist. | Server and client, and needs no Miner. Mining can be tested once this exists. |
+| 2 — *built; [ADR-023](ADR/ADR-023-asteroid-belt.md)* | The belt: rocks, drift, refill, circle blocking on server and client, shrinking, drawing, the placement tests. Rocks persist (the `BeltState` and its encoding are built; wiring them into the world store comes with the merge of steps 1 and 2). | Server and client, and needs no Miner. Mining can be tested once this exists. |
 | 3 | Miners, ownership, `MineOrder` and `DockOrder`, cargo, the stockpile, destruction and return. Tested through the server with orders given in code. | Needs the belt. The mouse is not needed to prove it works. |
 | 4 | The mouse: screen to world, picking, selection, the bracket, `OrderRequest` and its validation. | Needs Miners to order. |
 | 5 | The HUD: ore, the Miners panel, the minimap's rocks and Miners. | Client only. Needs step 3's records; can go beside step 4. |

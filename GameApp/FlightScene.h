@@ -8,6 +8,7 @@
 #include "GlyphAtlas.h"
 #include "Hud.h"
 #include "PredictedShot.h"
+#include "RockView.h"
 #include "ShipEffects.h"
 #include "ShipEngineAnimation.h"
 #include "ShipPrediction.h"
@@ -174,6 +175,13 @@ private:
   std::vector<PointEffect> m_effects;
   std::uint32_t m_nextEffectDrawId = 0;
   std::vector<Station> m_stations;
+  RockView m_rocks;                                                       // the belt, drawn on the own ship's tick
+  std::array<Neuron::SpriteAsset, ROCK_SPRITE_PATHS.size()> m_rockAssets; // by RockSize
+  std::array<Neuron::PixelPoint, ROCK_SPRITE_PATHS.size()> m_rockAnchorsPixels;
+  Neuron::SpriteAsset m_rockPuffAsset;
+  std::uint32_t m_snapshotTick = 0;        // the newest snapshot's server tick
+  std::uint32_t m_lastAppliedSequence = 0; // and the newest command it had applied
+  std::uint32_t m_predictedTick = 0;       // the server tick of the newest command flown: the own ship's, and the rocks'
   Camera m_camera;
   Starfield m_starfield;
   std::uint64_t m_renderClockMs = 0;

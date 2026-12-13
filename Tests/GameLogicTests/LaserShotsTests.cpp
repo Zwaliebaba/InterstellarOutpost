@@ -1,7 +1,9 @@
 #include "pch.h"
 
+#include "AsteroidBelt.h"
 #include "FlightTuning.h"
 #include "LaserShots.h"
+#include "MiningTuning.h"
 #include "ShipFlight.h"
 
 #include <array>
@@ -224,6 +226,39 @@ public:
     }
     Assert::AreEqual(std::size_t{1}, shots.Ended().size()); // it ran out on the last tick, having struck nothing
     Assert::IsTrue(shots.Ended()[0].reason == Game::ShotEndReason::Expired);
+  }
+
+  TEST_METHOD(AShotStopsOnARockAndTheShipBehindItIsSafe)
+  {
+    // A Large rock 6 tiles ahead, entered this tick, and a drone just behind it.
+    const std::array<Game::Rock, 1> rocks = {
+      Game::Rock{1u, Game::RockSize::Large, Game::ROCK_ORE_LARGE, 0u, Neuron::DirectionVector(HEADING) * 6.0f}};
+    const std::array<Game::ShotTarget, 1> ships = {TargetAhead(7, DRONE, 8.0f)};
+    Game::LaserShots shots;
+    // The scene's tick stays 0 so the rock stands still: where it is on each tick is RockPositionWorld's business.
+    const Game::ShotScene scene{{}, ships, Game::ZoneKind::PvE, {rocks, 0u}};
+    shots.Fire({0.0f, 0.0f}, HEADING, scene, SHOOTER_ID, PLAYER);
+    for (int tick = 0; shots.Ended().empty() && tick < Game::LASER_LIFETIME_TICKS; ++tick)
+    {
+      shots.Step(scene);
+    }
+    Assert::AreEqual(std::size_t{1}, shots.Ended().size());
+    const Game::ShotEnded& ended = shots.Ended()[0];
+    Assert::IsTrue(ended.reason == Game::ShotEndReason::Rock);
+    Assert::AreEqual(Game::EntityId{0}, ended.targetId); // rocks take no damage, and the drone was never reached
+    const float endTiles = Neuron::Length(ended.positionWorld);
+    Assert::AreEqual(6.0f - Game::ROCK_RADIUS_LARGE_TILES - Game::LASER_HIT_STANDOFF_TILES, endTiles, 1.0e-3f);
+
+    // A drone in front of the rock is struck instead.
+    const std::array<Game::ShotTarget, 1> inFront = {TargetAhead(7, DRONE, 3.0f)};
+    Game::LaserShots second;
+    const Game::ShotScene frontScene{{}, inFront, Game::ZoneKind::PvE, {rocks, 0u}};
+    second.Fire({0.0f, 0.0f}, HEADING, frontScene, SHOOTER_ID, PLAYER);
+    for (int tick = 0; second.Ended().empty() && tick < Game::LASER_LIFETIME_TICKS; ++tick)
+    {
+      second.Step(frontScene);
+    }
+    Assert::AreEqual(Game::EntityId{7}, second.Ended().at(0).targetId);
   }
 };
 

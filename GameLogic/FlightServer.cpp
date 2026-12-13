@@ -143,12 +143,14 @@ void FlightServer::Tick()
   RemoveDeparted();
 
   ++m_tick;
+  // The rocks are where the tick has them for everything that follows; those that have drifted out are gone.
+  m_belt.Step(m_tick);
   ReturnShips();
 
   // Shots already in flight move first, against the ships where they stand, so a shot fired this tick is seen where it
   // left the gun. A ship they destroy is gone before it can fly or fire.
   std::vector<ShotTarget> targets = ShotTargets();
-  m_shots.Step({m_obstaclesWorld, targets, m_zone});
+  m_shots.Step({m_obstaclesWorld, targets, m_zone, Rocks()});
   std::vector<ShotEnded> ended = m_shots.Ended();
   StrikeShips(ended);
   Append(m_events.ended, ended);
@@ -205,6 +207,7 @@ void FlightServer::Tick()
   // From here to the end of the tick no ship moves, so what the sides reach is worked out once, if it is asked at all.
   m_coverageStale = true;
   PassOn();
+  PassOnBelt();
   if (m_tick % static_cast<std::uint32_t>(m_snapshotIntervalTicks) == 0)
   {
     SendSnapshots();
@@ -261,7 +264,7 @@ void FlightServer::StrikeShips(std::span<ShotEnded> _ended)
 
 void FlightServer::Fly(Ship& _ship, const ShipCommand& _command, std::span<const ShotTarget> _targets)
 {
-  _ship.flight.Step(_command.throttle, _command.turn, m_obstaclesWorld);
+  _ship.flight.Step(_command.throttle, _command.turn, m_obstaclesWorld, Rocks());
 
   _ship.laserCooldownTicks = std::max(0, _ship.laserCooldownTicks - 1);
   if (!_command.fire || _ship.laserCooldownTicks > 0)
@@ -273,7 +276,7 @@ void FlightServer::Fly(Ship& _ship, const ShipCommand& _command, std::span<const
   const std::size_t endedBefore = m_shots.Ended().size();
   // The shooter stands where it has just flown to, which _targets, taken before the tick's flying, may not show; the shot
   // is kept up to date as it flies (LaserShots::Step).
-  const std::uint32_t shotId = m_shots.Fire(shipWorld, heading, {m_obstaclesWorld, _targets, m_zone}, _ship.id, Standing(_ship));
+  const std::uint32_t shotId = m_shots.Fire(shipWorld, heading, {m_obstaclesWorld, _targets, m_zone, Rocks()}, _ship.id, Standing(_ship));
   m_events.fired.push_back(
     {0, shotId, _ship.id, _command.sequence, shipWorld + Neuron::DirectionVector(heading) * LASER_MUZZLE_TILES, heading});
   // A station or a ship inside the muzzle ends the shot in the tick it was fired.
@@ -647,6 +650,26 @@ void FlightServer::PassOn()
   m_events = {};
 }
 
+void FlightServer::PassOnBelt()
+{
+  const BeltEvents events = m_belt.TakeEvents();
+  if (events.entered.empty() && events.changed.empty() && events.gone.empty())
+  {
+    return;
+  }
+  for (Pilot& pilot : m_pilots)
+  {
+    Append(pilot.beltEvents.entered, events.entered);
+    Append(pilot.beltEvents.changed, events.changed);
+    Append(pilot.beltEvents.gone, events.gone);
+  }
+}
+
+RockScene FlightServer::Rocks() const noexcept
+{
+  return {m_belt.Rocks(), m_tick};
+}
+
 void FlightServer::SendSnapshots()
 {
   RefreshCoverage();
@@ -721,6 +744,23 @@ void FlightServer::SendSnapshots()
     snapshot.destroyed = std::move(pilot.events.destroyed);
     snapshot.arrived = std::move(pilot.events.arrived);
     pilot.events = {};
+    // A player's first snapshot enters the whole belt as it is now, which already holds everything that happened to it.
+    if (!pilot.beltSent)
+    {
+      snapshot.rocksEntered.reserve(m_belt.Rocks().size());
+      for (const Rock& rock : m_belt.Rocks())
+      {
+        snapshot.rocksEntered.push_back({rock});
+      }
+      pilot.beltSent = true;
+    }
+    else
+    {
+      snapshot.rocksEntered = std::move(pilot.beltEvents.entered);
+      snapshot.rocksChanged = std::move(pilot.beltEvents.changed);
+      snapshot.rocksGone = std::move(pilot.beltEvents.gone);
+    }
+    pilot.beltEvents = {};
     // A send that fails is a connection that closed this tick; the next tick removes its pilot.
     static_cast<void>(m_connections.Send(pilot.connection, Encode(snapshot, ships)));
   }

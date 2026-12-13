@@ -2,6 +2,7 @@
 // sense it (ADR-006, ADR-010).
 #pragma once
 
+#include "AsteroidBelt.h"
 #include "Direction.h"
 #include "IsoProjection.h"
 #include "ShipFlight.h"
@@ -85,7 +86,8 @@ enum class ShotEndReason : std::uint8_t
   Station, // it struck a station, short of the face by LASER_HIT_STANDOFF_TILES
   Expired, // it flew LASER_LIFETIME_TICKS
   Shield,  // it struck a ship, and the ship's shield took all of it
-  Hull     // it struck a ship, and some or all of it reached the hull
+  Hull,    // it struck a ship, and some or all of it reached the hull
+  Rock     // it struck a rock, short of its edge by LASER_HIT_STANDOFF_TILES; rocks take no damage (ADR-023)
 };
 
 struct ShotEnded
@@ -133,6 +135,27 @@ struct ShipArrived
   Neuron::WorldVector positionWorld;
 };
 
+/// A rock entered the belt, or the player is being sent the whole belt: everything about it, from which the client works out
+/// where it is at any tick (RockPositionWorld).
+struct RockEntered
+{
+  Rock rock;
+};
+
+/// A rock was mined down to a smaller size: what it is now, and the ore it had left then.
+struct RockChanged
+{
+  RockId id = 0;
+  RockSize size = RockSize::Large;
+  int oreLeft = 0;
+};
+
+/// A rock left the belt at its downstream end, or was mined out.
+struct RockGone
+{
+  RockId id = 0;
+};
+
 /// Server to client, every SNAPSHOT_INTERVAL_TICKS: the player's own ship in full, every ship their side's sensors reach,
 /// and what happened within that reach since the last snapshot. The player's own ship is in `ships` too.
 struct WorldSnapshot
@@ -148,11 +171,21 @@ struct WorldSnapshot
   std::vector<ShipsCollided> collisions;
   std::vector<ShipDestroyed> destroyed;
   std::vector<ShipArrived> arrived;
+  // The belt, sent to every player whatever their sensors reach: a player knows the whole sector's map (Design.md). The
+  // first snapshot a connection gets enters every rock in the belt; the rest carry what changed since the one before.
+  std::vector<RockEntered> rocksEntered;
+  std::vector<RockChanged> rocksChanged;
+  std::vector<RockGone> rocksGone;
 };
 
 /// Where _shot is _ticksInFlight after the tick it was fired in, had nothing stopped it: the same straight line the server
 /// steps it along. A negative time is held at the gun.
 [[nodiscard]] Neuron::WorldVector ShotPositionWorld(const ShotFired& _shot, float _ticksInFlight) noexcept;
+
+/// Brings _rocks, the belt as the snapshots so far have it, up to date with _snapshot's rock records: each rock entered is
+/// added, or replaces the one with its id, then each change is applied and each rock gone removed. Records of a rock not in
+/// _rocks are ignored.
+void ApplyRockRecords(const WorldSnapshot& _snapshot, std::vector<Rock>& _rocks);
 
 [[nodiscard]] std::vector<std::byte> Encode(const ShipCommand& _command);
 [[nodiscard]] std::vector<std::byte> Encode(const WorldSnapshot& _snapshot);
@@ -170,7 +203,8 @@ using EncodedShip = std::array<std::byte, SENSED_SHIP_BYTES>;
 [[nodiscard]] std::optional<MessageKind> KindOf(std::span<const std::byte> _message) noexcept;
 
 /// False, with the output untouched, for anything but a whole, well-formed message of that kind: the wrong kind, a
-/// direction, input, class, reason or hit out of range, a percentage over 100, a short message or one with bytes left over.
+/// direction, input, class, reason, hit or rock size out of range, a percentage over 100, a rock's ore out of range or not
+/// matching its size, a short message or one with bytes left over.
 [[nodiscard]] bool Decode(std::span<const std::byte> _message, ShipCommand& _outCommand) noexcept;
 [[nodiscard]] bool Decode(std::span<const std::byte> _message, WorldSnapshot& _outSnapshot);
 

@@ -16,8 +16,14 @@
     <Filter Include="Zones">
       <UniqueIdentifier>{62e31048-50cc-5665-bba3-77215f0a44e8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Mining">
+      <UniqueIdentifier>{dcbba153-8dc6-5a36-814f-9a6cb8c52824}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="BeltSimulation.h">
+      <Filter>Mining</Filter>
+    </ClInclude>
     <ClInclude Include="Combat.h">
       <Filter>Combat</Filter>
     </ClInclude>
@@ -50,6 +56,9 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="BeltSimulation.cpp">
+      <Filter>Mining</Filter>
+    </ClCompile>
     <ClCompile Include="Combat.cpp">
       <Filter>Combat</Filter>
     </ClCompile>

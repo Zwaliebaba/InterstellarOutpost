@@ -22,6 +22,9 @@
     <Filter Include="Interface">
       <UniqueIdentifier>{c5550376-e305-54c2-b7fb-421795989175}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Mining">
+      <UniqueIdentifier>{dcbba153-8dc6-5a36-814f-9a6cb8c52824}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -46,6 +49,9 @@
     </ClCompile>
     <ClCompile Include="PresentationTests.cpp">
       <Filter>Presentation</Filter>
+    </ClCompile>
+    <ClCompile Include="RockViewTests.cpp">
+      <Filter>Mining</Filter>
     </ClCompile>
     <ClCompile Include="ShipEffectsTests.cpp">
       <Filter>Presentation</Filter>

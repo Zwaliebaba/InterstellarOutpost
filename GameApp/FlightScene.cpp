@@ -43,6 +43,8 @@ constexpr std::string_view JUMP_IN_TAG = "JumpIn";
 // then other ships by entity id, shots by the server's id or the command that fired them, and effects by the order they
 // started in.
 constexpr std::uint32_t SHIP_DRAW_ID = 0;
+constexpr std::uint32_t ROCK_DRAW_IDS = 0x10000000u; // by rock id, after the stations
+constexpr std::uint32_t ROCK_DRAW_ID_MASK = 0x0FFFFFFFu;
 constexpr std::uint32_t OTHER_SHIP_DRAW_IDS = 0x20000000u;
 constexpr std::uint32_t OTHER_SHIP_DRAW_ID_MASK = 0x1FFFFFFFu;
 constexpr std::uint32_t SHOT_DRAW_IDS = 0x40000000u;
@@ -199,6 +201,25 @@ bool FlightScene::Load(Neuron::SpriteRenderer& _renderer, const std::filesystem:
     m_stations.push_back(std::move(station));
   }
 
+  // The rocks, one sprite a size, and the puff where one shrinks or goes (ADR-023).
+  for (std::size_t index = 0; index < ROCK_SPRITE_PATHS.size(); ++index)
+  {
+    if (!Neuron::SpriteAsset::Load(_renderer, SidecarPath(_spritesFolder, ROCK_SPRITE_PATHS[index]), m_rockAssets[index], _outError))
+    {
+      return false;
+    }
+    m_rockAnchorsPixels[index] = RockAnchorPixels(m_rockAssets[index].Sheet());
+  }
+  if (!Neuron::SpriteAsset::Load(_renderer, SidecarPath(_spritesFolder, ROCK_PUFF_SPRITE_PATH), m_rockPuffAsset, _outError))
+  {
+    return false;
+  }
+  if (m_rockPuffAsset.Sheet().FindTag(ROCK_PUFF_TAG) == nullptr)
+  {
+    _outError = std::string(ROCK_PUFF_SPRITE_PATH) + " has no tag " + std::string(ROCK_PUFF_TAG);
+    return false;
+  }
+
   HudArt hudArt;
   if (!Neuron::SpriteAsset::Load(_renderer, SidecarPath(_spritesFolder, HUD_SPRITE), m_hudAsset, _outError) ||
       !ReadHudArt(m_hudAsset.Sheet(), m_hudAsset.TextureSlot(), hudArt, _outError))
@@ -259,18 +280,35 @@ void FlightScene::Tick(const ShipCommand& _command)
 {
   ++m_clientTick;
   m_timeline.AdvanceTick();
-  if (!m_ownShipPresent || !m_prediction.Step(_command, m_obstaclesWorld))
+  // The rocks are where they will be when the server applies this command, as the ship is.
+  m_predictedTick = PredictedServerTick(m_snapshotTick, m_lastAppliedSequence, _command.sequence);
+  const RockScene rocks{m_rocks.Rocks(), m_predictedTick};
+  if (!m_ownShipPresent || !m_prediction.Step(_command, m_obstaclesWorld, rocks))
   {
     return;
   }
   const ShipFlightState& ship = m_prediction.State();
-  m_predictedShots.push_back(PredictShot(m_clientTick, _command.sequence, ship.positionWorld, ship.facing, m_obstaclesWorld));
+  m_predictedShots.push_back(PredictShot(m_clientTick, _command.sequence, ship.positionWorld, ship.facing, m_obstaclesWorld, rocks));
   m_muzzleStartMs = m_renderClockMs;
 }
 
 void FlightScene::ApplySnapshot(const WorldSnapshot& _snapshot, std::span<const ShipCommand> _unapplied)
 {
   m_timeline.Add(_snapshot);
+
+  // The belt, on the own ship's tick: a rock that shrank or went puffs where it is drawn now.
+  if (_snapshot.tick > m_snapshotTick)
+  {
+    m_snapshotTick = _snapshot.tick;
+    m_lastAppliedSequence = _snapshot.lastAppliedSequence;
+    m_predictedTick =
+      _unapplied.empty() ? m_snapshotTick : PredictedServerTick(m_snapshotTick, m_lastAppliedSequence, _unapplied.back().sequence);
+  }
+  m_rocks.Apply(_snapshot, static_cast<double>(m_predictedTick));
+  for (const Neuron::WorldVector puffWorld : m_rocks.TakePuffs())
+  {
+    StartEffect(m_rockPuffAsset, ROCK_PUFF_TAG, puffWorld);
+  }
 
   // The own ship's shots, which the client fired already: the server's is matched to the prediction by the command that
   // fired it. The ship may have been lost since, so the one it was counts too.
@@ -345,12 +383,15 @@ void FlightScene::ApplySnapshot(const WorldSnapshot& _snapshot, std::span<const 
     m_prediction = ShipPrediction(_snapshot.ownShip, _snapshot.ownLaserCooldownTicks);
     for (const ShipCommand& command : _unapplied)
     {
-      static_cast<void>(m_prediction.Step(command, m_obstaclesWorld));
+      static_cast<void>(
+        m_prediction.Step(command, m_obstaclesWorld,
+                          {m_rocks.Rocks(), PredictedServerTick(_snapshot.tick, _snapshot.lastAppliedSequence, command.sequence)}));
     }
   }
   else
   {
-    m_prediction.Reconcile(_snapshot.ownShip, _snapshot.ownLaserCooldownTicks, _unapplied, m_obstaclesWorld);
+    m_prediction.Reconcile(_snapshot.ownShip, _snapshot.ownLaserCooldownTicks, _unapplied, m_obstaclesWorld, m_rocks.Rocks(),
+                           _snapshot.tick);
   }
   m_ownShipId = _snapshot.ownShipId;
 }
@@ -397,7 +438,8 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
   // Every object with its world footprint, its screen bounds and what draws it.
   std::vector<Neuron::DrawOrderItem> items;
   std::vector<Drawable> drawables;
-  items.reserve(m_stations.size() + m_others.size() + m_shots.size() + m_predictedShots.size() + m_effects.size() + 1);
+  items.reserve(m_stations.size() + m_rocks.Rocks().size() + m_others.size() + m_shots.size() + m_predictedShots.size() + m_effects.size() +
+                1);
   drawables.reserve(items.capacity());
   const auto add = [&items, &drawables](const Neuron::SpriteAsset& _asset, std::uint32_t _frameIndex, Neuron::PixelPoint _originPixels,
                                         const Neuron::WorldRect& _footprintWorld, std::uint32_t _drawId) -> Drawable&
@@ -492,6 +534,20 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
     const Neuron::PixelPoint originPixels = anchorPixels - cameraPixels - station.topCornerPixels;
     const Neuron::AnimationPosition position = Neuron::FrameAt(sheet, sheet.WholeSheet(), m_renderClockMs, Neuron::PlayMode::Loop);
     add(station.asset, position.frameIndex, originPixels, FootprintWorld(station.placement), drawId++);
+  }
+
+  // The rocks, on the own ship's tick, as it is drawn between its last two: a ship resting against one stays against it on
+  // screen, and the camera, which follows the ship, does not make them shake (ADR-023). Never ramp-swapped.
+  const double rockTick = static_cast<double>(m_predictedTick) - 1.0 + static_cast<double>(fraction);
+  for (const DrawnRock& rock : m_rocks.RocksAt(rockTick))
+  {
+    const auto sizeIndex = static_cast<std::size_t>(rock.size);
+    const Neuron::SpriteAsset& asset = m_rockAssets[sizeIndex];
+    const Neuron::SpriteSheet& sheet = asset.Sheet();
+    const Neuron::PixelPoint originPixels =
+      Neuron::RoundToPixel(Neuron::Project(rock.positionWorld)) - cameraPixels - m_rockAnchorsPixels[sizeIndex];
+    const Neuron::AnimationPosition position = Neuron::FrameAt(sheet, sheet.WholeSheet(), m_renderClockMs, Neuron::PlayMode::Loop);
+    add(asset, position.frameIndex, originPixels, rock.footprintWorld, ROCK_DRAW_IDS | (rock.id & ROCK_DRAW_ID_MASK));
   }
 
   const auto addShot =
@@ -656,6 +712,7 @@ void FlightScene::ReleaseEvents(double _drawTick)
     case ShotEndReason::Expired:
       break;
     case ShotEndReason::Station:
+    case ShotEndReason::Rock:
       if (!own)
       {
         StartEffect(m_laserAsset, HIT_TAG, ended.positionWorld);

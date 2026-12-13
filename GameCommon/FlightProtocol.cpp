@@ -5,6 +5,7 @@
 #include "ByteReader.h"
 #include "ByteWriter.h"
 #include "FlightTuning.h"
+#include "MiningTuning.h"
 
 namespace Game
 {
@@ -46,9 +47,10 @@ template <typename T> [[nodiscard]] bool ReadEnum(Neuron::ByteReader& _reader, s
 constexpr std::uint8_t THROTTLE_INPUT_COUNT = 3;
 constexpr std::uint8_t TURN_INPUT_COUNT = 3;
 constexpr std::uint8_t SHIP_CLASS_COUNT = 2;
-constexpr std::uint8_t SHOT_END_REASON_COUNT = 4;
+constexpr std::uint8_t SHOT_END_REASON_COUNT = 5;
 constexpr std::uint8_t HIT_KIND_COUNT = 3;
 constexpr std::uint8_t MAX_PERCENT = 100;
+constexpr std::uint8_t ROCK_SIZE_COUNT = 3;
 
 constexpr std::size_t SNAPSHOT_FIXED_BYTES = 64; // the header and the six counts, rounded up: only for reserving
 constexpr std::size_t SHOT_FIRED_BYTES = 25;     // tick, shot, shooter, sequence, origin, heading
@@ -56,6 +58,9 @@ constexpr std::size_t SHOT_ENDED_BYTES = 21;     // tick, shot, position, reason
 constexpr std::size_t COLLISION_BYTES = 22;      // tick, first, second, position, first hit, second hit
 constexpr std::size_t DESTROYED_BYTES = 24;      // tick, ship, position, velocity
 constexpr std::size_t ARRIVED_BYTES = 16;        // tick, ship, position
+constexpr std::size_t ROCK_ENTERED_BYTES = 21;   // rock, size, ore, entry tick, entry position
+constexpr std::size_t ROCK_CHANGED_BYTES = 9;    // rock, size, ore
+constexpr std::size_t ROCK_GONE_BYTES = 4;       // rock
 
 /// A record count, read only if that many records of _recordBytes could follow.
 [[nodiscard]] bool ReadCount(Neuron::ByteReader& _reader, std::size_t _recordBytes, std::uint32_t& _outCount) noexcept
@@ -147,6 +152,38 @@ void WriteVector(Neuron::ByteWriter& _writer, Neuron::WorldVector _vector)
   return _reader.ReadUint32(_outArrived.tick) && _reader.ReadUint32(_outArrived.shipId) && ReadVector(_reader, _outArrived.positionWorld);
 }
 
+/// A rock's size and ore, read only if the ore is some a rock can hold and the size is the one that ore makes it.
+[[nodiscard]] bool ReadSizeAndOre(Neuron::ByteReader& _reader, RockSize& _outSize, int& _outOreLeft) noexcept
+{
+  RockSize size = RockSize::Large;
+  std::uint32_t ore = 0;
+  if (!ReadEnum(_reader, ROCK_SIZE_COUNT, size) || !_reader.ReadUint32(ore) || ore == 0 ||
+      ore > static_cast<std::uint32_t>(ROCK_ORE_LARGE) || RockSizeForOre(static_cast<int>(ore)) != size)
+  {
+    return false;
+  }
+  _outSize = size;
+  _outOreLeft = static_cast<int>(ore);
+  return true;
+}
+
+[[nodiscard]] bool ReadRockEntered(Neuron::ByteReader& _reader, RockEntered& _outEntered) noexcept
+{
+  Rock& rock = _outEntered.rock;
+  return _reader.ReadUint32(rock.id) && ReadSizeAndOre(_reader, rock.size, rock.oreLeft) && _reader.ReadUint32(rock.entryTick) &&
+         ReadVector(_reader, rock.entryWorld);
+}
+
+[[nodiscard]] bool ReadRockChanged(Neuron::ByteReader& _reader, RockChanged& _outChanged) noexcept
+{
+  return _reader.ReadUint32(_outChanged.id) && ReadSizeAndOre(_reader, _outChanged.size, _outChanged.oreLeft);
+}
+
+[[nodiscard]] bool ReadRockGone(Neuron::ByteReader& _reader, RockGone& _outGone) noexcept
+{
+  return _reader.ReadUint32(_outGone.id);
+}
+
 /// Reads a count and then that many records into _outRecords.
 template <typename T, typename Fn>
 [[nodiscard]] bool ReadRecords(Neuron::ByteReader& _reader, std::size_t _recordBytes, std::vector<T>& _outRecords, Fn _readRecord)
@@ -173,6 +210,35 @@ Neuron::WorldVector ShotPositionWorld(const ShotFired& _shot, float _ticksInFlig
 {
   const float flownTiles = LASER_SPEED_TILES_PER_SECOND * TICK_SECONDS * std::max(0.0f, _ticksInFlight);
   return _shot.originWorld + Neuron::DirectionVector(_shot.heading) * flownTiles;
+}
+
+void ApplyRockRecords(const WorldSnapshot& _snapshot, std::vector<Rock>& _rocks)
+{
+  for (const RockEntered& entered : _snapshot.rocksEntered)
+  {
+    const auto known = std::ranges::find(_rocks, entered.rock.id, &Rock::id);
+    if (known != _rocks.end())
+    {
+      *known = entered.rock;
+    }
+    else
+    {
+      _rocks.push_back(entered.rock);
+    }
+  }
+  for (const RockChanged& changed : _snapshot.rocksChanged)
+  {
+    const auto known = std::ranges::find(_rocks, changed.id, &Rock::id);
+    if (known != _rocks.end())
+    {
+      known->size = changed.size;
+      known->oreLeft = changed.oreLeft;
+    }
+  }
+  for (const RockGone& gone : _snapshot.rocksGone)
+  {
+    std::erase_if(_rocks, [&gone](const Rock& _rock) { return _rock.id == gone.id; });
+  }
 }
 
 std::vector<std::byte> Encode(const ShipCommand& _command)
@@ -220,7 +286,9 @@ std::vector<std::byte> Encode(const WorldSnapshot& _snapshot, std::span<const En
   Neuron::ByteWriter writer;
   writer.Reserve(SNAPSHOT_FIXED_BYTES + _ships.size() * SENSED_SHIP_BYTES + _snapshot.shotsFired.size() * SHOT_FIRED_BYTES +
                  _snapshot.shotsEnded.size() * SHOT_ENDED_BYTES + _snapshot.collisions.size() * COLLISION_BYTES +
-                 _snapshot.destroyed.size() * DESTROYED_BYTES + _snapshot.arrived.size() * ARRIVED_BYTES);
+                 _snapshot.destroyed.size() * DESTROYED_BYTES + _snapshot.arrived.size() * ARRIVED_BYTES +
+                 _snapshot.rocksEntered.size() * ROCK_ENTERED_BYTES + _snapshot.rocksChanged.size() * ROCK_CHANGED_BYTES +
+                 _snapshot.rocksGone.size() * ROCK_GONE_BYTES);
   writer.WriteUint8(static_cast<std::uint8_t>(MessageKind::WorldSnapshot));
   writer.WriteUint32(_snapshot.tick);
   writer.WriteUint32(_snapshot.lastAppliedSequence);
@@ -281,6 +349,27 @@ std::vector<std::byte> Encode(const WorldSnapshot& _snapshot, std::span<const En
     writer.WriteUint32(arrived.shipId);
     WriteVector(writer, arrived.positionWorld);
   }
+  writer.WriteUint32(static_cast<std::uint32_t>(_snapshot.rocksEntered.size()));
+  for (const RockEntered& entered : _snapshot.rocksEntered)
+  {
+    writer.WriteUint32(entered.rock.id);
+    writer.WriteUint8(static_cast<std::uint8_t>(entered.rock.size));
+    writer.WriteUint32(static_cast<std::uint32_t>(entered.rock.oreLeft));
+    writer.WriteUint32(entered.rock.entryTick);
+    WriteVector(writer, entered.rock.entryWorld);
+  }
+  writer.WriteUint32(static_cast<std::uint32_t>(_snapshot.rocksChanged.size()));
+  for (const RockChanged& changed : _snapshot.rocksChanged)
+  {
+    writer.WriteUint32(changed.id);
+    writer.WriteUint8(static_cast<std::uint8_t>(changed.size));
+    writer.WriteUint32(static_cast<std::uint32_t>(changed.oreLeft));
+  }
+  writer.WriteUint32(static_cast<std::uint32_t>(_snapshot.rocksGone.size()));
+  for (const RockGone& gone : _snapshot.rocksGone)
+  {
+    writer.WriteUint32(gone.id);
+  }
   return writer.TakeBytes();
 }
 
@@ -326,7 +415,10 @@ bool Decode(std::span<const std::byte> _message, WorldSnapshot& _outSnapshot)
       !ReadRecords(reader, SHOT_ENDED_BYTES, snapshot.shotsEnded, ReadShotEnded) ||
       !ReadRecords(reader, COLLISION_BYTES, snapshot.collisions, ReadCollision) ||
       !ReadRecords(reader, DESTROYED_BYTES, snapshot.destroyed, ReadDestroyed) ||
-      !ReadRecords(reader, ARRIVED_BYTES, snapshot.arrived, ReadArrived) || !reader.IsComplete())
+      !ReadRecords(reader, ARRIVED_BYTES, snapshot.arrived, ReadArrived) ||
+      !ReadRecords(reader, ROCK_ENTERED_BYTES, snapshot.rocksEntered, ReadRockEntered) ||
+      !ReadRecords(reader, ROCK_CHANGED_BYTES, snapshot.rocksChanged, ReadRockChanged) ||
+      !ReadRecords(reader, ROCK_GONE_BYTES, snapshot.rocksGone, ReadRockGone) || !reader.IsComplete())
   {
     return false;
   }

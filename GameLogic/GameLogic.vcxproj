@@ -78,6 +78,7 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="BeltSimulation.h" />
     <ClInclude Include="Combat.h" />
     <ClInclude Include="DroneRoutes.h" />
     <ClInclude Include="Durability.h" />
@@ -90,6 +91,7 @@
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="BeltSimulation.cpp" />
     <ClCompile Include="Combat.cpp" />
     <ClCompile Include="Durability.cpp" />
     <ClCompile Include="FlightServer.cpp" />

@@ -22,6 +22,9 @@
     <Filter Include="Interface">
       <UniqueIdentifier>{c5550376-e305-54c2-b7fb-421795989175}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Mining">
+      <UniqueIdentifier>{dcbba153-8dc6-5a36-814f-9a6cb8c52824}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Camera.h">
@@ -53,6 +56,9 @@
     </ClInclude>
     <ClInclude Include="PredictedShot.h">
       <Filter>Prediction</Filter>
+    </ClInclude>
+    <ClInclude Include="RockView.h">
+      <Filter>Mining</Filter>
     </ClInclude>
     <ClInclude Include="ShipEffects.h">
       <Filter>Presentation</Filter>
@@ -112,6 +118,9 @@
     </ClCompile>
     <ClCompile Include="PredictedShot.cpp">
       <Filter>Prediction</Filter>
+    </ClCompile>
+    <ClCompile Include="RockView.cpp">
+      <Filter>Mining</Filter>
     </ClCompile>
     <ClCompile Include="ShipEffects.cpp">
       <Filter>Presentation</Filter>

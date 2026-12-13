@@ -1,12 +1,15 @@
 #include "pch.h"
 
+#include "AsteroidBelt.h"
 #include "CombatTuning.h"
 #include "FlightTuning.h"
+#include "MiningTuning.h"
 #include "ShipFlight.h"
 #include "ShipPrediction.h"
 #include "StationField.h"
 
 #include <algorithm>
+#include <array>
 #include <deque>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
@@ -134,6 +137,47 @@ public:
     prediction.Reconcile(server, 0, {}, {});
     Assert::AreEqual(server.positionWorld.y, prediction.DrawnPositionWorld(1.0f).y);
     Assert::AreEqual(0.0f, prediction.CorrectionWorld().y);
+  }
+
+  TEST_METHOD(AmongDriftingRocksThePredictionIsTheServersFlightToo)
+  {
+    // A rock across the ship's path and one drifting into it: the server flies command n on tick n, the client predicts it
+    // for that tick, and replays the commands the server has not applied on the ticks it will apply them.
+    const std::array<Game::Rock, 2> rocks = {
+      Game::Rock{1u, Game::RockSize::Large, Game::ROCK_ORE_LARGE, 0u, {Game::SHIP_START_WORLD.x, Game::SHIP_START_WORLD.y + 5.0f}},
+      Game::Rock{2u, Game::RockSize::Medium, Game::ROCK_ORE_MEDIUM, 0u, {Game::SHIP_START_WORLD.x - 1.7f, Game::SHIP_START_WORLD.y}}};
+    for (const std::uint32_t lagTicks : {0u, 1u, 7u})
+    {
+      Game::ShipFlight server(Game::SHIP_START_WORLD, Game::SHIP_START_FACING);
+      std::uint32_t serverTick = 0;
+      Game::ShipPrediction prediction(StartState(), 0);
+      std::deque<Game::ShipCommand> unapplied;
+      for (std::uint32_t tick = 1; tick <= 300; ++tick)
+      {
+        Game::ShipCommand command = ScriptedCommand(tick);
+        command.fire = false;
+        static_cast<void>(prediction.Step(command, {}, {rocks, Game::PredictedServerTick(serverTick, serverTick, tick)}));
+        unapplied.push_back(command);
+        if (unapplied.size() > lagTicks)
+        {
+          ++serverTick;
+          server.Step(unapplied.front().throttle, unapplied.front().turn, {}, {rocks, serverTick});
+          Assert::AreEqual(serverTick, unapplied.front().sequence);
+          unapplied.pop_front();
+          const std::vector<Game::ShipCommand> replay(unapplied.begin(), unapplied.end());
+          prediction.Reconcile(server.State(), 0, replay, {}, rocks, serverTick);
+          Assert::AreEqual(0.0f, prediction.CorrectionWorld().x);
+          Assert::AreEqual(0.0f, prediction.CorrectionWorld().y);
+        }
+      }
+    }
+  }
+
+  TEST_METHOD(ACommandIsPredictedForTheTickTheServerWillApplyIt)
+  {
+    // The snapshot of tick 500 had applied command 40: command 43 is applied three ticks later.
+    Assert::AreEqual(503u, Game::PredictedServerTick(500u, 40u, 43u));
+    Assert::AreEqual(500u, Game::PredictedServerTick(500u, 40u, 40u));
   }
 };
 

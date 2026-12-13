@@ -1,6 +1,7 @@
 // The authoritative simulation of the sector: the server that owns every ship (ADR-006, ADR-010, ADR-011, ADR-012).
 #pragma once
 
+#include "BeltSimulation.h"
 #include "Combat.h"
 #include "CombatTuning.h"
 #include "ConnectionTable.h"
@@ -28,7 +29,8 @@ namespace Game
 /// queued and applied one a tick, in order; every SNAPSHOT_INTERVAL_TICKS the player is sent a WorldSnapshot of what their
 /// side's sensors reach. Drones are flown by orders, through the same commands. Shots and rams do damage under the zone
 /// rule, and nobody inside a safe zone damages or is damaged; a ship with no hull left is destroyed and comes back after a while by FTL jump. Nothing here knows whether a
-/// connection is in memory or on a network, or that a renderer exists.
+/// connection is in memory or on a network, or that a renderer exists. The sector's asteroid belt drifts past, blocking ships
+/// and shots, and every player is sent all of it (ADR-023).
 class FlightServer
 {
 public:
@@ -49,7 +51,8 @@ public:
   /// move the shots already in flight, give each ship its next command, step it and fire its gun if asked and ready,
   /// resolve rams, recharge shields, remove what was destroyed, and pass on what happened to every player whose side
   /// senses it. On a snapshot tick, send each player theirs. A connection that sends something malformed is closed, and
-  /// a closed connection's ship leaves the sector.
+  /// a closed connection's ship leaves the sector. The belt is brought to the tick first, and what happened to it goes to
+  /// every player.
   void Tick();
 
   [[nodiscard]] std::size_t ShipCount() const noexcept
@@ -60,6 +63,17 @@ public:
   [[nodiscard]] std::uint32_t CurrentTick() const noexcept
   {
     return m_tick;
+  }
+
+  /// The sector's belt: what it holds, mining it (BeltSimulation::Mine) and saving and restoring it. What is done to it
+  /// between ticks goes to every player with the next tick's events.
+  [[nodiscard]] BeltSimulation& Belt() noexcept
+  {
+    return m_belt;
+  }
+  [[nodiscard]] const BeltSimulation& Belt() const noexcept
+  {
+    return m_belt;
   }
 
 private:
@@ -112,6 +126,8 @@ private:
     ShipCommand command;                                 // the one applied last, repeated while the queue is empty
     std::vector<EntityId> sensed;                        // the ships in the last snapshot, for the sensors' hysteresis
     SectorEvents events;                                 // what this player's side sensed since the last snapshot
+    BeltEvents beltEvents;                               // what happened to the belt since the last snapshot
+    bool beltSent = false;                               // the whole belt went in a snapshot; from then on only what changes
   };
 
   void ReadCommands();
@@ -143,6 +159,10 @@ private:
   /// What _faction's ships reach: the same for every pilot of the side. Nothing for a faction with no ship.
   [[nodiscard]] const SensorCoverage& CoverageOf(Faction _faction) const noexcept;
   void PassOn();
+  /// Hands what happened to the belt this tick to every player: the belt is the sector's map, and every player knows it.
+  void PassOnBelt();
+  /// The belt's rocks where they are this tick, for the ships and shots among them.
+  [[nodiscard]] RockScene Rocks() const noexcept;
   void SendSnapshots();
 
   Neuron::ConnectionTable m_connections;
@@ -153,6 +173,7 @@ private:
   LaserShots m_shots;
   SectorEvents m_events; // this tick's, and any from between ticks (a player joining)
   SafeZones m_safeZones;
+  BeltSimulation m_belt;
   std::vector<FactionCoverage> m_coverage; // valid while !m_coverageStale
   bool m_coverageStale = true;
   ZoneKind m_zone = ZoneKind::PvP;

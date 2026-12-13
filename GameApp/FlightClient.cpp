@@ -32,6 +32,7 @@ bool FlightClient::Receive(WorldSnapshot& _outSnapshot)
     return false;
   }
   std::erase_if(m_unapplied, [&](const ShipCommand& _command) { return _command.sequence <= _outSnapshot.lastAppliedSequence; });
+  ApplyRockRecords(_outSnapshot, m_rocks);
   return true;
 }
 

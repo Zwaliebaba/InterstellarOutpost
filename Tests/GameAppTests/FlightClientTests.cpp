@@ -77,6 +77,32 @@ public:
     Assert::IsTrue(client.UnappliedCommands().empty());
   }
 
+  TEST_METHOD(TheClientKeepsTheBeltFromTheSnapshotsRockRecords)
+  {
+    Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();
+    Game::FlightClient client(std::move(pair.client));
+    Assert::IsTrue(client.Rocks().empty());
+
+    Game::WorldSnapshot whole;
+    whole.tick = 3;
+    whole.rocksEntered = {{{1u, Game::RockSize::Large, 300, 0u, {33.0f, -3.0f}}}, {{2u, Game::RockSize::Small, 40, 0u, {34.0f, -1.0f}}}};
+    Game::WorldSnapshot changes;
+    changes.tick = 6;
+    changes.rocksChanged = {{1u, Game::RockSize::Medium, 120}};
+    changes.rocksGone = {{2u}};
+    Assert::IsTrue(pair.server->Send(Game::Encode(whole)));
+    Assert::IsTrue(pair.server->Send(Game::Encode(changes)));
+
+    Game::WorldSnapshot arrived;
+    Assert::IsTrue(client.Receive(arrived));
+    Assert::AreEqual(std::size_t{2}, client.Rocks().size());
+    Assert::IsTrue(client.Receive(arrived));
+    Assert::AreEqual(std::size_t{1}, client.Rocks().size());
+    Assert::AreEqual(1u, client.Rocks()[0].id);
+    Assert::IsTrue(client.Rocks()[0].size == Game::RockSize::Medium);
+    Assert::AreEqual(120, client.Rocks()[0].oreLeft);
+  }
+
   TEST_METHOD(AMalformedSnapshotClosesTheConnection)
   {
     Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();

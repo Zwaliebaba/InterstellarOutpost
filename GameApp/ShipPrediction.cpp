@@ -15,11 +15,11 @@ ShipPrediction::ShipPrediction(const ShipFlightState& _state, int _laserCooldown
 {
 }
 
-bool ShipPrediction::Step(const ShipCommand& _command, std::span<const Neuron::WorldRect> _obstaclesWorld) noexcept
+bool ShipPrediction::Step(const ShipCommand& _command, std::span<const Neuron::WorldRect> _obstaclesWorld, const RockScene& _rocks) noexcept
 {
   m_previousPositionWorld = m_state.positionWorld;
   ShipFlight flight(m_state);
-  flight.Step(_command.throttle, _command.turn, _obstaclesWorld);
+  flight.Step(_command.throttle, _command.turn, _obstaclesWorld, _rocks);
   m_state = flight.State();
 
   m_laserCooldownTicks = std::max(0, m_laserCooldownTicks - 1);
@@ -32,16 +32,18 @@ bool ShipPrediction::Step(const ShipCommand& _command, std::span<const Neuron::W
 }
 
 void ShipPrediction::Reconcile(const ShipFlightState& _serverState, int _serverCooldownTicks, std::span<const ShipCommand> _unapplied,
-                               std::span<const Neuron::WorldRect> _obstaclesWorld) noexcept
+                               std::span<const Neuron::WorldRect> _obstaclesWorld, std::span<const Rock> _rocks,
+                               std::uint32_t _serverTick) noexcept
 {
   const Neuron::WorldVector predictedWorld = m_state.positionWorld;
   const Neuron::WorldVector previousWorld = m_previousPositionWorld;
 
   m_state = _serverState;
   m_laserCooldownTicks = _serverCooldownTicks;
+  std::uint32_t tick = _serverTick;
   for (const ShipCommand& command : _unapplied)
   {
-    static_cast<void>(Step(command, _obstaclesWorld));
+    static_cast<void>(Step(command, _obstaclesWorld, {_rocks, ++tick}));
   }
 
   // The ship is drawn between the last two ticks; both move by the correction, and the offset takes it back.
