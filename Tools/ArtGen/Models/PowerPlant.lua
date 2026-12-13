@@ -5,6 +5,8 @@
 -- and an amber side window. Red beacon masts on two deck corners.
 local model = {
   mode = "station", a = 2, b = 2, up = 24, frames = 1, duration = 0.1, seams = true,
+  -- Where damage strikes, in order (Design/StationStates.md): the low block's two front faces, the tall block's front, the low roof and the tall block's cap.
+  breaches = {{29, 12, 8}, {22, 20, 6}, {10, 19, 12}, {22, 10, 13}, {9, 9, 22}},
   parts = function()
     local R = 1
     local t = {

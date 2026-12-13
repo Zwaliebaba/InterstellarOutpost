@@ -57,6 +57,9 @@
     <ClInclude Include="StationField.h">
       <Filter>Sector</Filter>
     </ClInclude>
+    <ClInclude Include="StationState.h">
+      <Filter>Sector</Filter>
+    </ClInclude>
     <ClInclude Include="pch.h">
       <Filter>Build</Filter>
     </ClInclude>
@@ -84,6 +87,9 @@
       <Filter>Flight</Filter>
     </ClCompile>
     <ClCompile Include="StationField.cpp">
+      <Filter>Sector</Filter>
+    </ClCompile>
+    <ClCompile Include="StationState.cpp">
       <Filter>Sector</Filter>
     </ClCompile>
     <ClCompile Include="pch.cpp">

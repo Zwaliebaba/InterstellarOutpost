@@ -85,11 +85,64 @@ for px = x0, x0 + w - 1 do
   end
 end
 
--- 3. The deck goes just above BG; ground layers go.
+-- 3. A building with states (Design/StationStates.md) gets its deck in three kinds: lit, with the running lights off
+-- (Dark, the fourth and fifth damaged stages, and the first half of PowerUp), and torn (Destroyed): lights off, the front
+-- corner broken away down to girder stubs, and the plating scorched.
+local function hash(x, y, s)
+  local n = (x * 374761393 + y * 668265263 + s * 1274126177) % 4294967296
+  n = ((n ~ (n >> 13)) * 1274126177) % 4294967296
+  return ((n ~ (n >> 16)) % 10000) / 10000
+end
+local AMBERS = {[AMBER_LIT] = true, [AMBER_SHADE] = true, [AMBER_RIM] = true}
+local unlit = deck:clone()
+for py = 0, H - 1 do for px = 0, W - 1 do
+  local v = unlit:getPixel(px, py)
+  if AMBERS[v] then
+    if topMask[py * W + px] then unlit:drawPixel(px, py, RIM)
+    else unlit:drawPixel(px, py, px < bottomX and SIDE_LEFT or SIDE_RIGHT) end
+  end
+end end
+local torn = unlit:clone()
+do
+  local fx, fy = cx + 16 * (a - b), y0 + 8 * (a + b)   -- the front corner
+  local reach = 0.4 * (a + b) / 2                      -- how far the tear reaches in from it, in tiles
+  local function inset(px, py)                          -- tiles in from the front corner, for a pixel on the top face
+    local dx, dy = px + 0.5 - cx, py + 0.5 - y0
+    local u, v = dy / 16 + dx / 32, dy / 16 - dx / 32
+    return (a - u) + (b - v)
+  end
+  for py = 0, H - 1 do for px = 0, W - 1 do
+    if app.pixelColor.rgbaA(torn:getPixel(px, py)) > 0 then
+      local ty = topMask[py * W + px] and py or bottomOf[px]
+      if ty then
+        local edge = reach * (0.6 + 0.8 * hash(px // 3, 0, 5))
+        local d = inset(px, ty)
+        if d < edge then
+          torn:drawPixel(px, py, 0)
+        elseif topMask[py * W + px] and d < edge + 0.12 then
+          torn:drawPixel(px, py, (px % 4 == 0) and RIM or SIDE_LOW)   -- the broken edge, with girder stubs
+        elseif topMask[py * W + px] and hash(px // 2, py // 2, 9) > 0.7 then
+          torn:drawPixel(px, py, SIDE_LEFT)                           -- scorch
+        end
+      end
+    end
+  end end
+end
+local kinds = {}
+for _, tag in ipairs(spr.tags) do
+  local first, last = tag.fromFrame.frameNumber, tag.toFrame.frameNumber
+  for f = first, last do
+    if tag.name == "Destroyed" then kinds[f] = torn
+    elseif tag.name == "Dark" or tag.name == "Damaged4" or tag.name == "Damaged5" then kinds[f] = unlit
+    elseif tag.name == "PowerUp" and (f - first) < (last - first + 1) / 2 then kinds[f] = unlit end
+  end
+end
+
+-- 4. The deck goes just above BG; ground layers go.
 local deckLayer = spr:newLayer()
 deckLayer.name = "Deck"
 deckLayer.stackIndex = 2
-for _, fr in ipairs(spr.frames) do spr:newCel(deckLayer, fr.frameNumber, deck, Point(0, 0)) end
+for _, fr in ipairs(spr.frames) do spr:newCel(deckLayer, fr.frameNumber, kinds[fr.frameNumber] or deck, Point(0, 0)) end
 for n in (P["delete"] or ""):gmatch("[^,]+") do
   local found
   for _, l in ipairs(spr.layers) do if l.name == n then found = l end end
@@ -97,7 +150,7 @@ for n in (P["delete"] or ""):gmatch("[^,]+") do
   spr:deleteLayer(found)
 end
 
--- 4. Shadows cast on the old ground are kept only where they fall on the deck's top, recoloured.
+-- 5. Shadows cast on the old ground are kept only where they fall on the deck's top, recoloured.
 local recolor = {}
 for pair in (P["recolor"] or ""):gmatch("[^,]+") do
   local from, to = pair:match("(#%x+)>(#%x+)")
@@ -123,7 +176,7 @@ for n in (P["clip"] or ""):gmatch("[^,]+") do
   end
 end
 
--- 5. The footprint is the deck's top face, renamed to the deck's size.
+-- 6. The footprint is the deck's top face, renamed to the deck's size.
 local found = false
 for _, s in ipairs(spr.slices) do
   if s.name:match("^Footprint_") then

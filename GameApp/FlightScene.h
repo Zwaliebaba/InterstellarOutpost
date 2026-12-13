@@ -22,6 +22,7 @@
 #include "SpritePickMask.h"
 #include "Starfield.h"
 #include "StationField.h"
+#include "StationState.h"
 #include "ViewLayout.h"
 
 #include <algorithm>
@@ -100,7 +101,16 @@ public:
   /// Starbase under the cursor, and flashes the order's marker there. Returns the orders, for the client to send.
   [[nodiscard]] std::vector<OrderRequest> Click(Neuron::MouseButton _button, Neuron::PixelPoint _cursorWindowPixels, bool _shift);
 
+  /// Shows _state on the station at _index in STATION_PLACEMENTS from now on (Design/StationStates.md §2): a worse stage plays
+  /// a small explosion at its newest breach, destruction the large one, and power coming on to an intact station its PowerUp.
+  /// Nothing sets it but F10 yet: the server will, once it holds the stations' states.
+  void SetStationState(std::size_t _index, StationState _state);
+
 #if defined(_DEBUG)
+  /// F10 steps every station through its states, to see the art, in a Debug build only: On, Dark, powering up, the five
+  /// damaged stages, Destroyed, and back to On.
+  void StepStationStatesForReview();
+
   /// F9's shot diagnostics, in a Debug build only (Design/MVP-Combat.md §6). The scene records the own shots into them from each
   /// snapshot and draws them over the world and under the HUD; the executable turns them on and off, hands them the server's
   /// hitboxes and reads their counts for the window title.
@@ -116,6 +126,12 @@ private:
     StationPlacement placement;
     Neuron::SpriteAsset asset;
     Neuron::PixelPoint topCornerPixels; // the footprint's top corner on the canvas
+    StationState state;
+    std::uint64_t changedMs = 0;                 // when the state last changed, on the render clock
+    std::optional<std::uint64_t> powerUpStartMs; // while its PowerUp plays
+    std::optional<std::uint64_t> blastStartMs;   // while the explosion of its latest damage plays
+    bool blastLarge = false;                     // the large explosion of its destruction, not a stage's small one
+    std::size_t blastBreach = 0;                 // where a stage's explosion plays
   };
 
   /// Another ship the sensors reach, as the delayed clock has it this frame.
@@ -206,6 +222,13 @@ private:
   Neuron::SpritePickMask m_minerPickMask;
   Neuron::SpriteAsset m_damageAsset;
   Neuron::SpriteAsset m_debrisAsset;
+  Neuron::SpriteAsset m_stationDamageAsset;      // the stations' breaches (StationStates.md §3)
+  Neuron::SpriteAsset m_stationDamageSmallAsset; // and on 1 x 1 buildings
+  Neuron::SpriteAsset m_stationBlastAsset;       // a stage's explosion
+  Neuron::SpriteAsset m_stationWreckBlastAsset;  // a station's destruction
+#if defined(_DEBUG)
+  std::size_t m_reviewStep = 0; // F10's place in its walk through the states
+#endif
   std::array<SizedEffects, SHIP_CLASSES.size()> m_sizedEffects; // by ShipClass
   std::vector<OtherShip> m_others;                              // in the order they were first drawn
   ShipEngineAnimation m_shipAnimation;

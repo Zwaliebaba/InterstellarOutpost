@@ -390,6 +390,7 @@ int Run(HINSTANCE _instance)
 #if defined(_DEBUG)
   std::uint64_t droppedOrdersLogged = 0;
   bool diagnosticsKeyWasDown = false;
+  bool reviewKeyWasDown = false;
   std::wstring shownTitle = TITLE;
 #endif
   Neuron::TickClock clock(static_cast<double>(Game::TICK_SECONDS), MAX_FRAME_SECONDS);
@@ -460,6 +461,13 @@ int Run(HINSTANCE _instance)
       scene.Diagnostics().Toggle();
     }
     diagnosticsKeyWasDown = diagnosticsKeyDown;
+    // F10 steps every station through its states, to see their art (Design/StationStates.md).
+    const bool reviewKeyDown = keyboard.IsDown(VK_F10);
+    if (reviewKeyDown && !reviewKeyWasDown)
+    {
+      scene.StepStationStatesForReview();
+    }
+    reviewKeyWasDown = reviewKeyDown;
 #endif
 
     // The clicks since the last frame, on what the last frame drew: the HUD's first, then selection and orders (ADR-029). The

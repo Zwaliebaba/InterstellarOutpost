@@ -4,6 +4,8 @@ local S = ...
 local rb, slots = S.rb, S.slots
 local model = {
   mode = "station", a = 1, b = 1, up = 22, frames = 1, duration = 0.1,
+  -- Where damage strikes, in order (Design/StationStates.md): the two front faces, the top block's roof, the roof and the top block's side.
+  breaches = {{13.5, 8, 3}, {8, 13.5, 3}, {8, 8, 9}, {11, 11, 6}, {10, 8, 7.5}},
   parts = function()
     return {
       {"box", 2.5, 13.5, 2.5, 13.5, 0, 6, "station"},
