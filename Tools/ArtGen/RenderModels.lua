@@ -209,7 +209,35 @@ local function hitRBox(p, R)
     if t < p[6] - 0.5 then return nil end
   end
 end
-local HIT = {rbox = hitRBox, box = hitBox, cylf = hitCylF, cylz = hitCylZ, sphere = hitSphere, rod = hitRod, dish = hitDish}
+local function hitRingZ(p, R)  -- a flat ring round a vertical axis at (f, r): inner and outer radius, from z0 to z1
+  local fc, rc, ri, ro, z0, z1 = p[2], p[3], p[4], p[5], p[6], p[7]
+  local best, bn, bp
+  local function consider(t, n)
+    if t >= z0 - 1e-6 and t <= z1 + 1e-6 and (not best or t > best) then
+      best, bn, bp = t, n, {R.Qf + t * R.Df, R.Qr + t * R.Dr, t}
+    end
+  end
+  local f, r = R.Qf + z1 * R.Df, R.Qr + z1 * R.Dr
+  local d2 = (f - fc) ^ 2 + (r - rc) ^ 2
+  if d2 >= ri * ri and d2 <= ro * ro then consider(z1, {0, 0, 1}) end
+  local a = R.Df ^ 2 + R.Dr ^ 2
+  if a > 1e-9 then
+    local b = 2 * (R.Df * (R.Qf - fc) + R.Dr * (R.Qr - rc))
+    -- The outer wall's near side, and the inner wall's far side, seen through the hole.
+    for _, w in ipairs({{ro, 1}, {ri, -1}}) do
+      local rad, side = w[1], w[2]
+      local c = (R.Qf - fc) ^ 2 + (R.Qr - rc) ^ 2 - rad * rad
+      local disc = b * b - 4 * a * c
+      if disc >= 0 then
+        local t = (-b + side * math.sqrt(disc)) / (2 * a)
+        local ff, rr = R.Qf + t * R.Df, R.Qr + t * R.Dr
+        consider(t, {side * (ff - fc) / rad, side * (rr - rc) / rad, 0})
+      end
+    end
+  end
+  return best, bn, bp
+end
+local HIT = {rbox = hitRBox, box = hitBox, cylf = hitCylF, cylz = hitCylZ, sphere = hitSphere, rod = hitRod, dish = hitDish, ringz = hitRingZ}
 
 -- Renders one facing: colour, depth and part per pixel.
 local function render(F, parts)

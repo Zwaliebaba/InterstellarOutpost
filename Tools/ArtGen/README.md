@@ -34,6 +34,7 @@ position and colour ramp:
 - `sphere`
 - `rod`
 - `dish`, a paraboloid on any axis
+- `ringz`, a flat upright ring, such as the Starbase's
 
 For every pixel, the renderer casts the isometric ray (screen x = X − Y, screen y = (X + Y) / 2 − Z) into the shapes.
 It shades the nearest hit by its surface normal into five-step ramps: underside, shade side, lit side, top
@@ -62,7 +63,6 @@ To change a ship, edit its model and run `Generate.py ships`. Lengths follow the
 |---|---|
 | `Iso.lua` | Library: isometric boxes, face rectangles and lines, and a new sprite with its `BG` layer. |
 | `Rock.lua` | Library: procedural asteroids and the planet. |
-| `Starbase.lua` | `Orbital-Starbase`, before its deck and beacons. |
 | `MiningRig.lua`, `Solarfield.lua`, `Environment.lua` | The mining rig, the solar field, the asteroids and the planet. |
 | `StationStates.lua` | The `Structure-Scaffold-*` and `Structure-Wreck-*` decks. |
 | `StationDamage.lua` | `Effect-StationDamage`. |
