@@ -412,8 +412,8 @@ void AssertFrameIsTheSnapshot(const Game::FlightServer& _server, const Game::Sec
 struct ChaseOutcome
 {
   Game::ShotEnded ended;
-  int rewindTicks = 0; // what RewindTicks makes of the command's view tick
-  std::map<std::uint32_t, Game::HullPose> targetAt;
+  int rewindTicks = 0;                  // what RewindTicks makes of the command's view tick
+  std::vector<Game::HullPose> targetAt; // by tick: a vector, whose move cannot throw, where MSVC's std::map may
 };
 
 /// The owner's case (ADR-033): one player's Frigate flies straight away from another's at full throttle, from 4 tiles ahead
@@ -433,6 +433,10 @@ template <typename ViewTickOf> [[nodiscard]] ChaseOutcome FireAfterAShipFlyingAw
     for (const Game::SectorSnapshot& snapshot : target.Drain())
     {
       targetId = snapshot.ownShipId;
+      if (outcome.targetAt.size() <= snapshot.tick)
+      {
+        outcome.targetAt.resize(snapshot.tick + 1);
+      }
       outcome.targetAt[snapshot.tick] = {snapshot.ownShip.positionWorld, snapshot.ownShip.facing};
     }
   };
