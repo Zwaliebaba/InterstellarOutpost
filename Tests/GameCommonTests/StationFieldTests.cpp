@@ -2,6 +2,9 @@
 
 #include "StationField.h"
 
+#include <string_view>
+#include <vector>
+
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
 namespace GameCommonTests
@@ -40,6 +43,26 @@ public:
       five = five || placement.sizeXTiles == 5;
     }
     Assert::IsTrue(one && two && five);
+  }
+
+  TEST_METHOD(EveryStationStartsDarkAndTwoAreColdWrecks)
+  {
+    // The claim's ruins (Design/Story.md §3): the Spacestation and the Depot wrecked, every other station dark, the Starbase too
+    // until its player lights it.
+    std::vector<std::string_view> wrecks;
+    for (const Game::StationPlacement& placement : Game::STATION_PLACEMENTS)
+    {
+      Assert::IsFalse(placement.startState.powered);
+      if (placement.startState == Game::RUIN_WRECK)
+      {
+        wrecks.push_back(placement.spritePath);
+      }
+      else
+      {
+        Assert::IsTrue(placement.startState == Game::RUIN_DARK);
+      }
+    }
+    Assert::IsTrue(wrecks == std::vector<std::string_view>{"Orbitals/Orbital-Depot", "Orbitals/Orbital-Spacestation"});
   }
 };
 

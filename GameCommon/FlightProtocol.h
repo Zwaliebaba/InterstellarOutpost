@@ -22,7 +22,7 @@ namespace Game
 
 /// The protocol this build speaks, sent in Hello. A server closes a connection whose Hello names another, so a client and a
 /// server built from different records never misread each other. Raised by one whenever a record changes.
-inline constexpr std::uint32_t FLIGHT_PROTOCOL_VERSION = 4;
+inline constexpr std::uint32_t FLIGHT_PROTOCOL_VERSION = 5;
 
 /// A ship, or anything else the server simulates. Allocated in order and never reused while the server runs.
 using EntityId = std::uint32_t;
@@ -227,11 +227,15 @@ struct Stockpile
   std::uint32_t ore = 0;
 };
 
-/// Server to client, to one player: the goal of the tutorial story they are on (Design/Story.md §4; ADR-035). Sent once after
-/// their Hello and again whenever it changes, after that tick's snapshot. A player without the tutorial is sent Done.
+/// Server to client, to one player: the goal of the tutorial story they are on (Design/Story.md §4; ADR-035), and whether
+/// their Starbase is lit (Story.md §3; ADR-037). Sent once after their Hello and again whenever either changes, after that
+/// tick's snapshot. A player without the tutorial is sent Done, lit.
 struct StoryStatus
 {
   StoryStep step = StoryStep::Done;
+  bool starbaseLit = true;
+
+  friend bool operator==(const StoryStatus&, const StoryStatus&) = default;
 };
 
 /// Client to server: the player's answer to the Steward's offer to skip the tutorial. The server takes it on Contact only and

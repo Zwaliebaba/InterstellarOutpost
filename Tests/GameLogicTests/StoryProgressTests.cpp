@@ -154,6 +154,23 @@ public:
     Assert::IsFalse(story.IsNewcomer());
   }
 
+  TEST_METHOD(TheStarbaseLightsOnTheFirstDeliveryOrOnDone)
+  {
+    // Dark through the tutorial, lit by the first delivery whatever the goal, by a skip, and for a player without the tutorial.
+    Game::StoryProgress delivered = Game::StoryProgress::Tutorial();
+    Assert::IsFalse(delivered.StarbaseLit());
+    delivered.NoteSentryDestroyed();
+    Assert::IsFalse(delivered.StarbaseLit());
+    delivered.NoteDelivery();
+    Assert::IsTrue(delivered.StarbaseLit());
+    Assert::IsTrue(delivered.Step() == Game::StoryStep::Contact);
+
+    Game::StoryProgress skipped = Game::StoryProgress::Tutorial();
+    Assert::IsTrue(skipped.Choose(Game::StoryChoice::Skip));
+    Assert::IsTrue(skipped.StarbaseLit());
+    Assert::IsTrue(Game::StoryProgress().StarbaseLit());
+  }
+
   TEST_METHOD(OnDoneNothingIsNoted)
   {
     Game::StoryProgress story;

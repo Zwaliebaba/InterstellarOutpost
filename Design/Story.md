@@ -92,7 +92,7 @@ A fresh wreck smoulders, which fits a wreck from today's fight but not one thirt
 2. A **dark state** for each of the eleven ruins that stay. A layer or a tag, not a second file per station; the bake convention is the ADR's to decide.
 3. The **Destroyed** states of the Spacestation and the Depot ([`StationStates.md`](StationStates.md)), shown cold.
 
-*All three were drawn on 2026-12-13* ([ADR-034](ADR/ADR-034-station-state-sprites.md)): every building has `Dark` and `Destroyed` tags, and the Starbase has a `PowerUp` and a two-frame `Dark` with its beacon blinking. The game does not yet set a station dark or destroyed: that waits on the server's station state (`StationStates.md` §5).
+*All three were drawn on 2026-12-13* ([ADR-034](ADR/ADR-034-station-state-sprites.md)): every building has `Dark` and `Destroyed` tags, and the Starbase has a `PowerUp` and a two-frame `Dark` with its beacon blinking. The game shows them from the start: the ruins and the two wrecks from the placement table, and the Starbase dark until the server says it is lit ([ADR-037](ADR/ADR-037-tutorial-scene.md)).
 
 ---
 
@@ -221,8 +221,8 @@ These are the arc's direction, not decisions. Each waits on something open in `D
 In the order it can be built. Each piece that is an engineering decision gets its ADR in the commit that builds it (AGENTS.md §6).
 
 1. **Art** (§3): the dark Starbase and its light-up, the ruins' dark states and the cold wrecks. It doesn't depend on any code.
-2. **The scene**: the field as a claim template placed at an offset, so a second claim can be stamped beside the first; the ruins drawn dark, the two wreck swaps in the placement table, `STORY_ARRIVAL_WORLD` on first arrival, and the Starbase's lit state per player.
-3. **Story state on the server**: the step, the triggers in §4, skip, and persistence in the universe store. *Built* ([ADR-035](ADR/ADR-035-story-state-on-the-server.md)), with newcomer protection and the step on the wire; the Starbase lighting up waits on the server's station state.
+2. **The scene**: the field as a claim template placed at an offset, so a second claim can be stamped beside the first; the ruins drawn dark, the two wreck swaps in the placement table, `STORY_ARRIVAL_WORLD` on first arrival, and the Starbase's lit state per player. *Built* ([ADR-037](ADR/ADR-037-tutorial-scene.md)) except the claim template, which the owner deferred (2026-12-13) until a second claim is needed; not yet run on the owner's machine.
+3. **Story state on the server**: the step, the triggers in §4, skip, and persistence in the universe store. *Built* ([ADR-035](ADR/ADR-035-story-state-on-the-server.md)), with newcomer protection and the step on the wire; the Starbase's light goes with the step (ADR-037).
 4. **The objectives and comms panels** in the HUD, with the skip choice as their one clickable control. *Built* ([ADR-036](ADR/ADR-036-story-panels.md)); not yet run on the owner's machine.
 5. **The text**: the lines of §4, kept in one table. *Built* as `GameApp/StoryText.cpp`, a C++ table with nothing but the text in it, rather than a file read at run time: a line is edited there and the game rebuilt (ADR-036, decision 1).
 

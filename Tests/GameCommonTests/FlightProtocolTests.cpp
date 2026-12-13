@@ -361,24 +361,29 @@ public:
 
   TEST_METHOD(AStoryStatusRoundTripsAndIsStrict)
   {
-    const std::vector<std::byte> bytes = Game::Encode(Game::StoryStatus{Game::StoryStep::DeliverOre});
-    Assert::AreEqual(std::size_t{1 + 1}, bytes.size()); // kind, step
+    const std::vector<std::byte> bytes = Game::Encode(Game::StoryStatus{Game::StoryStep::DeliverOre, false});
+    Assert::AreEqual(std::size_t{1 + 1 + 1}, bytes.size()); // kind, step, lit
     Game::StoryStatus received;
     Assert::IsTrue(Game::Decode(bytes, received));
-    Assert::IsTrue(received.step == Game::StoryStep::DeliverOre);
-    Assert::IsTrue(Game::Decode(Game::Encode(Game::StoryStatus{Game::StoryStep::Done}), received));
-    Assert::IsTrue(received.step == Game::StoryStep::Done);
+    Assert::IsTrue(received == Game::StoryStatus{Game::StoryStep::DeliverOre, false});
+    Assert::IsTrue(Game::Decode(Game::Encode(Game::StoryStatus{Game::StoryStep::Done, true}), received));
+    Assert::IsTrue(received == Game::StoryStatus{Game::StoryStep::Done, true});
+    Assert::IsTrue(Game::Decode(Game::Encode(Game::StoryStatus{Game::StoryStep::SendMiner, true}), received));
+    Assert::IsTrue(received == Game::StoryStatus{Game::StoryStep::SendMiner, true}); // lit by a delivery ahead of chapter 3
 
-    Game::StoryStatus untouched{Game::StoryStep::Contact};
+    Game::StoryStatus untouched{Game::StoryStep::Contact, false};
     std::vector<std::byte> pastDone = bytes;
     pastDone[1] = std::byte{9};
     Assert::IsFalse(Game::Decode(pastDone, untouched));
+    std::vector<std::byte> notABool = bytes;
+    notABool[2] = std::byte{2};
+    Assert::IsFalse(Game::Decode(notABool, untouched));
     Assert::IsFalse(Game::Decode(std::vector<std::byte>(bytes.begin(), bytes.end() - 1), untouched));
     std::vector<std::byte> longer = bytes;
     longer.push_back(std::byte{0});
     Assert::IsFalse(Game::Decode(longer, untouched));
     Assert::IsFalse(Game::Decode(Game::Encode(Game::StoryRequest{}), untouched));
-    Assert::IsTrue(untouched.step == Game::StoryStep::Contact);
+    Assert::IsTrue(untouched == Game::StoryStatus{Game::StoryStep::Contact, false});
   }
 
   TEST_METHOD(AStoryRequestRoundTripsAndIsStrict)

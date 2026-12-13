@@ -125,7 +125,7 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 
 ### Story
 
-The story is also the tutorial. Design in [`Story.md`](Story.md); the server's story state is built ([ADR-035](ADR/ADR-035-story-state-on-the-server.md)), and so are the objectives and comms panels with the story's text ([ADR-036](ADR/ADR-036-story-panels.md)).
+The story is also the tutorial. Design in [`Story.md`](Story.md); the server's story state is built ([ADR-035](ADR/ADR-035-story-state-on-the-server.md)), and so are the objectives and comms panels with the story's text ([ADR-036](ADR/ADR-036-story-panels.md)) and the scene of chapters 1 to 3: dark ruins, two wrecks, the dark Starbase that lights up, and the first arrival ([ADR-037](ADR/ADR-037-tutorial-scene.md)).
 
 | Decision | Detail | Decided |
 |---|---|---|

@@ -28,6 +28,7 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -74,8 +75,11 @@ public:
   /// Ships of one faction share their sensors; in PvP every pilot is a target to every other.
   /// A new player starts the tutorial story when _tutorial is set, and is on Done without it; a player the server knows takes up
   /// their own story, whatever _tutorial says (ADR-035).
+  /// A new player's Frigate arrives the first time at _firstArrivalWorld, facing the Starbase, when it is given (Design/Story.md
+  /// §3: STORY_ARRIVAL_WORLD); every later arrival is at _arrivalWorld (ADR-037).
   Neuron::ConnectionId Connect(std::unique_ptr<Neuron::Transport> _transport, Neuron::WorldVector _arrivalWorld = SHIP_START_WORLD,
-                               Faction _faction = PLAYER_FACTION, bool _tutorial = false);
+                               Faction _faction = PLAYER_FACTION, bool _tutorial = false,
+                               std::optional<Neuron::WorldVector> _firstArrivalWorld = std::nullopt);
 
   /// A new drone: an enemy Destroyer at the first point of _patrolWorld, which it patrols round and round. It attacks the
   /// nearest player within DRONE_AGGRO_TILES and returns to its patrol when that player is DRONE_LEASH_TILES from the route.
@@ -213,6 +217,7 @@ private:
     Neuron::WorldVector arrivalWorld;
     Faction faction = PLAYER_FACTION;
     bool tutorial = false;
+    std::optional<Neuron::WorldVector> firstArrivalWorld;
   };
 
   struct Pilot
@@ -234,7 +239,7 @@ private:
     std::uint32_t stockpileOre = 0;
     bool stockpileSent = false; // the stockpile as it is now went to the player; cleared by every delivery
     StoryProgress story;
-    bool storySent = false; // the story's step as it is now went to the player; cleared by every change
+    std::optional<StoryStatus> storySent; // the story's status last sent to the player; nothing before the first
   };
 
   void ReadCommands();
@@ -249,7 +254,9 @@ private:
   void MarkNewcomer(const Pilot& _pilot) noexcept;
   /// Notes what each player's Frigate has done for their story this tick and moves them on through every goal now met.
   void UpdateStory();
-  EntityId ArriveFrigate(Pilot& _pilot);
+  /// _pilot's Frigate arrives at its arrival point, facing SHIP_START_FACING; or at _firstArrivalWorld, when given, facing the
+  /// Starbase.
+  EntityId ArriveFrigate(Pilot& _pilot, std::optional<Neuron::WorldVector> _firstArrivalWorld = std::nullopt);
   EntityId ArriveDrone(Drone& _drone);
   /// _pilot's Frigate comes back as _kept says it was, a new entity, arriving by FTL jump where it is.
   EntityId ReturnFrigate(Pilot& _pilot, const ShipRecord& _kept);
