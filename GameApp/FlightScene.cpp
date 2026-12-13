@@ -461,7 +461,7 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
       Neuron::SpriteInstance instance;
       if (m_damageAsset.FrameInstance(position.frameIndex, pivotPixels - CanvasCenter(damageSheet), instance))
       {
-        instance.rampIndex = _rampIndex; // the damage sits on the hull, in the hull's colours
+        // Smoke and scorch are not hull: some of the smoke's greys sit on hull steps, so the overlay is drawn without a swap.
         drawn.overlays[0] = instance;
       }
     }
