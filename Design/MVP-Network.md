@@ -68,7 +68,7 @@ Each session flies with a `SimulatedPilot` (`GameApp`), driven by a seeded PRNG.
 
 The sessions arrive outside the safe zone, so PvP applies and sessions of any faction fight each other and the drones. **Clustered** puts every session in the player's faction (Navy): one side and one fight, where every session is an observer for every other. **Spread** deals them to eight factions, because the design has eight faction colours and an ally is a ship of the same faction in this slice. With every session in one faction, the shared sensors made every session sense every other at any distance, so a "spread" layout had no locality (ADR-016).
 
-**The measurement run** is `InterstellarOutpost.exe --measure <sessions> <clustered|spread> <loopback|quic> <seconds>`. It opens no window and creates no graphics device. It runs the server's tick as fast as it will go, ignoring the wall clock, for 600 ticks of warm-up and then the given number of seconds' worth of ticks. It then writes one line of figures to standard output and to `measure.csv` beside the executable. Unbounded ticking measures what a tick costs, not whether the server keeps up at 60 Hz. The second question is a division, and §7's table does it.
+**The measurement run** is `InterstellarOutpost.exe --measure <sessions> <clustered|spread> <loopback|quic> <seconds>`. It opens no window and creates no graphics device. It runs the server's tick as fast as it will go, ignoring the wall clock, for 600 ticks of warm-up and then the given number of seconds' worth of ticks. Over QUIC it keeps to 60 ticks a second of wall time instead, because QUIC delivers in real time and an unpaced loop would leave the sessions flying by snapshots seconds old (ADR-019); each session then has its own QUIC connection on 127.0.0.1, pinned as the play build's is. It then writes one line of figures to standard output and to `measure.csv` beside the executable. Unbounded ticking measures what a tick costs, not whether the server keeps up at 60 Hz. The second question is a division, and §7's table does it.
 
 | Figure | How |
 |---|---|
@@ -76,7 +76,7 @@ The sessions arrive outside the safe zone, so PvP applies and sessions of any fa
 | Snapshot bytes per session per second | Bytes passed to `Transport::Send` by the server, divided by sessions and simulated seconds |
 | Ships sensed per snapshot, mean | Counted in the decoded snapshots |
 | Client decode per snapshot, median µs | Timed in the sessions, reported apart from the server |
-| QUIC only: server process CPU, % of one core | `GetProcessTimes` over the run, minus the sessions' own time; MsQuic works on its own threads, which the tick timer does not see |
+| QUIC only: server process CPU, % of one core | `GetProcessTimes` over the measured ticks, minus the wall time of the sessions' ticks on the game thread, per simulated second. MsQuic works on its own threads, which the tick timer does not see; their time, both ends' stack, is counted as the server's, so the figure is an upper bound (ADR-019) |
 
 ---
 

@@ -41,10 +41,13 @@ inline constexpr std::string_view MEASURE_USAGE =
 /// seconds, a layout and a transport, or is followed by anything more.
 [[nodiscard]] std::optional<MeasureOptions> ParseMeasureArguments(std::span<const std::wstring_view> _arguments);
 
-/// Runs the server's tick as fast as it will go with _options.sessions simulated sessions connected, for 600 ticks of
-/// warm-up and then _options.seconds of simulated time, ignoring the wall clock. Writes one line of figures to _out and
-/// appends the same to _csvPath, after a header line if the file is new. Returns 0, 1 when a session disconnected or got
-/// a malformed snapshot or the figures could not be written, and 2 for a transport that is not built yet.
+/// Runs the server's tick with _options.sessions simulated sessions connected, for 600 ticks of warm-up and then
+/// _options.seconds of simulated time: as fast as it will go over the loopback, ignoring the wall clock, and at 60 ticks a
+/// second of wall time over QUIC, whose delivery takes real time. Writes one line of figures to _out and
+/// appends the same to _csvPath, after a header line if the file is new. Over QUIC each session has its own connection to a
+/// listener on 127.0.0.1, pinned to the server's certificate, and the line adds the server's CPU as a share of one core.
+/// Returns 0, 1 when a session disconnected or got a malformed snapshot or the figures could not be written, and 2 when the
+/// transport could not be set up.
 [[nodiscard]] int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std::filesystem::path& _csvPath);
 
 } // namespace Game

@@ -114,3 +114,4 @@ Spread, 200 sessions:
 - **Who counts as an ally for sensors.** Still the whole faction. Computing a faction's coverage once is the same whatever the answer, but a smaller group (a fleet) would make more, smaller coverages, and would cut each snapshot, which is where the remaining server cost and all the bandwidth are. The owner's question, `MVP-Network.md` §6.
 - **The load target and the bandwidth ceiling** (§0), which the owner sets from the Release figures on their machine. The figures above are a Linux container's, over loopback, under load.
 - **Over QUIC** (step 2): this is the loopback only; the stack's own cost is added to the table in §7 when step 2 is merged.
+  *2026-12-13: step 2 merged on top of this; [ADR-019](ADR-019-quic-on-localhost.md) has the QUIC figures for this server, with the server's CPU.*

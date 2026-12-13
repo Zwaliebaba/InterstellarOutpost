@@ -7,16 +7,23 @@
 #include "FlightServer.h"
 #include "FlightTuning.h"
 #include "LoopbackTransport.h"
+#include "QuicApi.h"
+#include "QuicClientTransport.h"
+#include "QuicListener.h"
+#include "QuicServerApi.h"
 #include "SimulatedSession.h"
 #include "TickStatistics.h"
 
 #include <chrono>
+#include <cstddef>
+#include <ctime>
 #include <fstream>
 #include <iomanip>
 #include <memory>
 #include <ostream>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <vector>
 
 namespace Game
@@ -46,6 +53,88 @@ constexpr int SPREAD_FACTION_COUNT = 8;
 
 /// What a frame is, for the figure of how many server ticks fit in one at the 99th percentile.
 constexpr double FRAME_MICROSECONDS = 16667.0;
+
+/// How long the listener is given to hand over a connection whose client has finished its handshake. On 127.0.0.1 it
+/// takes milliseconds; the bound turns a hang into a failed run.
+constexpr std::chrono::seconds ACCEPT_LIMIT{10};
+
+/// The QUIC side of a measurement over QUIC: the server's listener on 127.0.0.1 and the client side the sessions connect
+/// with, pinned to the server's certificate (ADR-019). Made before the server and the sessions, and destroyed after them,
+/// so that MsQuic outlives every connection.
+struct QuicLink
+{
+  std::shared_ptr<Neuron::QuicServerApi> serverApi;
+  std::unique_ptr<Neuron::QuicListener> listener;
+  std::shared_ptr<Neuron::QuicApi> clientApi;
+  std::vector<std::byte> pinnedCertificate;
+};
+
+[[nodiscard]] bool OpenQuic(QuicLink& _outLink, std::string& _outError)
+{
+  _outLink.serverApi = Neuron::QuicServerApi::Open(_outError);
+  if (_outLink.serverApi == nullptr)
+  {
+    return false;
+  }
+  _outLink.listener = Neuron::QuicListener::Start(_outLink.serverApi, 0, _outError);
+  if (_outLink.listener == nullptr)
+  {
+    return false;
+  }
+  _outLink.clientApi = Neuron::QuicApi::Open(_outError);
+  if (_outLink.clientApi == nullptr)
+  {
+    return false;
+  }
+  const std::span<const std::byte> certificate = _outLink.serverApi->CertificateDer();
+  _outLink.pinnedCertificate.assign(certificate.begin(), certificate.end());
+  return true;
+}
+
+/// One session's connection over QUIC: the client connects, and the listener hands the server's end over. Connections are
+/// made one at a time, so the end the listener hands over is this client's.
+[[nodiscard]] bool ConnectQuic(QuicLink& _link, std::unique_ptr<Neuron::Transport>& _outServerEnd,
+                               std::unique_ptr<Neuron::Transport>& _outClientEnd, std::string& _outError)
+{
+  _outClientEnd = Neuron::QuicClientTransport::Connect(_link.clientApi, _link.listener->Port(), _link.pinnedCertificate, _outError);
+  if (_outClientEnd == nullptr)
+  {
+    return false;
+  }
+  const auto deadline = std::chrono::steady_clock::now() + ACCEPT_LIMIT;
+  while (!_link.listener->Accept(_outServerEnd))
+  {
+    if (std::chrono::steady_clock::now() > deadline)
+    {
+      _outError = "the listener did not hand the connection over";
+      return false;
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+  }
+  return true;
+}
+
+/// The CPU time this process has used so far, every thread together, user and kernel, in nanoseconds.
+[[nodiscard]] std::int64_t ProcessCpuNs() noexcept
+{
+#if defined(_WIN32)
+  FILETIME creation{};
+  FILETIME exited{};
+  FILETIME kernel{};
+  FILETIME user{};
+  if (!GetProcessTimes(GetCurrentProcess(), &creation, &exited, &kernel, &user))
+  {
+    return 0;
+  }
+  const auto hundredsOfNs = [](const FILETIME& _time)
+  { return static_cast<std::int64_t>((static_cast<std::uint64_t>(_time.dwHighDateTime) << 32) | _time.dwLowDateTime); };
+  return (hundredsOfNs(kernel) + hundredsOfNs(user)) * 100;
+#else
+  // Outside Windows std::clock is the process's CPU time over all its threads (POSIX). MSVC's is wall time, which is why
+  // Windows asks GetProcessTimes instead.
+  return static_cast<std::int64_t>(static_cast<double>(std::clock()) * 1e9 / static_cast<double>(CLOCKS_PER_SEC));
+#endif
+}
 
 [[nodiscard]] Neuron::WorldRect AreaWorld(MeasureLayout _layout) noexcept
 {
@@ -129,7 +218,7 @@ constexpr double FRAME_MICROSECONDS = 16667.0;
 
 constexpr std::string_view CSV_HEADER =
   "sessions,layout,transport,ticks,tick_p50_us,tick_p99_us,ticks_per_16_7ms_at_p99,snapshot_bytes_per_session_per_s,"
-  "ships_sensed_per_snapshot,client_decode_p50_us";
+  "ships_sensed_per_snapshot,client_decode_p50_us,server_cpu_percent_of_core";
 
 } // namespace
 
@@ -174,9 +263,13 @@ std::optional<MeasureOptions> ParseMeasureArguments(std::span<const std::wstring
 
 int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std::filesystem::path& _csvPath)
 {
-  if (_options.transport == MeasureTransport::Quic)
+  // Over QUIC, MsQuic and the listener come first, so that they are destroyed after every connection.
+  const bool overQuic = _options.transport == MeasureTransport::Quic;
+  QuicLink quic;
+  std::string error;
+  if (overQuic && !OpenQuic(quic, error))
   {
-    _out << "quic transport not built yet\n";
+    _out << "measure failed: QUIC could not start: " << error << "\n";
     return 2;
   }
 
@@ -187,22 +280,38 @@ int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std
     server.AddDrone(route);
   }
 
-  // Every session on its own loopback pair, with the server's end counted. The server owns that end, so these pointers
-  // are read only while every session is still connected: a closed connection is removed from the server.
+  // Every session on its own connection, a loopback pair or QUIC on 127.0.0.1, with the server's end counted. The server
+  // owns that end, so these pointers are read only while every session is still connected: a closed connection is removed
+  // from the server.
   const Neuron::WorldRect areaWorld = AreaWorld(_options.layout);
   std::uint64_t arrivalState = ARRIVAL_SEED;
   std::vector<Neuron::CountingTransport*> serverEnds;
   std::vector<std::unique_ptr<SimulatedSession>> sessions;
   for (int index = 0; index < _options.sessions; ++index)
   {
-    Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();
-    auto counted = std::make_unique<Neuron::CountingTransport>(std::move(pair.server));
+    std::unique_ptr<Neuron::Transport> serverEnd;
+    std::unique_ptr<Neuron::Transport> clientEnd;
+    if (overQuic)
+    {
+      if (!ConnectQuic(quic, serverEnd, clientEnd, error))
+      {
+        _out << "measure failed: session " << index << " could not connect over QUIC: " << error << "\n";
+        return 2;
+      }
+    }
+    else
+    {
+      Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();
+      serverEnd = std::move(pair.server);
+      clientEnd = std::move(pair.client);
+    }
+    auto counted = std::make_unique<Neuron::CountingTransport>(std::move(serverEnd));
     serverEnds.push_back(counted.get());
     const float x = areaWorld.minX + NextUnit(arrivalState) * (areaWorld.maxX - areaWorld.minX);
     const float y = areaWorld.minY + NextUnit(arrivalState) * (areaWorld.maxY - areaWorld.minY);
     server.Connect(std::move(counted), {x, y}, SessionFaction(_options.layout, index));
     sessions.push_back(
-      std::make_unique<SimulatedSession>(std::move(pair.client), PILOT_SEED_BASE + static_cast<std::uint64_t>(index), areaWorld));
+      std::make_unique<SimulatedSession>(std::move(clientEnd), PILOT_SEED_BASE + static_cast<std::uint64_t>(index), areaWorld));
   }
 
   const auto allConnected = [&sessions]
@@ -220,8 +329,20 @@ int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std
   const int measuredTicks = _options.seconds * TICKS_PER_SECOND;
   Neuron::TickStatistics tickNs;
   std::uint64_t bytesBefore = 0;
+  // Over the measured ticks: the process's CPU time, and the time the game thread spent in the sessions' ticks, which is
+  // client work and is taken out of the process's to leave the server's (ADR-016, ADR-019).
+  std::int64_t processCpuBeforeNs = 0;
+  std::int64_t sessionsNs = 0;
+  // Over QUIC the loop keeps to 60 ticks a second of wall time. Unpaced, it runs many times faster than the stack delivers,
+  // so the sessions would fly by snapshots seconds old and the load would not be a fight's. A tick that starts late is not
+  // waited for: the loop catches up, as a server behind its clock would.
+  const auto loopStart = std::chrono::steady_clock::now();
   for (int tick = 0; tick < WARM_UP_TICKS + measuredTicks; ++tick)
   {
+    if (overQuic)
+    {
+      std::this_thread::sleep_until(loopStart + std::chrono::nanoseconds(std::int64_t{tick} * 1'000'000'000 / TICKS_PER_SECOND));
+    }
     if (tick == WARM_UP_TICKS)
     {
       bytesBefore = serverBytesSent();
@@ -229,12 +350,18 @@ int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std
       {
         session->ResetStatistics();
       }
+      processCpuBeforeNs = ProcessCpuNs();
     }
+    const auto sessionsStart = std::chrono::steady_clock::now();
     for (const auto& session : sessions)
     {
       session->Tick();
     }
     const auto start = std::chrono::steady_clock::now();
+    if (tick >= WARM_UP_TICKS)
+    {
+      sessionsNs += std::chrono::duration_cast<std::chrono::nanoseconds>(start - sessionsStart).count();
+    }
     server.Tick();
     const auto stop = std::chrono::steady_clock::now();
     if (tick >= WARM_UP_TICKS)
@@ -248,6 +375,7 @@ int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std
     }
   }
   const std::uint64_t snapshotBytes = serverBytesSent() - bytesBefore;
+  const std::int64_t processCpuNs = ProcessCpuNs() - processCpuBeforeNs;
 
   Neuron::TickStatistics decodeNs;
   std::uint64_t snapshots = 0;
@@ -269,6 +397,11 @@ int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std
     static_cast<double>(snapshotBytes) / static_cast<double>(_options.sessions) / static_cast<double>(_options.seconds);
   const double meanSensed = snapshots == 0 ? 0.0 : static_cast<double>(shipsSensed) / static_cast<double>(snapshots);
   const double decodeP50Us = decodeNs.Median() / 1000.0;
+  // The server's CPU per simulated second, as a share of one core: what it would need to keep up at 60 Hz. Everything the
+  // process did but the sessions' ticks is counted as the server's, MsQuic's threads included, so over QUIC this is an upper
+  // bound (ADR-019). Empty for the loopback, where no other thread works and the tick figures already say it.
+  const double serverCpuSeconds = static_cast<double>(std::max<std::int64_t>(processCpuNs - sessionsNs, 0)) / 1e9;
+  const std::string serverCpuPercent = overQuic ? Fixed(serverCpuSeconds / static_cast<double>(_options.seconds) * 100.0, 1) : "";
 
   const std::string_view layout = LayoutName(_options.layout);
   const std::string_view transport = TransportName(_options.transport);
@@ -276,7 +409,8 @@ int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std
        << " tick_p50_us=" << Fixed(tickP50Us, 1) << " tick_p99_us=" << Fixed(tickP99Us, 1)
        << " ticks_per_16.7ms_at_p99=" << Fixed(ticksPerFramePerP99, 1)
        << " snapshot_bytes_per_session_per_s=" << Fixed(bytesPerSessionPerSecond, 0)
-       << " ships_sensed_per_snapshot=" << Fixed(meanSensed, 1) << " client_decode_p50_us=" << Fixed(decodeP50Us, 1) << "\n";
+       << " ships_sensed_per_snapshot=" << Fixed(meanSensed, 1) << " client_decode_p50_us=" << Fixed(decodeP50Us, 1)
+       << " server_cpu_percent_of_core=" << serverCpuPercent << "\n";
 
   const bool newFile = !std::filesystem::exists(_csvPath);
   std::ofstream csv(_csvPath, std::ios::app);
@@ -291,7 +425,7 @@ int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std
   }
   csv << _options.sessions << "," << layout << "," << transport << "," << measuredTicks << "," << Fixed(tickP50Us, 1) << ","
       << Fixed(tickP99Us, 1) << "," << Fixed(ticksPerFramePerP99, 1) << "," << Fixed(bytesPerSessionPerSecond, 0) << ","
-      << Fixed(meanSensed, 1) << "," << Fixed(decodeP50Us, 1) << "\n";
+      << Fixed(meanSensed, 1) << "," << Fixed(decodeP50Us, 1) << "," << serverCpuPercent << "\n";
   return csv.good() ? 0 : 1;
 }
 
