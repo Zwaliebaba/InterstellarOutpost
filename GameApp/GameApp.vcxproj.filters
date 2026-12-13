@@ -21,6 +21,9 @@
     <ClInclude Include="Camera.h">
       <Filter>Presentation</Filter>
     </ClInclude>
+    <ClInclude Include="FactionColors.h">
+      <Filter>Presentation</Filter>
+    </ClInclude>
     <ClInclude Include="FlightClient.h">
       <Filter>Network</Filter>
     </ClInclude>
@@ -63,6 +66,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Camera.cpp">
+      <Filter>Presentation</Filter>
+    </ClCompile>
+    <ClCompile Include="FactionColors.cpp">
       <Filter>Presentation</Filter>
     </ClCompile>
     <ClCompile Include="FlightClient.cpp">

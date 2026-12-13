@@ -99,6 +99,8 @@ private:
     std::uint64_t startMs = 0; // on the render clock; it was at originWorld then
     std::uint32_t drawId = 0;
     const Neuron::SpriteTag* followTag = nullptr; // in m_debrisAsset: what plays from where this one finished
+    std::uint8_t followRampIndex = 0;             // the ramp that follower is drawn in: the ship's faction's
+    std::uint8_t rampIndex = 0;                   // the ramp this one is drawn in
   };
 
   [[nodiscard]] const Neuron::SpriteAsset& AssetFor(ShipClass _shipClass) const noexcept;
@@ -106,6 +108,9 @@ private:
 
   /// The class of _shipId, for an event: the own ship's, or the delayed timeline's word, or a Frigate if neither knows.
   [[nodiscard]] ShipClass ClassOf(EntityId _shipId) const noexcept;
+
+  /// The rampIndex to draw _shipId's debris in: its faction's, or as drawn if nothing knows the faction.
+  [[nodiscard]] std::uint8_t RampIndexOf(EntityId _shipId) const noexcept;
 
   /// Hands the events the delayed clock reached at _drawTick to the shots, the hits and the other ships' guns.
   void ReleaseEvents(double _drawTick);
@@ -118,10 +123,11 @@ private:
 
   /// Starts _tag of _asset at _positionWorld, drifting at _velocityTilesPerSecond.
   void StartEffect(const Neuron::SpriteAsset& _asset, std::string_view _tag, Neuron::WorldVector _positionWorld,
-                   Neuron::WorldVector _velocityTilesPerSecond = {}, const Neuron::SpriteTag* _followTag = nullptr);
+                   Neuron::WorldVector _velocityTilesPerSecond = {}, const Neuron::SpriteTag* _followTag = nullptr,
+                   std::uint8_t _followRampIndex = 0);
 
-  /// The explosion where a ship of _shipClass was destroyed, and its debris after.
-  void StartDestruction(const ShipDestroyed& _destroyed, ShipClass _shipClass);
+  /// The explosion where a ship of _shipClass was destroyed, and its debris after in the colours of ramp _rampIndex.
+  void StartDestruction(const ShipDestroyed& _destroyed, ShipClass _shipClass, std::uint8_t _rampIndex);
 
   /// The shield round _shipId flashes, if it is drawn.
   void StartShieldHit(EntityId _shipId);
@@ -141,6 +147,7 @@ private:
   bool m_ownShipPresent = true; // false between the own ship's destruction and its return
   std::uint8_t m_ownHullPercent = 100;
   ShipClass m_ownShipClass = ShipClass::Frigate;
+  Faction m_ownFaction = PLAYER_FACTION;
   std::optional<std::uint64_t> m_shieldStartMs; // the shield round the own ship, while a hit on it plays
   std::vector<EntityId> m_ownShipIds;           // every ship the player has flown: their destruction and arrival play at once
   std::vector<EntityId> m_destroyedIds;         // ships destroyed on the delayed clock that the timeline may still hold

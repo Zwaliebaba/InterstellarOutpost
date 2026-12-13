@@ -24,9 +24,11 @@ namespace
 {
 
 // Root parameters, in the order CreateRootSignature declares them.
-constexpr UINT ROOT_CONSTANTS = 0;     // b0: five 32-bit values; each shader reads its own layout
-constexpr UINT ROOT_INSTANCES = 1;     // t0, space0: the frame's SpriteInstance structured buffer
-constexpr UINT ROOT_TEXTURE_TABLE = 2; // t0..t127, space1: the texture table
+constexpr UINT ROOT_CONSTANTS = 0;        // b0: five 32-bit values; each shader reads its own layout
+constexpr UINT ROOT_INSTANCES = 1;        // t0, space0: the frame's SpriteInstance structured buffer
+constexpr UINT ROOT_TEXTURE_TABLE = 2;    // t0..t127, space1: the texture table
+constexpr UINT ROOT_RAMPS = 3;            // b1: the colour ramps, read by the sprite pixel shader
+constexpr UINT64 RAMP_BUFFER_BYTES = 256; // a constant buffer's size is a multiple of 256
 constexpr UINT ROOT_CONSTANT_COUNT = 5;
 
 D3D12_RESOURCE_BARRIER Transition(ID3D12Resource* _resource, D3D12_RESOURCE_STATES _before, D3D12_RESOURCE_STATES _after) noexcept
@@ -207,6 +209,22 @@ bool SpriteRenderer::Create(GraphicsDevice& _device, std::uint32_t _clearColorBg
       return false;
     }
     frame.mappedInstances = static_cast<SpriteInstance*>(mapped);
+
+    const D3D12_RESOURCE_DESC rampDesc = BufferDesc(RAMP_BUFFER_BYTES);
+    result = device->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &rampDesc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
+                                             IID_PPV_ARGS(&frame.rampBuffer));
+    if (FAILED(result))
+    {
+      _outError = "CreateCommittedResource (ramps) failed: " + HresultText(result);
+      return false;
+    }
+    result = frame.rampBuffer->Map(0, &nothingRead, &mapped);
+    if (FAILED(result))
+    {
+      _outError = "Map (ramps) failed: " + HresultText(result);
+      return false;
+    }
+    frame.mappedRamps = static_cast<std::uint32_t*>(mapped);
   }
 
   result = device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, m_frames[0].allocator.Get(), nullptr, IID_PPV_ARGS(&m_commandList));
@@ -222,7 +240,7 @@ bool SpriteRenderer::Create(GraphicsDevice& _device, std::uint32_t _clearColorBg
 
 bool SpriteRenderer::CreateRootSignature(std::string& _outError)
 {
-  std::array<D3D12_ROOT_PARAMETER, 3> parameters{};
+  std::array<D3D12_ROOT_PARAMETER, 4> parameters{};
 
   parameters[ROOT_CONSTANTS].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
   parameters[ROOT_CONSTANTS].Constants.ShaderRegister = 0;
@@ -245,6 +263,11 @@ bool SpriteRenderer::CreateRootSignature(std::string& _outError)
   parameters[ROOT_TEXTURE_TABLE].DescriptorTable.NumDescriptorRanges = 1;
   parameters[ROOT_TEXTURE_TABLE].DescriptorTable.pDescriptorRanges = &textures;
   parameters[ROOT_TEXTURE_TABLE].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+
+  parameters[ROOT_RAMPS].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
+  parameters[ROOT_RAMPS].Descriptor.ShaderRegister = 1;
+  parameters[ROOT_RAMPS].Descriptor.RegisterSpace = 0;
+  parameters[ROOT_RAMPS].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
 
   // One sampler, read by the upscale pass alone, which blends neighbouring art pixels only where they meet on a window
   // pixel (UpscalePS.hlsl, ADR-009). Sprites still read every texel with Load, so no filtering reaches the art itself.
@@ -467,11 +490,26 @@ bool SpriteRenderer::LoadTexture(const DdsTexture& _texture, std::uint32_t& _out
   return true;
 }
 
+void SpriteRenderer::SetColorRamps(const ColorRamp& _source, std::span<const ColorRamp> _replacements) noexcept
+{
+  m_rampConstants.fill(0);
+  std::ranges::copy(_source.stepsRgb, m_rampConstants.begin());
+  m_replacementCount = static_cast<std::uint32_t>(std::min<std::size_t>(_replacements.size(), MAX_REPLACEMENT_RAMPS));
+  for (std::uint32_t index = 0; index < m_replacementCount; ++index)
+  {
+    std::ranges::copy(_replacements[index].stepsRgb, m_rampConstants.begin() + static_cast<std::ptrdiff_t>(RAMP_STEPS * (1 + index)));
+  }
+}
+
 void SpriteRenderer::Draw(const SpriteInstance& _sprite)
 {
   if (m_queued.size() < MAX_SPRITES_PER_FRAME)
   {
-    m_queued.push_back(_sprite);
+    SpriteInstance& queued = m_queued.emplace_back(_sprite);
+    if (queued.rampIndex > m_replacementCount)
+    {
+      queued.rampIndex = 0; // no such ramp: as baked
+    }
   }
 }
 
@@ -492,6 +530,7 @@ bool SpriteRenderer::RenderFrame(SwapChain& _swapChain, std::string& _outError)
   const auto spriteCount = static_cast<UINT>(m_queued.size());
   std::memcpy(frame.mappedInstances, m_queued.data(), m_queued.size() * sizeof(SpriteInstance));
   m_queued.clear();
+  std::memcpy(frame.mappedRamps, m_rampConstants.data(), sizeof(m_rampConstants));
 
   frame.allocator->Reset();
   m_commandList->Reset(frame.allocator.Get(), m_spritePipeline.Get());
@@ -502,6 +541,7 @@ bool SpriteRenderer::RenderFrame(SwapChain& _swapChain, std::string& _outError)
   list->SetGraphicsRootSignature(m_rootSignature.Get());
   list->SetGraphicsRootDescriptorTable(ROOT_TEXTURE_TABLE, m_textureTable->GetGPUDescriptorHandleForHeapStart());
   list->SetGraphicsRootShaderResourceView(ROOT_INSTANCES, frame.instanceBuffer->GetGPUVirtualAddress());
+  list->SetGraphicsRootConstantBufferView(ROOT_RAMPS, frame.rampBuffer->GetGPUVirtualAddress());
 
   // Pass 1: every sprite, 1:1, into the internal image.
   const D3D12_RESOURCE_BARRIER toTarget =

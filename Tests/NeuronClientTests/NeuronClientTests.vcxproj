@@ -104,6 +104,7 @@
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="ColorRampTests.cpp" />
     <ClCompile Include="DrawOrderTests.cpp" />
     <ClCompile Include="SpriteFileTests.cpp" />
     <ClCompile Include="ViewLayoutTests.cpp" />

@@ -4,6 +4,7 @@
 
 #include "WindowsHeaders.h"
 
+#include "ColorRamp.h"
 #include "IsoProjection.h"
 #include "ViewLayout.h"
 
@@ -13,6 +14,7 @@
 
 #include <array>
 #include <cstdint>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -31,10 +33,14 @@ inline constexpr std::uint32_t TEXTURE_TABLE_SIZE = 128;
 inline constexpr std::uint32_t INTERNAL_IMAGE_SLOT = 0;
 inline constexpr std::uint32_t MAX_SPRITES_PER_FRAME = 16384;
 
+/// The ramp constants as SpritesPS.hlsl reads them: the source ramp in one uint4, then MAX_REPLACEMENT_RAMPS uint4s of steps.
+inline constexpr std::uint32_t RAMP_CONSTANT_WORDS = RAMP_STEPS * (1 + MAX_REPLACEMENT_RAMPS);
+
 /// textureSlot for a solid single-colour rectangle, such as a star.
 inline constexpr std::uint32_t SOLID_COLOR_SLOT = 0xFFFFFFFF;
 
-/// One sprite as the GPU reads it. Laid out exactly as SpriteInstance in SpritesVS.hlsl: 32 bytes.
+/// One sprite as the GPU reads it. Laid out exactly as SpriteInstance in SpritesVS.hlsl: 36 bytes, the last three of them
+/// padding that the shader never reads.
 struct SpriteInstance
 {
   std::int32_t xPixels = 0; // top-left corner in the internal image
@@ -45,8 +51,9 @@ struct SpriteInstance
   std::uint32_t texelY = 0;
   std::uint32_t textureSlot = SOLID_COLOR_SLOT;
   std::uint32_t colorBgra = 0xFFFFFFFF; // solid colour, used only with SOLID_COLOR_SLOT
+  std::uint8_t rampIndex = 0;           // 0 draws the sprite as baked; 1 to N the Nth replacement of SetColorRamps (ADR-018)
 };
-static_assert(sizeof(SpriteInstance) == 32, "SpriteInstance must match the HLSL structured buffer");
+static_assert(sizeof(SpriteInstance) == 36, "SpriteInstance must match the HLSL structured buffer");
 
 class SpriteRenderer
 {
@@ -78,6 +85,11 @@ public:
   /// Uploads a sprite sheet and returns the slot sprites use to draw from it. Blocks until the copy is done.
   [[nodiscard]] bool LoadTexture(const DdsTexture& _texture, std::uint32_t& _outSlot, std::string& _outError);
 
+  /// Gives the colours a sprite's rampIndex swaps: every texel exactly on a step of _source is drawn as the same step of
+  /// replacement rampIndex - 1. At most MAX_REPLACEMENT_RAMPS replacements are kept; a sprite whose rampIndex names none
+  /// is drawn as baked. May be called at any time: the next frame uses it.
+  void SetColorRamps(const ColorRamp& _source, std::span<const ColorRamp> _replacements) noexcept;
+
   /// Queues a sprite for this frame. Sprites are drawn in the order they are queued: back to front.
   void Draw(const SpriteInstance& _sprite);
 
@@ -90,6 +102,8 @@ private:
     Microsoft::WRL::ComPtr<ID3D12CommandAllocator> allocator;
     Microsoft::WRL::ComPtr<ID3D12Resource> instanceBuffer; // upload heap, persistently mapped
     SpriteInstance* mappedInstances = nullptr;
+    Microsoft::WRL::ComPtr<ID3D12Resource> rampBuffer; // upload heap, persistently mapped: RAMP_CONSTANT_WORDS values
+    std::uint32_t* mappedRamps = nullptr;
     std::uint64_t fenceValue = 0;
   };
 
@@ -109,6 +123,8 @@ private:
   std::array<FrameResources, FRAMES_IN_FLIGHT> m_frames;
   std::vector<Microsoft::WRL::ComPtr<ID3D12Resource>> m_textures;
   std::vector<SpriteInstance> m_queued;
+  std::array<std::uint32_t, RAMP_CONSTANT_WORDS> m_rampConstants{}; // as RampConstants in SpritesPS.hlsl
+  std::uint32_t m_replacementCount = 0;
   std::array<float, 4> m_clearColor{}; // RGBA, the internal image's optimized clear value
   ViewLayout m_layout;
   PixelSize m_imagePixels; // the internal image, sized for the furthest zoom

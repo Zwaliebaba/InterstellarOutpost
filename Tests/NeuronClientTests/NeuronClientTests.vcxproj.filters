@@ -17,6 +17,9 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="ColorRampTests.cpp">
+      <Filter>Rendering</Filter>
+    </ClCompile>
     <ClCompile Include="DrawOrderTests.cpp">
       <Filter>Rendering</Filter>
     </ClCompile>

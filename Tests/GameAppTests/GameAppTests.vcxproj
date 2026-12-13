@@ -104,6 +104,7 @@
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="FactionColorsTests.cpp" />
     <ClCompile Include="FlightClientTests.cpp" />
     <ClCompile Include="FlightInputTests.cpp" />
     <ClCompile Include="PredictedShotTests.cpp" />

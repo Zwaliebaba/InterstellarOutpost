@@ -142,6 +142,18 @@ public:
     Assert::IsFalse(timeline.ShipClassOf(9).has_value());
   }
 
+  TEST_METHOD(AShipsFactionIsKnownWhileASnapshotHoldsIt)
+  {
+    Game::SnapshotTimeline timeline;
+    Game::SensedShip drone = Ship(4, {0.0f, 0.0f});
+    drone.faction = Game::ENEMY_FACTION;
+    timeline.Add(Snapshot(3, {drone}));
+    timeline.Add(Snapshot(6, {Ship(5, {})}));
+    Assert::IsTrue(timeline.FactionOf(4) == Game::ENEMY_FACTION);
+    Assert::IsTrue(timeline.FactionOf(5) == Game::PLAYER_FACTION);
+    Assert::IsFalse(timeline.FactionOf(9).has_value());
+  }
+
   TEST_METHOD(SnapshotsTheClockHasPassedAreDropped)
   {
     Game::SnapshotTimeline timeline;

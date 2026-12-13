@@ -79,6 +79,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="Camera.h" />
+    <ClInclude Include="FactionColors.h" />
     <ClInclude Include="FlightClient.h" />
     <ClInclude Include="FlightInput.h" />
     <ClInclude Include="FlightScene.h" />
@@ -95,6 +96,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Camera.cpp" />
+    <ClCompile Include="FactionColors.cpp" />
     <ClCompile Include="FlightClient.cpp" />
     <ClCompile Include="FlightInput.cpp" />
     <ClCompile Include="FlightScene.cpp" />

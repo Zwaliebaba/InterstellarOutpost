@@ -148,19 +148,19 @@ Outside every safe zone the PvP rule applies: anyone but your own ships. Drones 
 
 ---
 
-## 5. Factions in their colours — *proposed; the colours settled 2026-12-13 (§0)*
+## 5. Factions in their colours — *built; [ADR-018](ADR/ADR-018-faction-colors.md); the colours settled 2026-12-13 (§0)*
 
 **The engine swaps one colour ramp for another and knows nothing of factions** (R9).
 
-- **The renderer's ramp table.** `SpriteRenderer` takes a source ramp of four colours and a table of up to eight replacement ramps, both given once by the game.
-- **Per sprite.** A `SpriteInstance` gains a `rampIndex`; 0 draws the sprite as baked.
-- **The pixel shader** compares each texel's colour with the source ramp, within half a step of 8 bits, and swaps any match for the same step of the instance's ramp. The match is exact because the bake writes uncompressed `B8G8R8A8_UNORM` (ADR-001) and the palette is locked.
+- **The renderer's ramp table.** `SpriteRenderer::SetColorRamps` takes a source ramp of four colours and up to eight replacement ramps, which the game gives at start-up; they reach the pixel shader as a root constant buffer.
+- **Per sprite.** A `SpriteInstance` gains a `rampIndex`; 0 draws the sprite as baked, N the Nth replacement.
+- **The pixel shader** compares each texel's colour with the source ramp, within half a step of 8 bits, and swaps any match for the same step of the instance's ramp. The match is exact (the shader recovers each 8-bit channel by rounding, and only an identical colour matches) because the bake writes uncompressed `B8G8R8A8_UNORM` (ADR-001) and the palette is locked.
 
 The outline, the orange stripe and the blue engine glow are on other colours and stay as drawn, as `Design.md` says.
 
-**The game maps factions to ramps** in `GameApp`. The table is the eight approved ramps in `Design.md`'s order, with Grey first. The source is the four hull steps `#394a50` `#819796` `#a8b5b2` `#c7cfcc`. `PLAYER_FACTION` draws Navy and `ENEMY_FACTION` Red. The faction is already in every snapshot (ADR-010), so nothing on the wire changes.
+**The game maps factions to ramps** in `GameApp`. The table is the eight approved ramps in `Design.md`'s order, with Grey first: it is the hull as drawn, so it is index 0 and means no swap. The own ship's faction comes from its own `SensedShip`, and `SnapshotTimeline::FactionOf` lets a destroyed ship's debris take its faction's ramp. The source is the four hull steps `#394a50` `#819796` `#a8b5b2` `#c7cfcc`. `PLAYER_FACTION` draws Navy and `ENEMY_FACTION` Red. The faction is already in every snapshot (ADR-010), so nothing on the wire changes.
 
-**What is recoloured.** Ships, their damage overlays (which sit on the hull) and their debris; the debris is drawn from the hull's own steps, so the same swap applies. Effects that are not hull (explosions, shields, the FTL flash) stay as drawn. Stations keep Grey until stations have owners.
+**What is recoloured.** Ships, their damage overlays (which sit on the hull) and their debris. Only part of the debris and damage art is on the hull's steps (about half and a quarter of their pixels; the rest is the older greys, which stay), so a recoloured wreck is part grey until that art is moved up the ramp like the ships' (ADR-018). Effects that are not hull (explosions, shields, the FTL flash) stay as drawn. Stations keep Grey until stations have owners.
 
 ---
 

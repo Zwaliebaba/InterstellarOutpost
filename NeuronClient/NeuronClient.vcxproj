@@ -105,6 +105,7 @@
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="ColorRamp.h" />
     <ClInclude Include="DdsTexture.h" />
     <ClInclude Include="DrawOrder.h" />
     <ClInclude Include="GraphicsDevice.h" />
@@ -119,6 +120,7 @@
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="ColorRamp.cpp" />
     <ClCompile Include="DdsTexture.cpp" />
     <ClCompile Include="DrawOrder.cpp" />
     <ClCompile Include="GraphicsDevice.cpp" />

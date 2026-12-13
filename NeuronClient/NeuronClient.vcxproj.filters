@@ -21,6 +21,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="ColorRamp.h">
+      <Filter>Rendering</Filter>
+    </ClInclude>
     <ClInclude Include="DdsTexture.h">
       <Filter>Sprites</Filter>
     </ClInclude>
@@ -59,6 +62,9 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="ColorRamp.cpp">
+      <Filter>Rendering</Filter>
+    </ClCompile>
     <ClCompile Include="DdsTexture.cpp">
       <Filter>Sprites</Filter>
     </ClCompile>

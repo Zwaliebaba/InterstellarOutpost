@@ -23,6 +23,9 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="FactionColorsTests.cpp">
+      <Filter>Presentation</Filter>
+    </ClCompile>
     <ClCompile Include="FlightClientTests.cpp">
       <Filter>Network</Filter>
     </ClCompile>
