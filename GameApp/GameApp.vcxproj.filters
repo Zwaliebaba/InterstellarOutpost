@@ -31,6 +31,9 @@
     <Filter Include="Selection">
       <UniqueIdentifier>{40a13c2f-f80e-547d-88f5-3831ffb5c481}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Diagnostics">
+      <UniqueIdentifier>{2fad93cf-6ae8-5361-a2b1-12bfbc2208d5}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Camera.h">
@@ -86,6 +89,9 @@
     </ClInclude>
     <ClInclude Include="ShipPrediction.h">
       <Filter>Prediction</Filter>
+    </ClInclude>
+    <ClInclude Include="ShotDiagnostics.h">
+      <Filter>Diagnostics</Filter>
     </ClInclude>
     <ClInclude Include="SimulatedPilot.h">
       <Filter>Measurement</Filter>
@@ -160,6 +166,9 @@
     </ClCompile>
     <ClCompile Include="ShipPrediction.cpp">
       <Filter>Prediction</Filter>
+    </ClCompile>
+    <ClCompile Include="ShotDiagnostics.cpp">
+      <Filter>Diagnostics</Filter>
     </ClCompile>
     <ClCompile Include="SimulatedPilot.cpp">
       <Filter>Measurement</Filter>

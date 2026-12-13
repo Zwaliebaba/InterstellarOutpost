@@ -425,6 +425,10 @@ void FlightScene::ApplySnapshot(const WorldSnapshot& _snapshot, std::span<const 
                            _snapshot.tick);
   }
   m_ownShipId = _snapshot.ownShipId;
+#if defined(_DEBUG)
+  // Every ship the player has flown, this one included: a shot from one since lost still ends somewhere.
+  m_shotDiagnostics.Record(_snapshot, m_ownShipIds, m_renderClockMs);
+#endif
 }
 
 void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction, std::uint64_t _deltaMs)
@@ -764,6 +768,13 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
     const Neuron::PixelPoint centerPixels = Neuron::RoundToPixel(Neuron::Project(markerWorld)) - cameraPixels;
     drawSelectionArt(m_selectionArt.markerTexels, MarkerOriginPixels(m_selectionArt, centerPixels));
   }
+
+#if defined(_DEBUG)
+  // F9's shot diagnostics, in the window's pixels: over the world, where the server has its hitboxes now, and under the HUD.
+  Neuron::OverlayBatch diagnostics(_renderer.Layout().standardScale);
+  m_shotDiagnostics.Build(_renderer.Layout(), cameraPixels, m_renderClockMs, diagnostics);
+  _renderer.DrawOverlays(diagnostics.Instances());
+#endif
 
   // The HUD over everything, at the standard level's whole-number scale whatever the zoom (Design/HUD.md, ADR-021).
   std::vector<SensedShip> otherShips;

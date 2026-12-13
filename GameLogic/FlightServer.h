@@ -87,6 +87,13 @@ public:
     return m_tick;
   }
 
+  /// For debugging only: F9's shot diagnostics draw these in a Debug build (Design/MVP-Combat.md §6). Every ship in the sector
+  /// now, with the square that shots are swept against and rams strike, as the next tick's shots will meet them.
+  [[nodiscard]] std::vector<ShotTarget> DebugShotTargets() const
+  {
+    return ShotTargets();
+  }
+
   /// The sector's belt: what it holds, mining it (BeltSimulation::Mine) and saving and restoring it. What is done to it
   /// between ticks goes to every player with the next tick's events.
   [[nodiscard]] BeltSimulation& Belt() noexcept

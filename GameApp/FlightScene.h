@@ -16,6 +16,7 @@
 #include "ShipEffects.h"
 #include "ShipEngineAnimation.h"
 #include "ShipPrediction.h"
+#include "ShotDiagnostics.h"
 #include "SnapshotTimeline.h"
 #include "SpriteAsset.h"
 #include "SpritePickMask.h"
@@ -84,6 +85,16 @@ public:
   /// it; otherwise a left-click selects (Selection::Click) and a right-click orders the selected Miners onto the rock or the
   /// Starbase under the cursor, and flashes the order's marker there. Returns the orders, for the client to send.
   [[nodiscard]] std::vector<OrderRequest> Click(Neuron::MouseButton _button, Neuron::PixelPoint _cursorWindowPixels, bool _shift);
+
+#if defined(_DEBUG)
+  /// F9's shot diagnostics, in a Debug build only (Design/MVP-Combat.md §6). The scene records the own shots into them from each
+  /// snapshot and draws them over the world and under the HUD; the executable turns them on and off, hands them the server's
+  /// hitboxes and reads their counts for the window title.
+  [[nodiscard]] ShotDiagnostics& Diagnostics() noexcept
+  {
+    return m_shotDiagnostics;
+  }
+#endif
 
 private:
   struct Station
@@ -239,6 +250,9 @@ private:
   std::optional<OrderMarker> m_orderMarker;
   std::optional<std::uint32_t> m_stockpileOre;
   std::vector<MinerRow> m_minerRows; // the Miners panel's, from the newest snapshot
+#if defined(_DEBUG)
+  ShotDiagnostics m_shotDiagnostics; // F9's, in a Debug build only
+#endif
 };
 
 } // namespace Game

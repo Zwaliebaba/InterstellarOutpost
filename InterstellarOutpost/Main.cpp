@@ -22,6 +22,7 @@
 #include "QuicListener.h"
 #include "QuicSelfCheck.h"
 #include "QuicServerApi.h"
+#include "ShotDiagnostics.h"
 #include "SpriteRenderer.h"
 #include "SwapChain.h"
 #include "TickClock.h"
@@ -388,6 +389,8 @@ int Run(HINSTANCE _instance)
   bool delayKeyWasDown = false;
 #if defined(_DEBUG)
   std::uint64_t droppedOrdersLogged = 0;
+  bool diagnosticsKeyWasDown = false;
+  std::wstring shownTitle = TITLE;
 #endif
   Neuron::TickClock clock(static_cast<double>(Game::TICK_SECONDS), MAX_FRAME_SECONDS);
 
@@ -449,6 +452,15 @@ int Run(HINSTANCE _instance)
       scene.SetDebugDelay(delayMs, delayMs / DEBUG_JITTER_DIVISOR);
     }
     delayKeyWasDown = delayKeyDown;
+#if defined(_DEBUG)
+    // F9 shows or hides the shots' diagnostics, in a Debug build only (Design/MVP-Combat.md §6).
+    const bool diagnosticsKeyDown = keyboard.IsDown(VK_F9);
+    if (diagnosticsKeyDown && !diagnosticsKeyWasDown)
+    {
+      scene.Diagnostics().Toggle();
+    }
+    diagnosticsKeyWasDown = diagnosticsKeyDown;
+#endif
 
     // The clicks since the last frame, on what the last frame drew: the HUD's first, then selection and orders (ADR-028). The
     // orders go to the server ahead of this frame's commands, and take effect on its next tick.
@@ -491,6 +503,28 @@ int Run(HINSTANCE _instance)
     {
       return finish("The connection to the server closed.");
     }
+#if defined(_DEBUG)
+    // While F9's diagnostics show: the server's hitboxes as this frame's ticks left them, which the client and the server share
+    // this process to read, and the own shots' counts beside F8's delay in the title.
+    Game::ShotDiagnostics& diagnostics = scene.Diagnostics();
+    std::wstring title = TitleWithDelay(DEBUG_DELAYS_MS[delayIndex]);
+    if (diagnostics.Shown())
+    {
+      Game::ServerHitboxes hitboxes;
+      for (const Game::ShotTarget& target : server.DebugShotTargets())
+      {
+        hitboxes.shipsWorld.push_back(target.boundsWorld);
+      }
+      hitboxes.rocks = Game::RockCircles(server.Belt().Rocks(), server.CurrentTick());
+      diagnostics.SetServerHitboxes(std::move(hitboxes));
+      title += L" \u2014 " + Widen(Game::ShotCountsText(diagnostics.Counts()));
+    }
+    if (title != shownTitle)
+    {
+      window.SetTitle(title.c_str());
+      shownTitle = std::move(title);
+    }
+#endif
 
     zoom.Scroll(window.ConsumeWheelNotches());
     zoom.Update(static_cast<float>(deltaMs) / 1000.0f);
