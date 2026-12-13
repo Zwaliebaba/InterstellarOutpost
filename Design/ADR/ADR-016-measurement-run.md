@@ -144,3 +144,4 @@ What the table shows, and what it does not:
 
 - The load target, which is the owner's to set from the table once the Release figures replace this one (§0).
 - Who counts as an ally for sensors: the whole faction, or a smaller group such as a fleet. Eight factions gave Spread some locality at 25 to 100 sessions and little by 400 (338 of 400 sensed), so a larger sector with this rule is not a local one. It is a design question for the owner (`MVP-Network.md` §6), and it sets what step 3 can fix.
+  *2026-12-13: answered by the owner: a smaller group the player is in (a fleet or a squad), not the whole faction; how a group forms and its size are open. The 85 % at 400 above is the whole-faction rule's figure and falls under groups; nothing is built or re-measured. `Design.md` §1 Sensors, `MVP-Network.md` §6.*

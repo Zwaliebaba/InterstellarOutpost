@@ -30,7 +30,7 @@ Each decision carries the date it was taken. To change one, edit it here and giv
 | Scale | **Hundreds of players** on one server at once. | 2026-12-12 |
 | Universe shape | **Sectors**: the universe is divided into star systems, and **space has no edge**: a ship can fly as far as it likes in any direction, with no wall to stop it. The **battlefield** is the sector a player is in. Replaces "bounded star systems", the first answer. | 2026-12-12 |
 | Travel between sectors | A sector is **a star system** with one planet backdrop. A ship changes sector by **FTL jump from anywhere**, after a charge-up, shown with the shared jump effects. | 2026-12-12 |
-| Sensors | A player sees the whole sector's map, its stations included, but **only the ships within their own or their allies' sensor range**. The Electronic Warfare ship's radar sweep extends it. The server sends a player only what their sensors reach. | 2026-12-12 |
+| Sensors | A player sees the whole sector's map, its stations included, but **only the ships within their own or their allies' sensor range**. The Electronic Warfare ship's radar sweep extends it. The server sends a player only what their sensors reach. **Allies who share sensors are a smaller group the player is in, such as a fleet or a squad, not the whole faction.** Replaces "allies" as the whole faction, the reading [ADR-010](ADR/ADR-010-entities-and-world-snapshot.md) built. How a group forms and how large it may be is open (§2). | 2026-12-12; the group 2026-12-13 |
 
 ### Factions
 
@@ -117,6 +117,7 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 | Backdrop | **Procedural stars** on `#090a14`, generated from a fixed seed in Apollo colours, and **one planet per sector** (`Art/Environment/Planet`) at a fixed place behind everything, moving slower than the stations (parallax), as in the mockup's corner. Replaces "no backdrop art". The planet is not drawn in the game yet. | 2026-12-12 |
 | HUD | **The starbase mockup's HUD, built with what the game has**: a top bar with the game's name, the sector and the session clock; a minimap of the sector round the ship with the stations, the safe zone and the sensed ships; and a panel for the own ship with its hull and shield. Everything the game cannot fill yet (resources, objectives, orders, fleets, build, research) is left out until it can. Display only. Supersedes MVP-Combat §0's "No hull or shield readout". Design in [`HUD.md`](HUD.md); engineering in [ADR-021](ADR/ADR-021-hud-and-directwrite-text.md). | 2026-12-13 |
 | HUD text | **DirectWrite, smooth text over the pixel-art panels**, in a Windows system font. Replaces "a pixel font drawn by Claude", the first answer the same day. The panels, bars, emblem and minimap frame stay pixel art. | 2026-12-13 |
+| Wreck art | The debris and damage overlays' older greys move up the hull ramp like the ships' (*Ship colours*), so the faction recolour covers the whole wreck; Claude does it and the owner retouches as wanted. **Done for `Effect-Debris`**: `#202e37`→`#394a50`, `#394a50`→`#819796`, `#577277`→`#a8b5b2`, `#819796` and `#a8b5b2`→`#c7cfcc`, with every pixel now on the four hull steps. **`Effect-Damage` is unchanged**: its greys are smoke, not hull plating, and smoke is not moved (see [ADR-018](ADR/ADR-018-faction-colors.md), 2026-12-13 note). | 2026-12-13 |
 | Frame durations | **No frame shorter than 20 ms**; `Tools/BakeSprites.py` rejects one, and CI runs that check. The Colonyship's D1/D13 `Idle` frame (D1/D7 before the move to 16 directions) goes from 1000 ms to 100 ms; its D16/D14 copies already last 100 ms. | 2026-12-12 |
 
 ---
@@ -126,4 +127,6 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 These have come up and are not decided. Don't build on them until they move to §1.
 
 - **Sectors.** How many there are, and how long an FTL charge-up takes (§1 settles what a sector is and how ships travel). A safe zone **starts at 12 tiles** from its starbase's deck and is tuned by feel (2026-12-13, [`MVP-Network.md`](MVP-Network.md) §4). Whether one server process hosts every sector or one each is open too.
+- **Sensor groups.** How a group of allies who share sensors forms (a fleet or a squad, §1 Sensors), how large it may be, and how a player joins or leaves one (2026-12-13).
+- **Bandwidth.** The bytes-per-player-per-second target is set after the owner's Release measurement on Windows, not before ([`MVP-Network.md`](MVP-Network.md) §0; 2026-12-13).
 - **Genre details.** Which resources there are, the research tree and what building costs (§1, Core of play).
