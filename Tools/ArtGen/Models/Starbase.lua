@@ -4,6 +4,9 @@
 -- V emblem and antenna masts with red lamps; four arms out across a segmented ring lit with amber, ending in two
 -- glowing hangars at the front, a green geodesic dome on the left and a radar dish at the back. Twin tanks sit on the
 -- ring and a solar array stands on a mast behind the hub.
+-- Sixteen frames loop: the dish turns a full circle, lights chase round the ring, the hangar doors glow brighter in
+-- two pulses and the masts' red lamps blink out of step.
+local FRAMES = 16
 local C = 48
 local R = 1.2
 
@@ -14,33 +17,41 @@ local function onCircle(t, deg, rad, half, z0, z1, mat)
 end
 
 -- A hangar at the end of an arm: a block with a glowing door on its outer face, along +X ("x") or +Y ("y").
-local function hangar(t, along)
+local function hangar(t, along, door)
   if along == "x" then
     t[#t + 1] = {"rbox", 78, 94, 39, 57, 3, 16, R, "station"}
     t[#t + 1] = {"box", 93.4, 94.4, 41.5, 54.5, 4.5, 13.5, "dark"}
-    t[#t + 1] = {"box", 93.8, 94.7, 42.5, 53.5, 5.5, 12.5, "amber"}
+    t[#t + 1] = {"box", 93.8, 94.7, 42.5, 53.5, 5.5, 12.5, door}
     for _, z in ipairs({7.5, 10}) do t[#t + 1] = {"box", 94.2, 94.9, 42.5, 53.5, z, z + 0.7, "hot"} end
     t[#t + 1] = {"box", 80, 92, 56.6, 57.4, 10, 12, "amber"}
   else
     t[#t + 1] = {"rbox", 39, 57, 78, 94, 3, 16, R, "station"}
     t[#t + 1] = {"box", 41.5, 54.5, 93.4, 94.4, 4.5, 13.5, "dark"}
-    t[#t + 1] = {"box", 42.5, 53.5, 93.8, 94.7, 5.5, 12.5, "amber"}
+    t[#t + 1] = {"box", 42.5, 53.5, 93.8, 94.7, 5.5, 12.5, door}
     for _, z in ipairs({7.5, 10}) do t[#t + 1] = {"box", 42.5, 53.5, 94.2, 94.9, z, z + 0.7, "hot"} end
     t[#t + 1] = {"box", 56.6, 57.4, 80, 92, 10, 12, "amber"}
   end
 end
 
 local model = {
-  mode = "station", a = 6, b = 6, up = 58, frames = 1, duration = 0.1, seams = true,
-  parts = function()
+  mode = "station", a = 6, b = 6, up = 58, frames = FRAMES, duration = 0.12, seams = true,
+  parts = function(frame)
+    frame = frame or 1
     local t = {}
     local function add(p) t[#t + 1] = p end
+    -- A lamp lit for four frames of each eight, from frame `from`.
+    local function lamp(from) return ((frame - from) % 8 < 4) and "redlamp" or "grille" end
+    -- The doors are brighter for three frames of each eight.
+    local door = ((frame - 1) % 8 >= 3 and (frame - 1) % 8 <= 5) and "yellow" or "amber"
 
     -- The ring, its groove, its segment seams and its amber lights.
     add({"ringz", C, C, 24, 31, 8, 13, "station"})
     add({"ringz", C, C, 27, 28, 12.9, 13.3, "grille"})
     for deg = 0, 345, 30 do onCircle(t, deg + 15, 27.5, 0.6, 12.9, 13.4, "grille") end
-    for deg = -60, 150, 10 do onCircle(t, deg, 31, 0.7, 10, 11.4, "amber") end
+    -- Every fourth light is lit cyan, and the lit ones move on a light every frame, round from the back to the front.
+    for i, deg in ipairs((function() local l = {} for d = -60, 150, 10 do l[#l + 1] = d end return l end)()) do
+      onCircle(t, deg, 31, 0.7, 10, 11.4, (i - frame) % 4 == 0 and "glint" or "amber")
+    end
     for deg = -60, 150, 20 do onCircle(t, deg + 5, 31, 0.6, 8.2, 8.9, "glint") end
 
     -- Four arms, from the hub across the ring, with amber windows along the sides that face the viewer.
@@ -54,8 +65,8 @@ local model = {
     for y = 19, 40, 5 do add({"box", 51.6, 52.4, y, y + 2, 9, 10.5, "amber"}) end
 
     -- The two hangars at the front.
-    hangar(t, "x")
-    hangar(t, "y")
+    hangar(t, "x", door)
+    hangar(t, "y", door)
 
     -- The green geodesic dome on the left arm.
     add({"cylz", 12, 48, 11, 4, 10, "station"})
@@ -69,8 +80,11 @@ local model = {
     add({"rbox", 41, 55, 4, 18, 5, 16, R, "station"})
     add({"box", 54.6, 55.4, 7, 15, 10, 12, "amber"})
     add({"rod", 48, 11, 16, 48, 11, 22, 0.8, "dark"})
-    add({"dish", {48, 11, 22}, {-0.30, 0.50, 0.81}, 8.5, 3, "dish"})
-    add({"rod", 48, 11, 22, 45.7, 14.8, 28, 0.35, "dark"})
+    -- The dish leans 36 degrees from upright and turns a full circle about the vertical in the loop.
+    local turn = math.rad(121 - (frame - 1) * 360 / FRAMES)
+    local ax = {0.583 * math.cos(turn), 0.583 * math.sin(turn), 0.81}
+    add({"dish", {48, 11, 22}, ax, 8.5, 3, "dish"})
+    add({"rod", 48, 11, 22, 48 + 7.4 * ax[1], 11 + 7.4 * ax[2], 22 + 7.4 * ax[3], 0.35, "dark"})
 
     -- Twin tanks on the ring at the right.
     for _, deg in ipairs({-54, -38}) do
@@ -109,9 +123,9 @@ local model = {
     end
     add({"cylz", C, C, 5, 33, 37, "station"})
     add({"rbox", C - 3, C + 3, C - 3, C + 3, 37, 40, 0.8, "station"})
-    add({"rod", C, C, 40, C, C, 56, 0.6, "dark"}); add({"sphere", C, C, 56.6, 1.2, "redlamp"})
-    add({"rod", C - 4, C + 3, 33, C - 4, C + 3, 47, 0.45, "dark"}); add({"sphere", C - 4, C + 3, 47.5, 1, "redlamp"})
-    add({"rod", C + 3, C - 4, 33, C + 3, C - 4, 45, 0.45, "dark"}); add({"sphere", C + 3, C - 4, 45.5, 1, "redlamp"})
+    add({"rod", C, C, 40, C, C, 56, 0.6, "dark"}); add({"sphere", C, C, 56.6, 1.2, lamp(1)})
+    add({"rod", C - 4, C + 3, 33, C - 4, C + 3, 47, 0.45, "dark"}); add({"sphere", C - 4, C + 3, 47.5, 1, lamp(3)})
+    add({"rod", C + 3, C - 4, 33, C + 3, C - 4, 45, 0.45, "dark"}); add({"sphere", C + 3, C - 4, 45.5, 1, lamp(5)})
     return t
   end,
 }
