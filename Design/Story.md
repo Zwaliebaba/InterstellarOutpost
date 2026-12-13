@@ -20,6 +20,11 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 8. **The drones are the colony's own defence drones, hijacked.** That is why they have human hulls. The aliens themselves (`Art/Aliens`) appear later, in chapter 6.
 9. **The AI is the Starbase's own**: the colony-era intelligence of the claimed Starbase, asleep for a generation. Every player's Starbase has its own.
 10. **Each player's claim is a site of its own, away from other claims.** Players do not start around the same station. A claim is the player's Starbase, its own ruins, and a belt and a sentry route near it. Players meet in the open space between claims, or by flying to one another's.
+11. **Every claim has its own belt.** It is part of the claim template, so every beginner can mine without competing. This replaces `Design.md`'s one or two belts a sector.
+12. **Claims start just beyond sensor range of each other**: a neighbour is not seen from home but is a short flight away. The spacing is tuned by feel.
+13. **There is no shared landmark.** A sector is claims and the open space between them. Players meet by chance or by flying to each other.
+14. **New commanders are protected from other players until chapter 3 ends**, or until they skip it. Until then other players can't damage them and they can't damage other players; the drones still can. The protection ends on the first delivery of ore.
+15. **The owner draws the dark states**, in files of their own (§3, "The art").
 
 ---
 
@@ -70,17 +75,71 @@ Both panels use DirectWrite text over the pixel-art panels ([ADR-021](ADR/ADR-02
 | `Orbital-Depot` (22, 34), 2×2 | `Structure-Wreck-2x2` | A second wreck, on the far side of the field |
 | The other eleven | Dark state of their own sprite | The landmarks stay recognisable, and the PowerStation is visible from the claim |
 
-The wreck art has **embers and smoke**, which fits a wreck from today's fight but not one thirty-one years cold. The ruins need **cold wrecks**: the same decks without embers, smoke or glow. They are a variant of the existing `Tools/ArtGen` recipe.
+The wreck art has **embers and smoke**, which fits a wreck from today's fight but not one thirty-one years cold. The ruins need **cold wrecks**: the same decks without embers, smoke or glow.
 
 **The claim.** The player's Starbase is the one station that isn't a ruin. It is **dark** until the first ore is delivered: hangar doors closed and unlit, windows dark, one beacon mast blinking slowly (the Steward is awake, barely). On the first delivery it **lights up** over about two seconds: the beacons first, then the window strips deck by deck, then the hangar glow. After that it is the lit Starbase of today. The lit state is per player and persists ([`MVP-Mining.md`](MVP-Mining.md) §0, 10).
 
-**Where the player arrives.** On their **first arrival only**, the Frigate jumps in at **`STORY_ARRIVAL_WORLD`** (proposed: (54, 25), eleven tiles east of the deck and just inside the safe zone), facing the Starbase, with the shared jump-in effect. That puts the dark Starbase on screen with room to fly to it. Every later arrival and respawn uses `SHIP_START_WORLD`, as now.
+**Where the player arrives.** On their **first arrival only**, the Frigate jumps in at **`STORY_ARRIVAL_WORLD`** (proposed: (54, 25), eleven tiles east of the deck and just inside the safe zone), facing the Starbase, with the shared jump-in effect. It is meant to put the dark Starbase on screen with room to fly to it; whether eleven tiles does is open (§8). Every later arrival and respawn uses `SHIP_START_WORLD`, as now.
 
-**The art this needs**, all generated through `Tools/ArtGen` as `Design.md` settles, with the owner retouching as wanted:
+### The art — *drawn by the owner (settled 2026-12-13); the file conventions proposed*
 
-1. `Orbital-Starbase`: a **dark state** and a **light-up** sequence.
-2. A **dark state** for each of the eleven ruins that stay. A layer or a tag, not a second file per station; the bake convention is the ADR's to decide.
-3. **Cold** `Structure-Wreck-2x2`.
+Thirteen new files: a dark Starbase with its light-up, eleven dark ruins and a cold wreck. They are drawn by hand in Aseprite.
+
+**Each is a new file beside the lit one, never new frames in it.** Almost every station in the field is reproduced by a `Tools/ArtGen` recipe: the Starbase, the power buildings, the Fusionreactor, the mining rig and the solar field are generated, and the other orbitals are conversions regenerated from git history. Running `Generate.py` rewrites those files and would erase hand-drawn frames inside them. A separate file has no recipe, so nothing overwrites it, and `Generate.py --verify` keeps passing because the lit files are untouched. The name is the lit file's name plus **`-Dark`**, or **`-Cold`** for the wreck, in the same folder.
+
+**Start every file by duplicating the lit one** (open it, *File → Save As* under the new name). Duplicating keeps three things that must not change:
+
+- **The canvas size.**
+- **The deck.**
+- **The `Footprint_<a>x<b>` slice**, at the same rectangle. The bake refuses a station without one. The game also places the sprite by this slice and checks it against the station's footprint, so a slice that moves by one pixel draws the station one pixel off.
+
+**The rules every `Art/` file already follows still apply** (`Design.md`, "Art in `Art/`"):
+
+- The bottom layer is `BG`, filled `#090a14`.
+- Normal blending only, and no opacity on a group.
+- Only VGA's 256 colours; alpha is free.
+- No frame shorter than 20 ms.
+- **Don't use the four hull steps** `#454545` `#929292` `#b6b6b6` `#cacaca`: they are reserved for ship hulls, which the faction recolour swaps.
+- A hidden layer is not baked. Hiding a `Lights` layer therefore turns its lights off, but deleting it is clearer.
+
+**What "dark" means**, the same on every station:
+
+- **Lights off.** Every light source is off: amber windows and running lights, the amber dots on the deck rims, red beacon lamps, cyan and white glow. A dark window is one step darker than the wall around it, not black, so the building keeps its shape.
+- **Dead lamps.** An unlit beacon is a dull red-brown lamp, not gone.
+- **Cold glow.** Glow becomes the muted grey-blue of cold glass.
+- **Same shading.** The lighting from the top left stays as it is.
+- **Breaches are optional.** A few cold holes showing a dark interior are fine. Fire, smoke and sparks are not: those are today's damage, not thirty-one years old.
+
+**The files:**
+
+| New file | Duplicated from | Frames and tags | What changes |
+|---|---|---|---|
+| `Art/Orbitals/Orbital-Starbase-Dark` | `Orbital-Starbase` | **`Dark`**: a loop of 2 frames, one beacon lamp on for about 200 ms and off for about 1,800 ms. **`LightUp`**: plays once, about 2 s, e.g. 12–16 frames of 120–160 ms. | `Dark`: windows dark, hangar doors closed and unlit, deck lights off, every beacon off but one mast's lamp. `LightUp`: the beacons first, then the window strips deck by deck, then the hangar glow. **Its last frame is pixel for pixel `Orbital-Starbase`**, so the change to the lit file shows no jump. |
+| `Art/Structures/Structure-PowerStation-Dark` | `Structure-PowerStation` | 1 frame | The glass reactor dome is cold: no cyan, no lattice light, no white core. The amber vents and mast lamps are off, and the solar cells are dull. |
+| `Art/Structures/Structure-Fusionreactor-Dark` | `Structure-Fusionreactor` (8 frames) | 1 frame | The dome is dark, with no pulse. The amber windows, the light panel and the green and teal blocks are off. |
+| `Art/Structures/Structure-PowerPlant-Dark` | `Structure-PowerPlant` | 1 frame | The amber slots, the red-lit strip and the roof screen are off. |
+| `Art/Orbitals/Orbital-PlasmaAccelerator-Dark` | `Orbital-PlasmaAccelerator` (18) | 1 frame | The ring is still, with its amber bands off. |
+| `Art/Orbitals/Orbital-Solarfield-Dark` | `Orbital-Solarfield` (6) | 1 frame | No glint, and the cells are dull. |
+| `Art/Orbitals/Orbital-Biosphere-Dark` | `Orbital-Biosphere` (18) | 1 frame | Lights off. The planting may go brown: thirty-one years without care. |
+| `Art/Orbitals/Orbital-City-Dark` | `Orbital-City` (4) | 1 frame | Every window off. |
+| `Art/Orbitals/Orbital-Defenseplatform1-Dark` | `Orbital-Defenseplatform1` (69) | 1 frame | The turret is still and its lights are off. |
+| `Art/Orbitals/Orbital-Satellite-Dark` | `Orbital-Satellite` | 1 frame | The `Lights` layer is off. |
+| `Art/Orbitals/Orbital-Tradeport-Dark` | `Orbital-Tradeport` | 1 frame | The `Lights` layer and the amber windows and stripes are off. |
+| `Art/Orbitals/Orbital-MiningRig-Dark` | `Orbital-MiningRig` (4) | 1 frame | The molten dig site has cooled to dark rock, and the rig's lights are off. |
+| `Art/Structures/Structure-Wreck-2x2-Cold` | `Structure-Wreck-2x2` (4) | 1 frame | No embers, smoke or glow, and the `Lights` layer is off. It replaces the Spacestation and the Depot (above). |
+
+A one-frame file needs no tag, because the whole sheet is the one frame. **Delete the frames you don't need**, rather than leave them.
+
+**The order:**
+
+1. **The Starbase.** It is chapter 3's payoff, and the first thing the player sees.
+2. **The PowerStation, the Fusionreactor and the City.** They are the largest ruins and the ones seen first.
+3. **The rest**, in any order.
+4. **The cold wreck.**
+
+**Check before committing:** `python Tools/BakeSprites.py --check`. It is what CI's sprite job runs, and it names the file and the rule a sprite breaks.
+
+**One file at a time is fine.** Until a `-Dark` or `-Cold` file exists, the game draws the lit sprite in its place, so each file shows up in the game as soon as it is committed.
 
 ---
 
@@ -182,11 +241,11 @@ On the trigger, the **Starbase lights up** (§3), and the stockpile appears in t
 
 **Skipping** (§0, 6) sets the story step to *after chapter 3* and lights the Starbase. It changes nothing else: no ore is granted and the Miners stay docked. The offer appears once, on first arrival. Declining it is final, because a skip in the middle of chapter 2 has no clean definition.
 
-**Other players.** The tutorial runs in a shared sector (§0, 2), so beginners will meet other commanders, and outside the safe zone some will shoot them. This is the accepted cost of not instancing. What the tutorial guarantees is only that **every goal can be finished inside the safe zone or within sight of it**: 2.2 against the drone routes nearest the claim, 3.4 across the short haul `MVP-Mining.md` places. Whether new commanders get any protection in open space is a later decision, not this file's.
+**Other players.** The tutorial runs in a shared sector (§0, 2), so beginners will meet other commanders. **Until chapter 3 ends, or is skipped, no other player can damage them and they can damage no other player** (§0, 14); the drones still can, because the drones are the lesson. The server enforces it like the safe zone, as one more case of who may damage whom, and it ends on the commander's first delivery of ore. Beyond that, the tutorial guarantees that **every goal can be finished inside the safe zone or within sight of it**: 2.2 against the drone route nearest the claim, 3.4 across the short haul `MVP-Mining.md` places.
 
-**One claim today.** The game has one claim, the Starbase at (37, 22), and the one player holds it. Each new player will get a claim of their own, stamped from the template (§3) somewhere clear of every other claim. What is open (`Design.md` §2) is the spacing, and how a new claim's place is chosen. The spacing sets how often players meet: too close and a beginner's sentry route is shared with a stranger's; too far and the sector feels empty. It is set against sensor range and tuned by feel.
+**One claim today.** The game has one claim, the Starbase at (37, 22), and the one player holds it. Each new player will get a claim of their own, stamped from the template (§3) **just beyond sensor range of the nearest claim** (§0, 12), so a neighbour is not seen from home but is a short flight away. Too close and a beginner's sentry route is shared with a stranger's; too far and the sector feels empty. The spacing is tuned by feel. How a new claim's place is chosen is open.
 
-**What it costs.** Every claim brings its own drones and its own belt, so the server's load grows with the number of claims, including claims whose owner is offline. The measurement run ([ADR-016](ADR/ADR-016-measurement-run.md)) measured one field's worth of drones and rocks, not hundreds. Whether an empty claim's drones and rocks are simulated while nobody is near is an engineering decision for when claims are built. And `Design.md`'s one or two belts a sector cannot give every claim a belt nearby: that conflict is open.
+**What it costs.** Every claim brings its own drones and **its own belt** (§0, 11), so the server's load grows with the number of claims, including claims whose owner is offline. The measurement run ([ADR-016](ADR/ADR-016-measurement-run.md)) measured one field's worth of drones and rocks, not hundreds. Whether an empty claim's drones and rocks are simulated while nobody is near is an engineering decision for when claims are built.
 
 ---
 
@@ -218,8 +277,6 @@ In the order it can be built. Each piece that is an engineering decision gets it
 
 - **The names** of §1, and every line of §4, are drafts until the owner reads them.
 - **The Steward's unit number.** Each claim has its own Steward. Whether they are numbered (so the player's is "Steward 7", say) and whether the number means anything is open.
+- **The first-arrival point** (§3): at eleven tiles the dark Starbase may start off screen at zoom 1.0. Moving it to about seven tiles, or starting a zoom step out, are the choices.
 - **Chapters 4–6** (§6).
-- **How far apart claims are**, and how a new claim's place is chosen (§5).
-- **How belts fit claims**: `Design.md` settles one or two belts a sector, too few for a belt near every claim (§5).
-- **A shared landmark**: whether a sector also has a place every player knows and meets at, such as the colony's old core.
-- **Protection for new commanders** in open space, if any (§5).
+- **How a new claim's place is chosen** (§5).
