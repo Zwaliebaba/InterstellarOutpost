@@ -62,7 +62,7 @@ constexpr std::uint64_t DEBUG_JITTER_DIVISOR = 5;
 
 #if defined(_DEBUG)
 // A Debug build tells the debugger how many orders the server has refused, once this many ticks (a minute) and only when the
-// count has changed since it last did (ADR-030). A refused order is otherwise silent.
+// count has changed since it last did (ADR-031). A refused order is otherwise silent.
 constexpr std::uint32_t DROPPED_ORDERS_LOG_TICKS = 60 * static_cast<std::uint32_t>(Game::TICKS_PER_SECOND);
 #endif
 constexpr std::uint64_t DELAY_SEED_TO_SERVER = 0x5EED0001u;
@@ -462,7 +462,7 @@ int Run(HINSTANCE _instance)
     diagnosticsKeyWasDown = diagnosticsKeyDown;
 #endif
 
-    // The clicks since the last frame, on what the last frame drew: the HUD's first, then selection and orders (ADR-028). The
+    // The clicks since the last frame, on what the last frame drew: the HUD's first, then selection and orders (ADR-029). The
     // orders go to the server ahead of this frame's commands, and take effect on its next tick.
     for (const Neuron::MouseButton button : {Neuron::MouseButton::Left, Neuron::MouseButton::Right})
     {

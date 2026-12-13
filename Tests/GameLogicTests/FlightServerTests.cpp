@@ -416,7 +416,7 @@ public:
     const Game::WorldSnapshot secondSnapshot = second.Latest();
     Assert::IsTrue(firstSnapshot.ownShipId != secondSnapshot.ownShipId);
     // Allies share their sensors, so the players' ships always see each other; each is sent its own Miners and not the other's,
-    // which are docked (ADR-030).
+    // which are docked (ADR-031).
     Assert::AreEqual(std::size_t{2} + Game::MINERS_PER_PLAYER, firstSnapshot.ships.size());
     Assert::AreEqual(std::size_t{2} + Game::MINERS_PER_PLAYER, secondSnapshot.ships.size());
   }
@@ -1510,10 +1510,16 @@ public:
     const Game::WorldRecord again = restored.Capture();
     Assert::AreEqual(std::size_t{1}, again.drones.size());
     AssertSameShip(world.drones[0].ship, again.drones[0].ship);
-    // It patrols on: within a few seconds it has moved along its route.
-    TickTimes(restored, 3 * 60);
-    const Game::WorldRecord later = restored.Capture();
-    Assert::IsTrue(Neuron::Length(later.drones[0].ship.flight.positionWorld - world.drones[0].ship.flight.positionWorld) > 1.0f);
+    // It patrols on: within a few seconds it has moved along its route. The furthest it gets is measured, not where it is
+    // at the end: on a short patrol it can be back where it started.
+    float furthestTiles = 0.0f;
+    for (int tick = 0; tick < 3 * 60; ++tick)
+    {
+      restored.Tick();
+      const Neuron::WorldVector positionWorld = restored.Capture().drones[0].ship.flight.positionWorld;
+      furthestTiles = std::max(furthestTiles, Neuron::Length(positionWorld - world.drones[0].ship.flight.positionWorld));
+    }
+    Assert::IsTrue(furthestTiles > 1.0f);
 
     // A drone kept while destroyed comes back on its countdown; a record with no drone to take it is dropped.
     Game::WorldRecord wrecked = world;

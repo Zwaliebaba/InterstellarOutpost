@@ -1,14 +1,14 @@
-# ADR-030 — A docked Miner is sent to its owner alone, Miners do not ram each other, and a refused order is logged in Debug
+# ADR-031 — A docked Miner is sent to its owner alone, Miners do not ram each other, and a refused order is logged in Debug
 
-**Status:** accepted, 2026-12-13. The owner's answers after MVP 4's steps 4 and 5 ([`MVP-Mining.md`](../MVP-Mining.md) §0, 16 to 19). Changes what ADR-024 left open (the docked Miners every player sensed, and the Miners that rammed each other) and adds one Debug log line to ADR-028's dropped orders.
+**Status:** accepted, 2026-12-13. The owner's answers after MVP 4's steps 4 and 5 ([`MVP-Mining.md`](../MVP-Mining.md) §0, 16 to 19). Changes what ADR-024 left open (the docked Miners every player sensed, and the Miners that rammed each other) and adds one Debug log line to ADR-029's dropped orders.
 
 ## Context
 
-ADR-024's measurement found that every player's two Miners dock at the same two berths, and that every player whose side has a ship near the dock sensed every Miner there. At 400 sessions that was about 800 more ships in every snapshot: the snapshot bytes went from 185 to 682 KB a second a session and the tick p50 from 1.1 to 3.8 ms. It also found that Miners of different players, sent to one rock, ram each other and destroy each other (ADR-012's PvP rule). ADR-028 drops an order the player may not give and counts it, silently. The owner decided four things:
+ADR-024's measurement found that every player's two Miners dock at the same two berths, and that every player whose side has a ship near the dock sensed every Miner there. At 400 sessions that was about 800 more ships in every snapshot: the snapshot bytes went from 185 to 682 KB a second a session and the tick p50 from 1.1 to 3.8 ms. It also found that Miners of different players, sent to one rock, ram each other and destroy each other (ADR-012's PvP rule). ADR-029 drops an order the player may not give and counts it, silently. The owner decided four things:
 
 1. A docked Miner is sensed only by its owner. It appears to others when it undocks, as any ship entering sensor range does, and leaves their view when it docks.
 2. Miners of different players pass through each other and take no ramming damage from each other. Drones and combat ships still ram and damage Miners.
-3. The minimap shows the whole belt (no code; recorded in `MVP-Mining.md` §0, 18). That settles the open item in ADR-029, which draws every rock the frame holds.
+3. The minimap shows the whole belt (no code; recorded in `MVP-Mining.md` §0, 18). That settles the open item in ADR-030, which draws every rock the frame holds.
 4. A refused order stays silent for the player, and its marker still shows. A Debug build logs the `DroppedOrders` count.
 
 ## Decision
@@ -55,7 +55,7 @@ What the figures say:
 
 - **The tick at 400 sessions**, as above: `ResolveRams` over docked Miners is the candidate and is unmeasured.
 - **A rival's Miner in the hysteresis band** when it undocks is not shown until it is within `SENSOR_RANGE_TILES`; whether it should be is a visual question for the owner.
-- **ADR-029 line "Whether the map should only show the sensed ones"** is now settled as the whole belt; ADR-029 itself was not edited.
+- **ADR-030 line "Whether the map should only show the sensed ones"** is now settled as the whole belt; ADR-030 itself was not edited.
 
 ## Verification
 

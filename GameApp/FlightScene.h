@@ -1,6 +1,6 @@
 // The player's Frigate among the stations, the other ships their sensors reach, and every laser shot. The own ship and its
 // shots are flown ahead of the server; everything else is drawn a little in the past (Design/MVP-Combat.md §5, ADR-013).
-// The mouse picks from what the last frame drew: it selects the player's Miners and orders them (MVP-Mining.md §5, ADR-028).
+// The mouse picks from what the last frame drew: it selects the player's Miners and orders them (MVP-Mining.md §5, ADR-029).
 #pragma once
 
 #include "Camera.h"

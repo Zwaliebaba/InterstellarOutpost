@@ -117,11 +117,11 @@ public:
     fixture.animation.Update(Direction::D1, true, START_FRAMES * FRAME_MS + 250);
     Assert::IsTrue(fixture.animation.Phase() == EnginePhase::Loop);
 
-    fixture.animation.Update(Direction::D2, true, 0);
+    fixture.animation.Update(Direction::D5, true, 0);
     Assert::IsTrue(fixture.animation.Phase() == EnginePhase::Loop);
-    Assert::IsTrue(fixture.animation.Facing() == Direction::D2);
+    Assert::IsTrue(fixture.animation.Facing() == Direction::D5);
     Assert::AreEqual(250, static_cast<int>(fixture.animation.PhaseElapsedMs()));
-    Assert::AreEqual(fixture.FirstFrameOf("Engine_D2_Loop") + 2, fixture.animation.FrameIndex());
+    Assert::AreEqual(fixture.FirstFrameOf("Engine_D5_Loop") + 2, fixture.animation.FrameIndex());
   }
 
   TEST_METHOD(TurningDuringStartGoesToTheNewLoopNotANewStart)
@@ -129,33 +129,33 @@ public:
     AnimationFixture fixture;
     fixture.animation.Update(Direction::D1, true, 0);
     fixture.animation.Update(Direction::D1, true, 150);
-    fixture.animation.Update(Direction::D2, true, 0);
+    fixture.animation.Update(Direction::D5, true, 0);
     Assert::IsTrue(fixture.animation.Phase() == EnginePhase::Loop);
   }
 
   TEST_METHOD(TurningWhileIdleOrStoppingShowsTheNewIdleOrStart)
   {
     AnimationFixture idle;
-    idle.animation.Update(Direction::D3, false, 0);
+    idle.animation.Update(Direction::D9, false, 0);
     Assert::IsTrue(idle.animation.Phase() == EnginePhase::Idle);
-    Assert::AreEqual(idle.FirstFrameOf("Idle_D3"), idle.animation.FrameIndex());
+    Assert::AreEqual(idle.FirstFrameOf("Idle_D9"), idle.animation.FrameIndex());
 
     AnimationFixture stopping;
     stopping.animation.Update(Direction::D1, true, 0);
     stopping.animation.Update(Direction::D1, true, 1000);
     stopping.animation.Update(Direction::D1, false, 100);
     Assert::IsTrue(stopping.animation.Phase() == EnginePhase::Stop);
-    stopping.animation.Update(Direction::D4, false, 0);
+    stopping.animation.Update(Direction::D13, false, 0);
     Assert::IsTrue(stopping.animation.Phase() == EnginePhase::Idle);
-    Assert::AreEqual(stopping.FirstFrameOf("Idle_D4"), stopping.animation.FrameIndex());
+    Assert::AreEqual(stopping.FirstFrameOf("Idle_D13"), stopping.animation.FrameIndex());
 
     AnimationFixture restarting;
     restarting.animation.Update(Direction::D1, true, 0);
     restarting.animation.Update(Direction::D1, true, 1000);
     restarting.animation.Update(Direction::D1, false, 100);
-    restarting.animation.Update(Direction::D5, true, 0);
+    restarting.animation.Update(Direction::D17, true, 0);
     Assert::IsTrue(restarting.animation.Phase() == EnginePhase::Start);
-    Assert::AreEqual(restarting.FirstFrameOf("Engine_D5_Start"), restarting.animation.FrameIndex());
+    Assert::AreEqual(restarting.FirstFrameOf("Engine_D17_Start"), restarting.animation.FrameIndex());
   }
 
   TEST_METHOD(ThrustReturningDuringStopRestartsStart)
@@ -172,13 +172,13 @@ public:
   TEST_METHOD(AMissingTagIsNamed)
   {
     std::string json = ShipSidecar();
-    json.replace(json.find("Engine_D7_Loop"), 14, "Engine_D7_Lop_");
+    json.replace(json.find("Engine_D25_Loop"), 15, "Engine_D25_Lop_");
     Neuron::SpriteSheet sheet;
     std::string error;
     Assert::IsTrue(Neuron::SpriteSheet::Parse(json, sheet, error));
     Game::ShipEngineAnimation animation;
     Assert::IsFalse(Game::ShipEngineAnimation::Create(sheet, Direction::D1, animation, error));
-    Assert::IsTrue(error.find("Engine_D7_Loop") != std::string::npos);
+    Assert::IsTrue(error.find("Engine_D25_Loop") != std::string::npos);
   }
 };
 
@@ -231,24 +231,24 @@ TEST_CLASS(LaserArtTests)
 public:
   TEST_METHOD(CompassPointsUseTheirOwnFlyArt)
   {
-    // The art's 8-direction n is the heading D(2n - 1).
+    // The art's 8-direction n is the heading D(8n - 7).
     for (int number = 1; number <= Game::LASER_FLY_DIRECTIONS; ++number)
     {
-      Assert::AreEqual(number, Game::LaserFlyNumber(Neuron::DirectionFromIndex(2 * (number - 1))));
+      Assert::AreEqual(number, Game::LaserFlyNumber(Neuron::DirectionFromIndex(8 * (number - 1))));
     }
   }
 
   TEST_METHOD(InBetweenHeadingsBorrowTheNeighborNearerOnScreen)
   {
     // WSW and WNW sit nearer W on screen than SW or NW; NNW and SSW nearer NW and SW than N and S.
-    Assert::AreEqual(2, Game::LaserFlyNumber(Neuron::Direction::D2));  // WSW: W
-    Assert::AreEqual(2, Game::LaserFlyNumber(Neuron::Direction::D4));  // WNW: W
-    Assert::AreEqual(3, Game::LaserFlyNumber(Neuron::Direction::D6));  // NNW: NW
-    Assert::AreEqual(5, Game::LaserFlyNumber(Neuron::Direction::D8));  // NNE: NE
-    Assert::AreEqual(6, Game::LaserFlyNumber(Neuron::Direction::D10)); // ENE: E
-    Assert::AreEqual(6, Game::LaserFlyNumber(Neuron::Direction::D12)); // ESE: E
-    Assert::AreEqual(7, Game::LaserFlyNumber(Neuron::Direction::D14)); // SSE: SE
-    Assert::AreEqual(1, Game::LaserFlyNumber(Neuron::Direction::D16)); // SSW: SW
+    Assert::AreEqual(2, Game::LaserFlyNumber(Neuron::Direction::D5));  // WSW: W
+    Assert::AreEqual(2, Game::LaserFlyNumber(Neuron::Direction::D13)); // WNW: W
+    Assert::AreEqual(3, Game::LaserFlyNumber(Neuron::Direction::D21)); // NNW: NW
+    Assert::AreEqual(5, Game::LaserFlyNumber(Neuron::Direction::D29)); // NNE: NE
+    Assert::AreEqual(6, Game::LaserFlyNumber(Neuron::Direction::D37)); // ENE: E
+    Assert::AreEqual(6, Game::LaserFlyNumber(Neuron::Direction::D45)); // ESE: E
+    Assert::AreEqual(7, Game::LaserFlyNumber(Neuron::Direction::D53)); // SSE: SE
+    Assert::AreEqual(1, Game::LaserFlyNumber(Neuron::Direction::D61)); // SSW: SW
   }
 };
 

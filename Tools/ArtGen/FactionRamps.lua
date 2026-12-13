@@ -14,8 +14,8 @@ local RAMPS = {
   {"Pink", {"#713971", "#aa00aa", "#ff00be", "#ff7dbe"}},
 }
 local SHIPS = {
-  {"Spaceships/Spaceship-Frigate", {"Idle_D1", "Idle_D5", "Idle_D9", "Idle_D13"}},
-  {"Spaceships/Spaceship-Battleship", {"Idle_D3", "Idle_D11"}},
+  {"Spaceships/Spaceship-Frigate", {"Idle_D1", "Idle_D17", "Idle_D33", "Idle_D49"}},
+  {"Spaceships/Spaceship-Battleship", {"Idle_D9", "Idle_D41"}},
 }
 local function composite(spr, f)
   local img = Image(spr.width, spr.height, ColorMode.RGB)

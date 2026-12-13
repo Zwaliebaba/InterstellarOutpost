@@ -1,4 +1,4 @@
-// What is under the cursor (Design/MVP-Mining.md §5; ADR-028): the frontmost pickable sprite whose drawn pixel the cursor is
+// What is under the cursor (Design/MVP-Mining.md §5; ADR-029): the frontmost pickable sprite whose drawn pixel the cursor is
 // on, found among the sprites the frame drew, as it placed them, in reverse draw order.
 #pragma once
 

@@ -1,4 +1,4 @@
-// The in-game HUD (Design/HUD.md, ADR-021, ADR-029): the top bar with the ore stockpile, the minimap, the own ship's panel and
+// The in-game HUD (Design/HUD.md, ADR-021, ADR-030): the top bar with the ore stockpile, the minimap, the own ship's panel and
 // the Miners panel, built afresh every frame as overlay rectangles at the standard level's whole-number scale, whatever the
 // zoom. A click on a Miner's row selects it; the rest is display only.
 #pragma once

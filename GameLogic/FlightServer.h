@@ -47,7 +47,7 @@ namespace Game
 /// player, and come back docked after MINER_RESPAWN_TICKS when destroyed, with their order and without their cargo. A
 /// player's Frigate and Miners are all their side's sensors. Each player is sent their stockpile once after their Hello and
 /// again whenever it rises, and is told which of the ships they sense are their own. A player orders their Miners with
-/// OrderRequests, which reach OrderMiner as their commands reach their Frigate (Design/MVP-Mining.md §5; ADR-028).
+/// OrderRequests, which reach OrderMiner as their commands reach their Frigate (Design/MVP-Mining.md §5; ADR-029).
 class FlightServer
 {
 public:

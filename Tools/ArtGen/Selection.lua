@@ -1,4 +1,4 @@
--- UI-Selection: the selection bracket and the order marker (Design/MVP-Mining.md §5, ADR-028). One frame, each piece a
+-- UI-Selection: the selection bracket and the order marker (Design/MVP-Mining.md §5, ADR-029). One frame, each piece a
 -- slice the game reads by name. Drawn in the sample screen's selection cyan, the colour it outlines the chosen tab and
 -- fleet card with and brackets the minimap in, with white points. param: out.
 local HERE = debug.getinfo(1, "S").source:match("^@(.*[/\\])") or ""

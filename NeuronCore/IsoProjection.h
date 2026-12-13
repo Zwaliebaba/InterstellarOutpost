@@ -17,7 +17,7 @@ inline constexpr int TILE_HALF_HEIGHT_PIXELS = TILE_HEIGHT_PIXELS / 2;
 inline constexpr int MIN_VIEW_WIDTH_PIXELS = 640;
 inline constexpr int MIN_VIEW_HEIGHT_PIXELS = 360;
 
-/// A point or a vector in world space, measured in tile edges. +X runs screen down-right (D13), +Y screen down-left (D1).
+/// A point or a vector in world space, measured in tile edges. +X runs screen down-right (D49), +Y screen down-left (D1).
 struct WorldVector
 {
   float x = 0.0f;

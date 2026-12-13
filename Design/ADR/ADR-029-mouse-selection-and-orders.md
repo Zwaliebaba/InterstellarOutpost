@@ -1,4 +1,4 @@
-# ADR-028 — The mouse: screen to world, picking by opaque pixels, selection, and `OrderRequest`
+# ADR-029 — The mouse: screen to world, picking by opaque pixels, selection, and `OrderRequest`
 
 **Status:** accepted, 2026-12-13. Step 4 of MVP 4 ([`MVP-Mining.md`](../MVP-Mining.md) §5, §7, §9). Built on ADR-002's internal image, ADR-009's zoom and upscale pass, ADR-010's snapshot, ADR-021's HUD and ADR-024's Miners and `FlightServer::OrderMiner`. It replaces ADR-024's Debug test key.
 
@@ -64,7 +64,7 @@ Other players' ships, drones, the own Frigate and every other station are `None`
 
 ### The HUD claims first
 
-`FlightScene::Click` asks `HudClaimsClick(cursor, button, shift)` before the world. It answers yes on any HUD panel (`Hud::HitTest`, ADR-029), and a click it claims never reaches picking. A left-click on a Miner's row in the Miners panel goes to `Selection::Click` with that Miner's id, exactly as a click on its sprite would, so Shift toggles there too; any other click on a panel is swallowed.
+`FlightScene::Click` asks `HudClaimsClick(cursor, button, shift)` before the world. It answers yes on any HUD panel (`Hud::HitTest`, ADR-030), and a click it claims never reaches picking. A left-click on a Miner's row in the Miners panel goes to `Selection::Click` with that Miner's id, exactly as a click on its sprite would, so Shift toggles there too; any other click on a panel is swallowed.
 
 ### The bracket and the marker
 

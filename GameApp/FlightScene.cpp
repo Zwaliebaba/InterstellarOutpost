@@ -236,7 +236,7 @@ bool FlightScene::Load(Neuron::SpriteRenderer& _renderer, const std::filesystem:
   }
   m_hud.SetArt(hudArt);
 
-  // The selection bracket and the order marker, drawn in the world (ADR-028).
+  // The selection bracket and the order marker, drawn in the world (ADR-029).
   if (!Neuron::SpriteAsset::Load(_renderer, SidecarPath(_spritesFolder, SELECTION_SPRITE), m_selectionAsset, _outError) ||
       !ReadSelectionArt(m_selectionAsset.Sheet(), m_selectionArt, _outError))
   {
@@ -375,7 +375,7 @@ void FlightScene::ApplySnapshot(const WorldSnapshot& _snapshot, std::span<const 
   {
     m_ownShipIds.push_back(_snapshot.ownShipId);
   }
-  // A selected Miner that is no longer among the player's is let go: destroyed, it comes back as a new ship (ADR-028).
+  // A selected Miner that is no longer among the player's is let go: destroyed, it comes back as a new ship (ADR-029).
   std::vector<EntityId> ownMinerIds;
   for (const SensedShip& sensed : _snapshot.ships)
   {
@@ -471,7 +471,7 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
   const Neuron::PixelPoint laserCenterPixels = CanvasCenter(laserSheet);
 
   // Every object with its world footprint, its screen bounds and what draws it, and what a click finds there: one list, from
-  // one placement, which the drawing below and the next frame's clicks both read (ADR-028).
+  // one placement, which the drawing below and the next frame's clicks both read (ADR-029).
   std::vector<Neuron::DrawOrderItem> items;
   std::vector<Drawable> drawables;
   items.reserve(m_stations.size() + m_rocks.Rocks().size() + m_others.size() + m_shots.size() + m_predictedShots.size() + m_effects.size() +
@@ -720,7 +720,7 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
   m_drawnCameraPixels = cameraPixels;
 
   // Over the world and under the HUD, in the world's pixels so they scale with the zoom as the ships do: a bracket round each
-  // selected Miner's drawn pixels, and the last order's marker while it shows (ADR-028).
+  // selected Miner's drawn pixels, and the last order's marker while it shows (ADR-029).
   const auto drawSelectionArt = [this, &_renderer](Neuron::PixelRect _texels, Neuron::PixelPoint _viewPixels)
   {
     Neuron::SpriteInstance instance;

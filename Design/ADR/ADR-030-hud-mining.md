@@ -1,4 +1,4 @@
-# ADR-029 — The HUD for mining: the ore readout, the Miners panel, rocks and Miners on the minimap, and each Miner's slot on the wire
+# ADR-030 — The HUD for mining: the ore readout, the Miners panel, rocks and Miners on the minimap, and each Miner's slot on the wire
 
 **Status:** accepted, 2026-12-13. Step 5 of MVP 4 ([`MVP-Mining.md`](../MVP-Mining.md) §6, §9). Built on ADR-021's overlay pass and DirectWrite text, ADR-018's faction ramps, ADR-023's belt and ADR-024's Miners and stockpile. The design is [`HUD.md`](../HUD.md) §10. Step 4's selection is read, not built here: the HUD answers which of its pixels a click lands on and which Miner's row it is, and step 4's `FlightScene::HudClaimsClick` acts on that.
 
@@ -54,7 +54,7 @@ And the step had to decide how thousands are set apart, where the panel sits and
 
 ### Clicks on the HUD
 
-**`Hud::HitTest(point)`** is true on the pixels the last `Build` covered: the top bar, the minimap, the ship panel and the Miners panel. **`Hud::MinerShipAt(point)`** is the ship id of the Miners-panel row under the point, and nothing for a point on no row or on a destroyed Miner's row. `FlightScene::HudClaimsClick` (ADR-028) asks the first to keep the click from the world and the second to select, through `Selection::Click`; the selection reaches the HUD as `HudFrame::selectedShipIds`, which draws the row's highlight and the minimap's ring.
+**`Hud::HitTest(point)`** is true on the pixels the last `Build` covered: the top bar, the minimap, the ship panel and the Miners panel. **`Hud::MinerShipAt(point)`** is the ship id of the Miners-panel row under the point, and nothing for a point on no row or on a destroyed Miner's row. `FlightScene::HudClaimsClick` (ADR-029) asks the first to keep the click from the world and the second to select, through `Selection::Click`; the selection reaches the HUD as `HudFrame::selectedShipIds`, which draws the row's highlight and the minimap's ring.
 
 ### Ship classes
 
@@ -88,7 +88,7 @@ At 1920 × 1080, at the start position with four other ships sensed, two docked 
 
 - **What a click on the HUD's other panels does.** They swallow it and do nothing; the minimap does not move the view.
 - **Many Miners.** The panel grows a row at a time upward and has no scrolling; at two it does not need any.
-- **The rocks on the minimap are those the frame draws**, which is the whole belt: rocks go to every pilot with no sensor filtering (ADR-023), so the map shows rocks no ship of the player's can see. *Settled 2026-12-13 by the owner: the map keeps the whole belt ([ADR-030](ADR-030-miner-visibility-and-ramming.md)).*
+- **The rocks on the minimap are those the frame draws**, which is the whole belt: rocks go to every pilot with no sensor filtering (ADR-023), so the map shows rocks no ship of the player's can see. *Settled 2026-12-13 by the owner: the map keeps the whole belt ([ADR-031](ADR-031-miner-visibility-and-ramming.md)).*
 - **Gamma and the text's width** are as ADR-021 leaves them. The columns were checked in a preview drawn with a stand-in face, not with DirectWrite and Segoe UI, so whether `To rock` and `Destroyed 12 s` clear the hull bar at 56 is for the owner's machine to show.
 
 ## Verification

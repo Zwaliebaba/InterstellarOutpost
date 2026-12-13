@@ -21,7 +21,7 @@ namespace Game
 
 /// The protocol this build speaks, sent in Hello. A server closes a connection whose Hello names another, so a client and a
 /// server built from different records never misread each other. Raised by one whenever a record changes.
-inline constexpr std::uint32_t FLIGHT_PROTOCOL_VERSION = 1;
+inline constexpr std::uint32_t FLIGHT_PROTOCOL_VERSION = 2;
 
 /// A ship, or anything else the server simulates. Allocated in order and never reused while the server runs.
 using EntityId = std::uint32_t;

@@ -11,7 +11,7 @@ Everything already settled in [`Design.md`](Design.md) applies and is not repeat
 
 - the 640 × 360 internal resolution at whole-number scale;
 - 2:1 tiles of 32 × 16;
-- the 16 directions, numbered 1 = SW clockwise;
+- the 16 directions, numbered 1 = SW clockwise (64 since 2026-12-13, ADR-028: old D<n> is D<4n − 3>, and so are the direction numbers below);
 - the `Pivot_D<n>`, `Engine_D<n>` and `Gun_D<n>` slices;
 - the `Idle_D<n>` and `Engine_D<n>_Start|Loop|Stop` tags;
 - the `Footprint_<a>x<b>` slices;

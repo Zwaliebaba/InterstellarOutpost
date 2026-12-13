@@ -24,7 +24,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 | Minimap | Bottom left | The sector round the ship: space, stations, the safe zone with its edge, sensed ships as blips (own side cyan, everyone else red), the own ship, and the view's outline |
 | Ship panel | Bottom right | The own ship's sprite in its faction's colours, its class name, and the **hull** and **shield** bars with their points |
 
-**Display only.** Nothing on the HUD can be clicked: clicks go to the world, to select and order Miners ([`MVP-Mining.md`](MVP-Mining.md) §5, [ADR-028](ADR/ADR-028-mouse-selection-and-orders.md)). The window title keeps the delay as well (MVP-Combat §6).
+**Display only.** Nothing on the HUD can be clicked: clicks go to the world, to select and order Miners ([`MVP-Mining.md`](MVP-Mining.md) §5, [ADR-029](ADR/ADR-029-mouse-selection-and-orders.md)). The window title keeps the delay as well (MVP-Combat §6).
 
 **Left out, because no system exists behind them yet:**
 
@@ -211,7 +211,7 @@ On the owner's machine, built through the solution and run:
 
 ---
 
-## 10. Mining: the ore, the Miners panel and the belt on the map — *proposed; built in [ADR-029](ADR/ADR-029-hud-mining.md)*
+## 10. Mining: the ore, the Miners panel and the belt on the map — *proposed; built in [ADR-030](ADR/ADR-030-hud-mining.md)*
 
 MVP 4 ([`MVP-Mining.md`](MVP-Mining.md) §6) gives the HUD three more things the sample screen has a place for.
 
@@ -233,4 +233,4 @@ New slices in `Art/UI/UI-Hud.aseprite`, drawn by `Tools/ArtGen/Hud.py`:
 | `BlipMiner` | 2 × 2 | As drawn, in the faction's ramp |
 | `BlipSelected` | 4 × 4 | As drawn, round a selected Miner's blip |
 
-With the belt, two Miners, a stockpile and one Miner selected, a frame's HUD at the start position on a 1920 × 1080 window is **436 rectangles**, up from §8's 327. ADR-029 says how that was measured.
+With the belt, two Miners, a stockpile and one Miner selected, a frame's HUD at the start position on a 1920 × 1080 window is **436 rectangles**, up from §8's 327. ADR-030 says how that was measured.

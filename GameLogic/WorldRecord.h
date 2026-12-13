@@ -22,7 +22,7 @@ namespace Game
 
 /// The version of the layout EncodeWorld writes and the only one DecodeWorld reads. Raised by one whenever the layout
 /// changes; an older file is refused, never migrated (Design/MVP-Mining.md §0, 14).
-inline constexpr std::uint32_t WORLD_FORMAT_VERSION = 1;
+inline constexpr std::uint32_t WORLD_FORMAT_VERSION = 2;
 
 /// The largest world file DecodeWorld is asked to read. Far above any world this slice makes (ADR-022 measures 400 players
 /// at about 25 KB), and low enough that a damaged or hostile file cannot make the server allocate much.

@@ -24,7 +24,7 @@ TEST_CLASS(IsoProjectionTests)
 public:
   TEST_METHOD(EachDirectionProjectsOntoItsScreenDirection)
   {
-    // Screen x and y signs for D1 (SW) round to D16 (SSW), +y down.
+    // Screen x and y signs for the 16 compass winds, D1 (SW) round to D61 (SSW) in steps of four, +y down.
     constexpr std::array<std::array<int, 2>, 16> EXPECTED = {{{-1, 1},
                                                               {-1, 1},
                                                               {-1, 0},
@@ -41,11 +41,12 @@ public:
                                                               {1, 1},
                                                               {0, 1},
                                                               {-1, 1}}};
-    for (int index = 0; index < Neuron::DIRECTION_COUNT; ++index)
+    for (std::size_t wind = 0; wind < EXPECTED.size(); ++wind)
     {
+      const int index = static_cast<int>(wind) * Neuron::DIRECTION_COUNT / static_cast<int>(EXPECTED.size());
       const Neuron::PixelVector projected = Neuron::Project(Neuron::DirectionVector(Neuron::DirectionFromIndex(index)));
-      Assert::AreEqual(EXPECTED[static_cast<std::size_t>(index)][0], Sign(projected.x));
-      Assert::AreEqual(EXPECTED[static_cast<std::size_t>(index)][1], Sign(projected.y));
+      Assert::AreEqual(EXPECTED[wind][0], Sign(projected.x));
+      Assert::AreEqual(EXPECTED[wind][1], Sign(projected.y));
     }
   }
 
@@ -99,17 +100,17 @@ TEST_CLASS(DirectionTests)
 public:
   TEST_METHOD(IndicesWrapRoundTheCircle)
   {
-    // A turn is an index step: left from D1 is D16, right from D16 is D1.
-    Assert::IsTrue(Neuron::DirectionFromIndex(Neuron::DirectionIndex(Neuron::Direction::D1) - 1) == Neuron::Direction::D16);
-    Assert::IsTrue(Neuron::DirectionFromIndex(Neuron::DirectionIndex(Neuron::Direction::D16) + 1) == Neuron::Direction::D1);
-    Assert::IsTrue(Neuron::DirectionFromIndex(Neuron::DirectionIndex(Neuron::Direction::D4) + 1) == Neuron::Direction::D5);
+    // A turn is an index step: left from D1 is D64, right from D64 is D1.
+    Assert::IsTrue(Neuron::DirectionFromIndex(Neuron::DirectionIndex(Neuron::Direction::D1) - 1) == Neuron::Direction::D64);
+    Assert::IsTrue(Neuron::DirectionFromIndex(Neuron::DirectionIndex(Neuron::Direction::D64) + 1) == Neuron::Direction::D1);
+    Assert::IsTrue(Neuron::DirectionFromIndex(Neuron::DirectionIndex(Neuron::Direction::D13) + 1) == Neuron::Direction::D14);
   }
 
   TEST_METHOD(NamesFollowTheArt)
   {
-    Assert::AreEqual(std::string("Idle_D3"), Neuron::DirectionName("Idle", Neuron::Direction::D3));
-    Assert::AreEqual(std::string("Engine_D8_Loop"), Neuron::DirectionName("Engine", Neuron::Direction::D8, "Loop"));
-    Assert::AreEqual(std::string("Pivot_D16"), Neuron::DirectionName("Pivot", Neuron::Direction::D16));
+    Assert::AreEqual(std::string("Idle_D9"), Neuron::DirectionName("Idle", Neuron::Direction::D9));
+    Assert::AreEqual(std::string("Engine_D29_Loop"), Neuron::DirectionName("Engine", Neuron::Direction::D29, "Loop"));
+    Assert::AreEqual(std::string("Pivot_D61"), Neuron::DirectionName("Pivot", Neuron::Direction::D61));
   }
 };
 

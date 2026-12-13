@@ -1,7 +1,7 @@
--- Renders a ship model at the 16 facings (Design.md: D1 = world +Y, then 22.5 degrees clockwise), with the engine
+-- Renders a ship model at the 64 facings (Design.md: D1 = world +Y, then 5.625 degrees clockwise), with the engine
 -- tags and the Pivot/Engine/Gun slices the game reads. Each pixel casts the isometric ray exactly into the model's
 -- primitives (boxes, cylinders along the ship, spheres, rods, a dish) and is shaded by its surface normal into
--- Apollo ramps. params: model (a file in Models/, e.g. Battleship), out, preview ("1" for D1, D5, D9, D13 only).
+-- Apollo ramps. params: model (a file in Models/, e.g. Battleship), out, preview ("1" for D1, D17, D33, D49 only).
 local P = app.params
 local pc = app.pixelColor
 local function hex(s) return pc.rgba(tonumber(s:sub(2, 3), 16), tonumber(s:sub(4, 5), 16), tonumber(s:sub(6, 7), 16), 255) end
@@ -64,8 +64,9 @@ local W, H = model.canvas[1], model.canvas[2]
 local OX, OY = model.origin[1], model.origin[2]
 
 -- Ship -> world for a heading: forward (hx, hy), right (rx, ry).
+local FACINGS = 64
 local function frame(n)
-  local a = math.rad((n - 1) * 22.5)
+  local a = math.rad((n - 1) * 360 / FACINGS)
   local hx, hy = -math.sin(a), math.cos(a)
   return {hx = hx, hy = hy, rx = -hy, ry = hx}
 end
@@ -382,7 +383,7 @@ if model.mode == "station" then
   local spr = Sprite(W, H, ColorMode.RGB)
   spr.layers[1].name = "BG"
   local layer = spr:newLayer(); layer.name = "Station"
-  local F = frame(13)        -- D13: forward is +X and right is +Y, so ship coordinates are world coordinates
+  local F = frame(FACINGS * 3 // 4 + 1) -- D49: forward is +X and right is +Y, so ship coordinates are world coordinates
   for fr = 1, model.frames do
     if fr > 1 then spr:newFrame() end
     local fill = Image(W, H, ColorMode.RGB); fill:clear(hex("#000000"))
@@ -407,7 +408,7 @@ local PHASES = {
   {"Stop", {{6, 0.12}, {4, 0.12}, {2, 0.12}}},
 }
 local dirs = {}
-if P.preview == "1" then dirs = {1, 5, 9, 13} else for n = 1, 16 do dirs[#dirs + 1] = n end end
+if P.preview == "1" then dirs = {1, 17, 33, 49} else for n = 1, FACINGS do dirs[#dirs + 1] = n end end
 local frameNo = 0
 local tags = {}
 for _, n in ipairs(dirs) do

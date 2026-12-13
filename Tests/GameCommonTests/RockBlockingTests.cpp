@@ -19,7 +19,7 @@ namespace GameCommonTests
 namespace
 {
 
-constexpr Neuron::Direction ALONG_X = Neuron::Direction::D13; // +x, the way the MVP belt drifts
+constexpr Neuron::Direction ALONG_X = Neuron::Direction::D49; // +x, the way the MVP belt drifts
 
 /// How far _square is from the circle of _radiusTiles round _centerWorld: negative when they overlap.
 [[nodiscard]] float GapTiles(const Neuron::WorldRect& _square, Neuron::WorldVector _centerWorld, float _radiusTiles)
@@ -74,7 +74,7 @@ public:
     // SSE is mostly +x with some +y: blocked on x by the circle, it keeps moving on y, round the rock and past it.
     const Neuron::WorldVector centerWorld{40.0f, 10.0f};
     const std::array<Game::Rock, 1> rocks = {LargeRockAt(centerWorld)};
-    Game::ShipFlight ship({36.0f, 9.8f}, Neuron::Direction::D14);
+    Game::ShipFlight ship({36.0f, 9.8f}, Neuron::Direction::D53);
     bool blocked = false;
     for (int tick = 0; tick < 5 * Game::TICKS_PER_SECOND; ++tick)
     {
@@ -93,7 +93,7 @@ public:
     const Neuron::WorldVector entryWorld{40.0f, 10.0f};
     const std::array<Game::Rock, 1> rocks = {LargeRockAt(entryWorld)};
     const Neuron::WorldVector startWorld{entryWorld.x + Game::ROCK_RADIUS_LARGE_TILES + Game::SHIP_HALF_EXTENT_TILES + 0.01f, 10.3f};
-    Game::ShipFlight ship(startWorld, Neuron::Direction::D7);
+    Game::ShipFlight ship(startWorld, Neuron::Direction::D25);
     const std::uint32_t ticks = 20 * Game::TICKS_PER_SECOND;
     for (std::uint32_t tick = 1; tick <= ticks; ++tick)
     {
@@ -104,7 +104,7 @@ public:
     Assert::AreEqual(startWorld.x + 2.0f - 0.01f, ship.PositionWorld().x, 1.0e-2f);
     Assert::AreEqual(startWorld.y, ship.PositionWorld().y); // only along the drift
     Assert::AreEqual(0.0f, ship.SpeedTilesPerSecond());     // its speed and course are its own
-    Assert::IsTrue(ship.Facing() == Neuron::Direction::D7);
+    Assert::IsTrue(ship.Facing() == Neuron::Direction::D25);
   }
 
   TEST_METHOD(AShipMovingAwayFasterThanTheDriftIsNotPushed)

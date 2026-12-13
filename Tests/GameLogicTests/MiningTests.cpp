@@ -282,7 +282,8 @@ public:
     const Game::Rock* rock = server.Belt().FindRock(1);
     const Neuron::WorldVector rockWorld = Game::RockPositionWorld(*rock, static_cast<double>(server.CurrentTick()));
     Assert::IsTrue(Neuron::Length(rockWorld - cutting->positionWorld) - Game::RockRadiusTiles(rock->size) <= Game::MINING_RANGE_TILES);
-    Assert::IsTrue(cutting->facing == Game::FacingToward(rockWorld - cutting->positionWorld, cutting->facing));
+    // Facing the rock, to within a step: the rock drifts, and the Miner keeps turning to it while it cuts.
+    Assert::IsTrue(Game::DegreesOffNose(cutting->facing, rockWorld - cutting->positionWorld) <= 1.5f * 360.0f / Neuron::DIRECTION_COUNT);
 
     // A full hold, cut at MINING_ORE_PER_SECOND, and only then home; nothing reaches the stockpile before it is unloaded.
     const std::uint32_t cutStartTick = server.CurrentTick();
@@ -629,7 +630,7 @@ public:
     player.id = playerId;
     player.arrivalWorld = {-40.0f, -40.0f};
     player.frigate = WholeFrigateAt(player.arrivalWorld);
-    player.miners[0] = {WholeMinerAt(minerWorld, Neuron::Direction::D9), 10, Game::MinerPhase::Mining, 1};
+    player.miners[0] = {WholeMinerAt(minerWorld, Neuron::Direction::D33), 10, Game::MinerPhase::Mining, 1};
     player.miners[1] = {WholeMinerAt(Game::MinerDockWorld(1), Game::SHIP_START_FACING), 0, Game::MinerPhase::Docked, 0};
     world.belt = BeltOf({RockAt(1, Game::ROCK_ORE_LARGE, world.tick, ROCK_WORLD)});
 
