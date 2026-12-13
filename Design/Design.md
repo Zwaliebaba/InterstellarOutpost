@@ -105,6 +105,7 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 |---|---|---|
 | MVP | **Fly one ship among stations.** Scope and engineering design in [`MVP-Flight.md`](MVP-Flight.md). | 2026-12-12 |
 | MVP 2 | **Fight in a shared sky**: the Frigate against drones the server flies, with damage, shields, destruction and respawn, over a transport with delay. Scope and engineering design in [`MVP-Combat.md`](MVP-Combat.md). It is built in five steps, each merged on its own: entities and the world snapshot, orders and drones, damage, prediction and smoothing, then the effects. | 2026-12-12 |
+| MVP 3 | **One sector, many pilots, over QUIC**: the server stays in the executable and the owner plays with one client, now over MsQuic on localhost; a headless measurement run fills the sector with simulated players so the server's ceiling is measured before a target is set; a safe zone round the Starbase with PvP elsewhere; factions in their colours, the player Navy and the drones Red. Scope and engineering design in [`MVP-Network.md`](MVP-Network.md). | 2026-12-13 |
 | MVP ship | The **Frigate**, the first asset through the pipeline. Its SE frame durations (then D7, now D13), which were 7 ms each, were set to 100 ms in `dbc9e52`. | 2026-12-12 |
 | MVP controls | **Keyboard only, throttle and turn.** W raises and S lowers a set speed, which the ship holds with no key down. A and D turn the nose through the 16 facings, left and right on screen: the first 22.5° step comes at once, then one every 45 ms while held. The ship always flies where its nose points, with no drift. The arrow keys do the same as WASD, and **Space fires**. Gamepad later. Replaces "8-way with inertia", the same day. | 2026-12-12 |
 | MVP braking | **S slows the ship to a stop; there is no reverse.** A head-on collision also stops it. Replaces drag, the same day. | 2026-12-12 |
@@ -121,5 +122,5 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 
 These have come up and are not decided. Don't build on them until they move to §1.
 
-- **Sectors.** How many there are, how big a safe zone is, and how long an FTL charge-up takes (§1 settles what a sector is and how ships travel).
+- **Sectors.** How many there are, and how long an FTL charge-up takes (§1 settles what a sector is and how ships travel). A safe zone **starts at 12 tiles** from its starbase's deck and is tuned by feel (2026-12-13, [`MVP-Network.md`](MVP-Network.md) §4). Whether one server process hosts every sector or one each is open too.
 - **Genre details.** Which resources there are, the research tree and what building costs (§1, Core of play).

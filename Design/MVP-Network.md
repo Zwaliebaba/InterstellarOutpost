@@ -1,0 +1,220 @@
+# MVP 3 — One sector, many pilots, over QUIC
+
+**Status: drafted 2026-12-13 from the owner's answers (§0). Nothing is built yet. The build is planned in five steps (§8), each merged on its own.**
+
+The third playable build. MVP 2 made the sector a shared sky, but it was tested only with one pilot over an in-memory link. This slice puts load and a real network stack under that sky. **The server still runs inside the executable and the owner plays with one client.** But the client reaches the server through **MsQuic on localhost**, and a separate headless run fills the sector with **simulated players**, so what one server can carry is **measured** rather than assumed. The play build gains the two settled rules that a crowd needs: **a safe zone round the Starbase with open PvP everywhere else**, and **factions drawn in their own colours**.
+
+Nothing here is torn out by the step after it, which is moving the server into its own process:
+
+- **The game code still talks through `Transport`.** Today a QUIC transport on localhost replaces the loopback. When the server leaves the process, only the address it listens on changes.
+- **The measurement is a mode of the executable**, so it runs the same code the player does: the same `FlightServer` and the same encoding, over either transport.
+- **The zone rule and the faction colours are the destination's**, not stand-ins.
+
+The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts carry the owner's date. **Proposed** parts are Claude's engineering design, and each becomes an ADR in the commit that builds it (AGENTS.md §6). Everything in [`MVP-Combat.md`](MVP-Combat.md) that this file does not replace still holds.
+
+---
+
+## 0. Owner's decisions — *settled 2026-12-13*
+
+1. **MVP 3 is multiplayer, with the server still inside the executable and tested with one human client.** The split into its own process and a second human client come later.
+2. **Simulated sessions stand in for many players.** The server holds N player connections that no human drives; their snapshots are built and encoded exactly as a real player's are.
+3. **They appear in a measurement run only**, a headless mode of the executable. The game the owner plays has the Frigate and the four drones, as in MVP 2.
+4. **MsQuic is in scope, over localhost**, in the play build as well as the measurement run.
+5. **How processes map to sectors is decided later.** This slice runs one sector in one process and builds nothing that rules out either answer.
+6. **The load target is measured, then decided.** No pass mark is set in advance. §7 says what is measured and the owner sets the target from the figures.
+7. **Sensor range, the safe zone and factions** are carried into the play build.
+8. **The safe zone starts at 12 tiles** from the Starbase's deck and is tuned by feel. That settles `Design.md`'s open question for now.
+9. **The player is Navy and the drones are Red**, from the eight approved Apollo ramps.
+
+---
+
+## 1. Scope — *proposed*
+
+| | |
+|---|---|
+| Player | The Frigate as in MVP 2, drawn in **Navy**. It arrives, and comes back after destruction, **inside the safe zone** (§4). |
+| Enemies | The four drones, drawn in **Red**, on patrol routes **outside the safe zone** (§4). |
+| Zones | One **safe zone** round the Starbase, where nobody can be damaged. The rest of the sector is **PvP**. |
+| Transport | **MsQuic on localhost** between the client and the in-process server. F8's debug delay still applies, on top of it. The loopback stays for tests. |
+| Measurement | `InterstellarOutpost.exe --measure` runs headless with N simulated sessions, over the loopback or QUIC, and writes the figures in §7. |
+| Scale | Whatever the measurement shows the server cannot afford is fixed, in a step of its own (§6). |
+
+**Out:**
+
+- the server in its own process, and a second human client;
+- persistence and accounts;
+- datagrams and loss handling;
+- delta-compressed snapshots, unless §6's measurement asks for them;
+- a drawn boundary of the safe zone (see §4);
+- fleet command;
+- HUD and UI;
+- sectors and FTL travel between them;
+- alliances beyond "same faction".
+
+---
+
+## 2. Simulated sessions and the measurement run — *proposed*
+
+**A simulated session is a client with no window.** It connects through the same `Transport` a player's client uses. It sends one `ShipCommand` a tick, with the sequence counted up, and receives and **decodes** every snapshot, so a malformed one fails the run. The decode is client cost, not server cost: the session times it separately and does not add it to the server's figure.
+
+Each session flies with a `SimulatedPilot` (`GameApp`), driven by a seeded PRNG. It holds a throttle for a random 1–4 s and turns toward a random point inside its area. It fires whenever another ship lies within half a facing step of its nose. That gives the server the load a real fight gives it: shots, hits, rams, destruction and respawn. The sessions have no prediction and do no drawing.
+
+**Two layouts are measured.** Each fixes where the sessions arrive and the area they stay in:
+
+| Layout | Area | What it stands for |
+|---|---|---|
+| **Clustered** | A 32 × 32 tile square round the field's centre, all inside the faction's shared sensor range | **One fight with everyone in it.** Every session senses every other, which is the worst case for the snapshot and for sensors. |
+| **Spread** | A 256 × 256 tile square: at N = 250, about 7 sessions to a sensor circle | **A busy sector.** Pilots are spread out, and most of them sense only their neighbours. |
+
+The sessions arrive outside the safe zone, so PvP applies, and they all belong to the player's faction (Navy). Shared sensors are this slice's alliance rule (ADR-010), and one faction makes every session an observer for every other. That is the worst case, so a ceiling measured that way holds for any split into factions.
+
+**The measurement run** is `InterstellarOutpost.exe --measure <sessions> <clustered|spread> <loopback|quic> <seconds>`. It opens no window and creates no graphics device. It runs the server's tick as fast as it will go, ignoring the wall clock, for 600 ticks of warm-up and then the given number of seconds' worth of ticks. It then writes one line of figures to standard output and to `measure.csv` beside the executable. Unbounded ticking measures what a tick costs, not whether the server keeps up at 60 Hz. The second question is a division, and §7's table does it.
+
+| Figure | How |
+|---|---|
+| Server tick, median and 99th percentile, µs | `QueryPerformanceCounter` round each `FlightServer::Tick()` |
+| Snapshot bytes per session per second | Bytes passed to `Transport::Send` by the server, divided by sessions and simulated seconds |
+| Ships sensed per snapshot, mean | Counted in the decoded snapshots |
+| Client decode per snapshot, median µs | Timed in the sessions, reported apart from the server |
+| QUIC only: server process CPU, % of one core | `GetProcessTimes` over the run, minus the sessions' own time; MsQuic works on its own threads, which the tick timer does not see |
+
+---
+
+## 3. MsQuic on localhost — *proposed*
+
+**Both ends live in this process and talk over the loopback interface.**
+
+- **Server side (`NeuronServer`).** A `QuicListener` binds `127.0.0.1` on a port the OS chooses. Binding to loopback means no other machine can connect and Windows Firewall raises no prompt. The listener hands each accepted connection to the game as a `Transport`.
+- **Client side (`NeuronClient`).** A `QuicClientTransport` connects to that port.
+- **Who calls MsQuic.** ADR-005 already names `NeuronClient` and `NeuronServer` as the two libraries that reference MsQuic, and keeps the shared libraries free of it. The length-prefixed framing is plain bytes, so `NeuronCore` gets a `MessageFramer` that both sides use and that is tested without a socket.
+
+**One bidirectional stream per connection carries every message**, in both directions, framed as a 4-byte little-endian length followed by the message. A message longer than `MAX_MESSAGE_BYTES` closes the connection, as a malformed message does today.
+
+The stream is reliable and ordered, which is exactly what `Transport` promises and what the game code assumes. A loss on a reliable stream would stall every later snapshot (head-of-line blocking), but localhost does not lose packets. Snapshots on datagrams, and events with acknowledgements, are the out-of-process split's to design. ADR-010 already left them there.
+
+**Certificates: an ephemeral one, pinned.** QUIC always runs TLS 1.3, and Schannel needs a certificate with a private key.
+
+- **The server creates a self-signed certificate at start-up**, with `CertCreateSelfSignCertificate` and a CNG key from the Windows SDK. It is never written to a file.
+- **The client is handed that certificate's SHA-256 hash in the process.** It accepts the server only if the presented certificate matches, checked in `QUIC_CONNECTION_EVENT_PEER_CERTIFICATE_RECEIVED`.
+- **Validation is never turned off without the pin.** `NO_CERTIFICATE_VALIDATION` is set only together with `INDICATE_CERTIFICATE_RECEIVED` and the comparison.
+- **Known risk: Schannel may refuse an ephemeral key.** Historically it has refused keys it can't reach from LSASS. If it does, the fallback is a persisted key in the user's key store, created once and named for the game. The step's ADR records which one was used and why.
+
+**Threads stay out of the game.** MsQuic calls back on its own worker threads.
+
+- **Receiving.** The transport assembles frames on those threads and queues whole messages under a mutex.
+- **Sending.** `Send` copies the message into a buffer that lives until `QUIC_STREAM_EVENT_SEND_COMPLETE`.
+- **The game loop is unchanged.** It still polls `Receive` once a tick on one thread, as it does the loopback today.
+- **Closing.** `IsOpen` turns false at `SHUTDOWN_COMPLETE`.
+
+**The play build** starts the listener, connects its one client and wraps the client's end in `DelayedTransport`, so F8 adds delay on top of the real stack.
+
+**Linking.** `msquic.dll` is copied beside the executable and beside each test DLL that exercises QUIC. That settles what ADR-005 left open about linking.
+
+| Constant | Start | Intent |
+|---|---|---|
+| `MAX_MESSAGE_BYTES` | 65 536 | About 2,600 sensed ships at 25 bytes each: far above any snapshot this slice sends. Larger means a hostile or broken peer |
+| `QUIC_IDLE_TIMEOUT_MS` | 10 000 | A connection that has gone quiet is closed |
+| `QUIC_KEEP_ALIVE_MS` | 2 000 | Well inside the idle timeout |
+| ALPN | `interstellar-outpost/1` | Names the protocol, so an incompatible build is refused at the handshake |
+
+---
+
+## 4. The safe zone — *proposed; the size settled 2026-12-13 (§0)*
+
+**The zone is a place, not the sector's setting.** `ZoneKind` stays, but `FlightServer` stops holding one kind for the whole sector. The sector is PvP, with a list of safe zones. A safe zone is a footprint rectangle grown by `SAFE_ZONE_TILES`: a point is inside it when its distance from the rectangle is `SAFE_ZONE_TILES` or less. This slice has one, round the Starbase (6 × 6 at 37, 22). It spans x 25–55 and y 10–40 with rounded corners. That is about 30 % of the 48 × 48 field, and it runs past the field's east edge.
+
+**The rule: nobody inside a safe zone damages or is damaged.**
+
+- `CanDamage` also takes whether the attacker and the target are in a safe zone, and returns false if either is.
+- **No firing out of safety.** A shot from a ship inside the zone does no damage.
+- **No sheltering just inside the edge.** A ship inside the zone takes none.
+- **Shots and rams follow from it.** A shot sweeps through any ship it cannot damage, as it does today. Ships that cannot damage each other pass through each other rather than ram.
+- **Where a ship stands.** For shots and rams it is the ship's centre at the moment of the hit.
+
+Outside every safe zone the PvP rule applies: anyone but your own ships. Drones are of another faction and nobody controls them, so for the one human player nothing outside the zone changes from MVP 2. The new rule shows only at the zone's edge, and among the simulated sessions.
+
+**Drones respect it.** A drone does not take a player inside a safe zone as its target, and it breaks off an attack when its target enters one. That is the same test as its leash, made sooner.
+
+**Placement changes.**
+
+- **The start point moves inside the zone.** `SHIP_START_WORLD`, today (24, 24), is just outside it. It moves next to the Starbase's deck, inside the zone, at a point at least three tiles clear of every footprint, so the player arrives and comes back in safety.
+- **Two drone routes move out.** Routes B (37–45, 6–18) and C (36–44, 32–42) pass 4 tiles from the deck, inside the zone. They move outward, beyond the zone and the field's edge where they need to (space has no edge). They keep `DroneRoutes.h`'s rules: 3 tiles off every footprint, and more than `DRONE_AGGRO_TILES` from the start point. The step measures and records both clearances, as ADR-011 did.
+
+**Nothing marks the edge on screen.** HUD and UI are out of this slice, so the player learns where the edge is when the drones stop shooting. That is the known cost. A drawn edge is the owner's call when the interface is designed.
+
+| Constant | Start | Intent |
+|---|---|---|
+| `SAFE_ZONE_TILES` | 12 | The owner's figure (§0), tuned by feel |
+
+---
+
+## 5. Factions in their colours — *proposed; the colours settled 2026-12-13 (§0)*
+
+**The engine swaps one colour ramp for another and knows nothing of factions** (R9).
+
+- **The renderer's ramp table.** `SpriteRenderer` takes a source ramp of four colours and a table of up to eight replacement ramps, both given once by the game.
+- **Per sprite.** A `SpriteInstance` gains a `rampIndex`; 0 draws the sprite as baked.
+- **The pixel shader** compares each texel's colour with the source ramp, within half a step of 8 bits, and swaps any match for the same step of the instance's ramp. The match is exact because the bake writes uncompressed `B8G8R8A8_UNORM` (ADR-001) and the palette is locked.
+
+The outline, the orange stripe and the blue engine glow are on other colours and stay as drawn, as `Design.md` says.
+
+**The game maps factions to ramps** in `GameApp`. The table is the eight approved ramps in `Design.md`'s order, with Grey first. The source is the four hull steps `#394a50` `#819796` `#a8b5b2` `#c7cfcc`. `PLAYER_FACTION` draws Navy and `ENEMY_FACTION` Red. The faction is already in every snapshot (ADR-010), so nothing on the wire changes.
+
+**What is recoloured.** Ships, their damage overlays (which sit on the hull) and their debris; the debris is drawn from the hull's own steps, so the same swap applies. Effects that are not hull (explosions, shields, the FTL flash) stay as drawn. Stations keep Grey until stations have owners.
+
+---
+
+## 6. Scale fixes — *proposed; what is fixed is decided by §2's figures*
+
+This step exists because the arithmetic already says the current server will not reach "hundreds" when everyone is in one fight. It holds **only what the measurement confirms**, and its ADR quotes the figures before and after.
+
+- **Shared sensors are cubic.** The cost comes from `FlightServer::SendSnapshots` and `UpdateSensed` (`GameLogic/SensorRange.cpp`).
+  - On each snapshot tick, each of N players tests every ship against every observer of their faction. It also searches the previous snapshot's list for every ship, for the hysteresis.
+  - With the whole sector in one faction, that is about 2·N³ tests: 2 million at N = 100 and 31 million at N = 250, twenty times a second.
+  - **The likely fix:** compute sensor coverage **once per faction**, not once per player, because allies share it. Hold the previous snapshot's set as a sorted vector or a bitset rather than searching a list. With a uniform grid of `SENSOR_RANGE_TILES` cells, each ship is then tested only against observers in its own and the neighbouring cells.
+- **Rams are quadratic.** `ResolveRams` tests every pair of ships every tick: 31,000 pairs at N = 250. The same grid fixes it.
+- **The snapshot grows with what is sensed.** At about 25 bytes a ship, a clustered N = 250 snapshot is about 6 KB. That is 125 KB a second per player and about 31 MB a second leaving the server. This is arithmetic from ADR-010's figure, and §2 measures it. **Quantized positions** and **velocities sent only when they change** are the candidate fixes. Each would be a new message kind (ADR-010). Whether either is needed depends on the measured bytes against a figure the owner sets (§0).
+
+A spatial grid was deferred by ADR-010 "until a measurement says it has to", and this is that measurement.
+
+---
+
+## 7. Done means — *proposed*
+
+On the owner's machine, built through the solution in Debug and Release, run and looked at:
+
+1. The game starts and plays exactly as MVP 2 does, over QUIC. F8 still cycles the delay, and at 0 ms nothing has changed from the loopback build.
+2. The Frigate is Navy and the drones are Red. Damage stages and debris carry the colour; explosions, shields, the FTL flash, the stripe and the engine glow don't.
+3. The Frigate starts beside the Starbase. Inside the safe zone, shots from a drone pass through it and its own shots pass through drones. Rams don't happen there. A drone that was chasing it breaks off at the edge.
+4. Outside the zone, everything is as in MVP 2.
+5. `--measure` runs in Release, in both layouts and over both transports, at 25, 50, 100, 200 and 400 sessions, and the figures go into the step's ADR as a table:
+
+   | Sessions | Layout | Transport | Tick p50 / p99 µs | Ticks that fit in 16.7 ms at p99 | Bytes / session / s | Sensed / snapshot | Server CPU % |
+   |---|---|---|---|---|---|---|---|
+
+   The owner sets the load target from that table (§0). §6 is then built to it and measured again.
+6. Tests cover:
+   - `MessageFramer`: split and joined frames, the length limit, a truncated frame;
+   - `QuicListener` and `QuicClientTransport` on localhost, run in CI on Windows: a round trip, a refused certificate, closing from either end, and messages in order under a burst;
+   - `CanDamage` with each side inside and outside a safe zone, and the zone test at the rounded corner;
+   - drones breaking off at the zone;
+   - the ramp swap's colour match, decided on the CPU as a function of the colours (the shader repeats it);
+   - `SimulatedPilot` reproducing from its seed;
+   - the measurement run's figures on a small run.
+7. The checkers pass, and nothing third-party is linked beyond ADR-005's MsQuic.
+
+---
+
+## 8. Steps — *proposed*
+
+Each step is a PR of its own, merged before the next starts, with its ADR in the same commit (AGENTS.md §6).
+
+| Step | What | Why in this order |
+|---|---|---|
+| 1 | Simulated sessions and `--measure` over the loopback (§2). The first figures go into the ADR. | It measures the current server before anything is changed, which is the baseline §6 needs. |
+| 2 | MsQuic on localhost (§3), the play build and `--measure` both | The biggest unknown: this Linux container can't run Schannel QUIC, so CI on Windows and the owner's machine are its first real runs. Starting it early leaves time if the certificate fallback is needed. |
+| 3 | Scale fixes (§6), measured before and after over both transports | It needs step 1's baseline and step 2's stack cost. |
+| 4 | The safe zone, the moved start point and drone routes (§4) | Server rules only. Independent of 2 and 3. |
+| 5 | Faction colours (§5) | Renderer only. Independent of all of the above. |
+
+Steps 4 and 5 are small and can go before 3 if the measurement asks for a pause to decide the target.
