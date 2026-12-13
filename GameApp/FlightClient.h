@@ -6,12 +6,14 @@
 
 #include <cstdint>
 #include <memory>
+#include <span>
+#include <vector>
 
 namespace Game
 {
 
-/// Sends the pilot's commands and hands back the server's snapshots. It holds no game state of its own: what the ship
-/// does is whatever the server says it did.
+/// Sends the pilot's commands and hands back the server's snapshots. It keeps every command it has sent that the server
+/// has not yet applied, which is what the client replays to predict its own ship (Design/MVP-Combat.md §5).
 class FlightClient
 {
 public:
@@ -25,8 +27,15 @@ public:
   [[nodiscard]] bool SendCommand(const ShipCommand& _command);
 
   /// The oldest snapshot that has arrived. False when there is none. A malformed message from the server, or one a server
-  /// does not send, closes the connection: the client has no way to know what else it got wrong.
+  /// does not send, closes the connection: the client has no way to know what else it got wrong. The commands the
+  /// snapshot says were applied are forgotten.
   [[nodiscard]] bool Receive(WorldSnapshot& _outSnapshot);
+
+  /// Every command sent and not yet applied by the server, as of the last snapshot received, oldest first.
+  [[nodiscard]] std::span<const ShipCommand> UnappliedCommands() const noexcept
+  {
+    return m_unapplied;
+  }
 
   /// The sequence of the last command sent; 0 before the first.
   [[nodiscard]] std::uint32_t LastSequence() const noexcept
@@ -41,6 +50,7 @@ public:
 
 private:
   std::unique_ptr<Neuron::Transport> m_transport;
+  std::vector<ShipCommand> m_unapplied;
   std::uint32_t m_lastSequence = 0;
 };
 

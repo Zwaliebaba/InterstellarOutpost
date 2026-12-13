@@ -27,6 +27,9 @@
     <ClInclude Include="FlightTuning.h">
       <Filter>Flight</Filter>
     </ClInclude>
+    <ClInclude Include="SegmentSweep.h">
+      <Filter>Combat</Filter>
+    </ClInclude>
     <ClInclude Include="ShipFlight.h">
       <Filter>Flight</Filter>
     </ClInclude>
@@ -40,6 +43,9 @@
   <ItemGroup>
     <ClCompile Include="FlightProtocol.cpp">
       <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="SegmentSweep.cpp">
+      <Filter>Combat</Filter>
     </ClCompile>
     <ClCompile Include="ShipFlight.cpp">
       <Filter>Flight</Filter>

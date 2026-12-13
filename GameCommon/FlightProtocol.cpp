@@ -46,12 +46,16 @@ template <typename T> [[nodiscard]] bool ReadEnum(Neuron::ByteReader& _reader, s
 constexpr std::uint8_t THROTTLE_INPUT_COUNT = 3;
 constexpr std::uint8_t TURN_INPUT_COUNT = 3;
 constexpr std::uint8_t SHIP_CLASS_COUNT = 2;
-constexpr std::uint8_t SHOT_END_REASON_COUNT = 2;
+constexpr std::uint8_t SHOT_END_REASON_COUNT = 4;
+constexpr std::uint8_t HIT_KIND_COUNT = 3;
 constexpr std::uint8_t MAX_PERCENT = 100;
 
 constexpr std::size_t SHIP_BYTES = 26;       // id, faction, class, hull, shield, position, velocity, facing, thrusting
 constexpr std::size_t SHOT_FIRED_BYTES = 25; // tick, shot, shooter, sequence, origin, heading
-constexpr std::size_t SHOT_ENDED_BYTES = 17; // tick, shot, position, reason
+constexpr std::size_t SHOT_ENDED_BYTES = 21; // tick, shot, position, reason, target
+constexpr std::size_t COLLISION_BYTES = 22;  // tick, first, second, position, first hit, second hit
+constexpr std::size_t DESTROYED_BYTES = 24;  // tick, ship, position, velocity
+constexpr std::size_t ARRIVED_BYTES = 16;    // tick, ship, position
 
 /// A record count, read only if that many records of _recordBytes could follow.
 [[nodiscard]] bool ReadCount(Neuron::ByteReader& _reader, std::size_t _recordBytes, std::uint32_t& _outCount) noexcept
@@ -122,7 +126,25 @@ void WriteVector(Neuron::ByteWriter& _writer, Neuron::WorldVector _vector)
 [[nodiscard]] bool ReadShotEnded(Neuron::ByteReader& _reader, ShotEnded& _outShot) noexcept
 {
   return _reader.ReadUint32(_outShot.tick) && _reader.ReadUint32(_outShot.shotId) && ReadVector(_reader, _outShot.positionWorld) &&
-         ReadEnum(_reader, SHOT_END_REASON_COUNT, _outShot.reason);
+         ReadEnum(_reader, SHOT_END_REASON_COUNT, _outShot.reason) && _reader.ReadUint32(_outShot.targetId);
+}
+
+[[nodiscard]] bool ReadCollision(Neuron::ByteReader& _reader, ShipsCollided& _outCollision) noexcept
+{
+  return _reader.ReadUint32(_outCollision.tick) && _reader.ReadUint32(_outCollision.firstId) &&
+         _reader.ReadUint32(_outCollision.secondId) && ReadVector(_reader, _outCollision.positionWorld) &&
+         ReadEnum(_reader, HIT_KIND_COUNT, _outCollision.firstHit) && ReadEnum(_reader, HIT_KIND_COUNT, _outCollision.secondHit);
+}
+
+[[nodiscard]] bool ReadDestroyed(Neuron::ByteReader& _reader, ShipDestroyed& _outDestroyed) noexcept
+{
+  return _reader.ReadUint32(_outDestroyed.tick) && _reader.ReadUint32(_outDestroyed.shipId) &&
+         ReadVector(_reader, _outDestroyed.positionWorld) && ReadVector(_reader, _outDestroyed.velocityTilesPerSecond);
+}
+
+[[nodiscard]] bool ReadArrived(Neuron::ByteReader& _reader, ShipArrived& _outArrived) noexcept
+{
+  return _reader.ReadUint32(_outArrived.tick) && _reader.ReadUint32(_outArrived.shipId) && ReadVector(_reader, _outArrived.positionWorld);
 }
 
 /// Reads a count and then that many records into _outRecords.
@@ -176,6 +198,7 @@ std::vector<std::byte> Encode(const WorldSnapshot& _snapshot)
   WriteDirection(writer, _snapshot.ownShip.facing);
   writer.WriteFloat(_snapshot.ownShip.speedTilesPerSecond);
   writer.WriteFloat(_snapshot.ownShip.turnCooldownMs);
+  writer.WriteUint8(_snapshot.ownLaserCooldownTicks);
 
   writer.WriteUint32(static_cast<std::uint32_t>(_snapshot.ships.size()));
   for (const SensedShip& ship : _snapshot.ships)
@@ -207,6 +230,32 @@ std::vector<std::byte> Encode(const WorldSnapshot& _snapshot)
     writer.WriteUint32(shot.shotId);
     WriteVector(writer, shot.positionWorld);
     writer.WriteUint8(static_cast<std::uint8_t>(shot.reason));
+    writer.WriteUint32(shot.targetId);
+  }
+  writer.WriteUint32(static_cast<std::uint32_t>(_snapshot.collisions.size()));
+  for (const ShipsCollided& collision : _snapshot.collisions)
+  {
+    writer.WriteUint32(collision.tick);
+    writer.WriteUint32(collision.firstId);
+    writer.WriteUint32(collision.secondId);
+    WriteVector(writer, collision.positionWorld);
+    writer.WriteUint8(static_cast<std::uint8_t>(collision.firstHit));
+    writer.WriteUint8(static_cast<std::uint8_t>(collision.secondHit));
+  }
+  writer.WriteUint32(static_cast<std::uint32_t>(_snapshot.destroyed.size()));
+  for (const ShipDestroyed& destroyed : _snapshot.destroyed)
+  {
+    writer.WriteUint32(destroyed.tick);
+    writer.WriteUint32(destroyed.shipId);
+    WriteVector(writer, destroyed.positionWorld);
+    WriteVector(writer, destroyed.velocityTilesPerSecond);
+  }
+  writer.WriteUint32(static_cast<std::uint32_t>(_snapshot.arrived.size()));
+  for (const ShipArrived& arrived : _snapshot.arrived)
+  {
+    writer.WriteUint32(arrived.tick);
+    writer.WriteUint32(arrived.shipId);
+    WriteVector(writer, arrived.positionWorld);
   }
   return writer.TakeBytes();
 }
@@ -248,9 +297,12 @@ bool Decode(std::span<const std::byte> _message, WorldSnapshot& _outSnapshot)
       !reader.ReadUint32(snapshot.lastAppliedSequence) || !reader.ReadUint32(snapshot.ownShipId) ||
       !ReadVector(reader, own.positionWorld) || !ReadVector(reader, own.velocityTilesPerSecond) || !ReadFacing(reader, own.facing) ||
       !reader.ReadFloat(own.speedTilesPerSecond) || !reader.ReadFloat(own.turnCooldownMs) ||
-      !ReadRecords(reader, SHIP_BYTES, snapshot.ships, ReadShip) ||
+      !reader.ReadUint8(snapshot.ownLaserCooldownTicks) || !ReadRecords(reader, SHIP_BYTES, snapshot.ships, ReadShip) ||
       !ReadRecords(reader, SHOT_FIRED_BYTES, snapshot.shotsFired, ReadShotFired) ||
-      !ReadRecords(reader, SHOT_ENDED_BYTES, snapshot.shotsEnded, ReadShotEnded) || !reader.IsComplete())
+      !ReadRecords(reader, SHOT_ENDED_BYTES, snapshot.shotsEnded, ReadShotEnded) ||
+      !ReadRecords(reader, COLLISION_BYTES, snapshot.collisions, ReadCollision) ||
+      !ReadRecords(reader, DESTROYED_BYTES, snapshot.destroyed, ReadDestroyed) ||
+      !ReadRecords(reader, ARRIVED_BYTES, snapshot.arrived, ReadArrived) || !reader.IsComplete())
   {
     return false;
   }

@@ -2,6 +2,7 @@
 
 #include "FlightTuning.h"
 #include "LaserShots.h"
+#include "ShipFlight.h"
 
 #include <array>
 
@@ -15,23 +16,38 @@ namespace
 
 constexpr float SHOT_STEP_TILES = Game::LASER_SPEED_TILES_PER_SECOND * Game::TICK_SECONDS;
 
+constexpr Game::Combatant PLAYER{Game::PLAYER_FACTION, 1};
+constexpr Game::Combatant ALLY{Game::PLAYER_FACTION, 2};
+constexpr Game::Combatant DRONE{Game::ENEMY_FACTION, Game::NO_PLAYER};
+constexpr Game::EntityId SHOOTER_ID = 1;
+constexpr Neuron::Direction HEADING = Neuron::Direction::D11;
+
+/// A ship's square, _tiles along HEADING from the origin.
+[[nodiscard]] Game::ShotTarget TargetAhead(Game::EntityId _id, Game::Combatant _combatant, float _tiles)
+{
+  return {_id, _combatant, Game::ShipBoundsWorld(Neuron::DirectionVector(HEADING) * _tiles)};
+}
+
+/// Fires from the origin along HEADING at _ships and steps until the shot ends; the one ShotEnded.
+[[nodiscard]] Game::ShotEnded FireUntilEnded(std::span<const Game::ShotTarget> _ships,
+                                             std::span<const Neuron::WorldRect> _stationsWorld = {})
+{
+  Game::LaserShots shots;
+  const Game::ShotScene scene{_stationsWorld, _ships, Game::ZoneKind::PvE};
+  shots.Fire({0.0f, 0.0f}, HEADING, scene, SHOOTER_ID, PLAYER);
+  for (int tick = 0; shots.Ended().empty() && tick < Game::LASER_LIFETIME_TICKS; ++tick)
+  {
+    shots.Step(scene);
+  }
+  Assert::AreEqual(std::size_t{1}, shots.Ended().size());
+  return shots.Ended()[0];
+}
+
 } // namespace
 
 TEST_CLASS(LaserShotsTests)
 {
 public:
-  TEST_METHOD(SegmentsEnterAtTheNearFace)
-  {
-    const std::array<Neuron::WorldRect, 2> boxes = {Neuron::WorldRect{4.0f, 0.0f, 6.0f, 2.0f}, Neuron::WorldRect{2.0f, 0.0f, 3.0f, 2.0f}};
-    const std::optional<float> entry = Game::FirstEntry({0.0f, 1.0f}, {10.0f, 1.0f}, boxes);
-    Assert::AreEqual(0.2f, entry.value_or(-1.0f), 1.0e-6f); // the nearer box, whatever order they are listed in
-
-    Assert::IsFalse(Game::FirstEntry({0.0f, 1.0f}, {1.5f, 1.0f}, boxes).has_value());  // stops short
-    Assert::IsFalse(Game::FirstEntry({0.0f, 3.0f}, {10.0f, 3.0f}, boxes).has_value()); // passes beside
-    Assert::IsFalse(Game::FirstEntry({0.0f, 2.0f}, {10.0f, 2.0f}, boxes).has_value()); // only grazes a face
-    Assert::IsTrue(Game::FirstEntry({0.0f, 3.0f}, {5.0f, -2.0f}, boxes).has_value());  // diagonally, through a corner
-  }
-
   TEST_METHOD(AShotStartsAtTheMuzzleAndFliesStraight)
   {
     Game::LaserShots shots;
@@ -76,12 +92,12 @@ public:
   {
     const std::array<Neuron::WorldRect, 1> station = {Neuron::WorldRect{20.0f, 8.0f, 25.0f, 13.0f}};
     Game::LaserShots shots;
-    shots.Fire({10.0f, 10.0f}, Neuron::Direction::D13, station);
+    shots.Fire({10.0f, 10.0f}, Neuron::Direction::D13, {station, {}});
     int hits = 0;
     Neuron::WorldVector hitWorld{};
     for (int tick = 0; tick < Game::LASER_LIFETIME_TICKS; ++tick)
     {
-      shots.Step(station);
+      shots.Step({station, {}});
       for (const Game::ShotEnded& ended : shots.Ended())
       {
         Assert::IsTrue(ended.reason == Game::ShotEndReason::Station);
@@ -103,7 +119,7 @@ public:
   {
     const std::array<Neuron::WorldRect, 1> station = {Neuron::WorldRect{10.5f, 8.0f, 15.0f, 13.0f}};
     Game::LaserShots shots;
-    shots.Fire({10.0f, 10.0f}, Neuron::Direction::D13, station);
+    shots.Fire({10.0f, 10.0f}, Neuron::Direction::D13, {station, {}});
     Assert::IsTrue(shots.Shots().empty());
     Assert::AreEqual(std::size_t{1}, shots.Ended().size());
     Assert::IsTrue(shots.Ended()[0].reason == Game::ShotEndReason::Station);
@@ -139,6 +155,50 @@ public:
     }
     Assert::AreEqual(std::size_t{1}, shots.Shots().size());
     Assert::IsTrue(shots.Shots()[0].positionWorld.x > static_cast<float>(Game::FIELD_SIZE_TILES));
+  }
+  TEST_METHOD(AShotStopsOnAShipItCanDamage)
+  {
+    const std::array<Game::ShotTarget, 1> ships = {TargetAhead(7, DRONE, 5.0f)};
+    const Game::ShotEnded ended = FireUntilEnded(ships);
+    Assert::IsTrue(ended.reason == Game::ShotEndReason::Hull); // the server decides whether the shield took it
+    Assert::AreEqual(Game::EntityId{7}, ended.targetId);
+    // Short of the ship's near face by the standoff, like a hit on a station.
+    const float alongTiles = Neuron::Length(ended.positionWorld);
+    Assert::IsTrue(alongTiles < 5.0f);
+    Assert::IsTrue(alongTiles > 5.0f - 2.0f * Game::SHIP_HALF_EXTENT_TILES - 2.0f * Game::LASER_HIT_STANDOFF_TILES);
+  }
+
+  TEST_METHOD(AShotPassesThroughShipsItCannotDamage)
+  {
+    // An ally in the way, and the shooter's own square at the gun: the shot flies through both to the drone behind.
+    const std::array<Game::ShotTarget, 3> ships = {TargetAhead(SHOOTER_ID, PLAYER, 0.0f), TargetAhead(8, ALLY, 3.0f),
+                                                   TargetAhead(9, DRONE, 7.0f)};
+    const Game::ShotEnded ended = FireUntilEnded(ships);
+    Assert::AreEqual(Game::EntityId{9}, ended.targetId);
+  }
+
+  TEST_METHOD(AShotStopsOnWhicheverItEntersFirst)
+  {
+    const std::array<Game::ShotTarget, 2> ships = {TargetAhead(9, DRONE, 8.0f), TargetAhead(10, DRONE, 4.0f)};
+    Assert::AreEqual(Game::EntityId{10}, FireUntilEnded(ships).targetId);
+
+    // A station nearer than the ship takes the shot.
+    const Neuron::WorldVector stationWorld = Neuron::DirectionVector(HEADING) * 3.0f;
+    const std::array<Neuron::WorldRect, 1> station = {
+      Neuron::WorldRect{stationWorld.x - 0.5f, stationWorld.y - 0.5f, stationWorld.x + 0.5f, stationWorld.y + 0.5f}};
+    const Game::ShotEnded ended = FireUntilEnded(ships, station);
+    Assert::IsTrue(ended.reason == Game::ShotEndReason::Station);
+    Assert::AreEqual(Game::EntityId{0}, ended.targetId);
+  }
+
+  TEST_METHOD(AShipInsideTheMuzzleIsStruckAtOnce)
+  {
+    const std::array<Game::ShotTarget, 1> ships = {TargetAhead(7, DRONE, 0.9f)};
+    Game::LaserShots shots;
+    shots.Fire({0.0f, 0.0f}, HEADING, {{}, ships, Game::ZoneKind::PvE}, SHOOTER_ID, PLAYER);
+    Assert::IsTrue(shots.Shots().empty());
+    Assert::AreEqual(std::size_t{1}, shots.Ended().size());
+    Assert::AreEqual(Game::EntityId{7}, shots.Ended()[0].targetId);
   }
 };
 

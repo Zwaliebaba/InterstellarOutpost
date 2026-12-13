@@ -26,6 +26,9 @@
     <ClCompile Include="ByteStreamTests.cpp">
       <Filter>Serialization</Filter>
     </ClCompile>
+    <ClCompile Include="DelayedTransportTests.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
     <ClCompile Include="IsoProjectionTests.cpp">
       <Filter>Math</Filter>
     </ClCompile>

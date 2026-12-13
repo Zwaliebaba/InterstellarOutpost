@@ -32,6 +32,7 @@ Game::WorldSnapshot FullSnapshot()
   snapshot.lastAppliedSequence = 0xFFFFFFF0u;
   snapshot.ownShipId = 7u;
   snapshot.ownShip = {{23.7f, -0.1f}, {-4.0f, 1.0e-7f}, Neuron::Direction::D8, 3.25f, 12.5f};
+  snapshot.ownLaserCooldownTicks = 11;
 
   Game::SensedShip ship;
   ship.id = 7u;
@@ -46,14 +47,19 @@ Game::WorldSnapshot FullSnapshot()
   snapshot.ships = {ship, Game::SensedShip{}};
 
   snapshot.shotsFired = {{123455u, 0xFFFFFFFFu, 7u, 99u, {3.5f, 4.25f}, Neuron::Direction::D2}};
-  snapshot.shotsEnded = {{123456u, 41u, {26.9f, 21.0f}, Game::ShotEndReason::Station},
-                         {123450u, 40u, {-1.0f, 47.9f}, Game::ShotEndReason::Expired}};
+  snapshot.shotsEnded = {{123456u, 41u, {26.9f, 21.0f}, Game::ShotEndReason::Station, 0u},
+                         {123450u, 40u, {-1.0f, 47.9f}, Game::ShotEndReason::Expired, 0u},
+                         {123451u, 39u, {5.5f, 6.5f}, Game::ShotEndReason::Shield, 9u},
+                         {123452u, 38u, {7.5f, -8.5f}, Game::ShotEndReason::Hull, 0xFFFFFFFEu}};
+  snapshot.collisions = {{123453u, 7u, 9u, {30.5f, 31.25f}, Game::HitKind::Shield, Game::HitKind::Hull}};
+  snapshot.destroyed = {{123454u, 9u, {-3.5f, 1.0e9f}, {2.0f, -4.0f}}};
+  snapshot.arrived = {{123455u, 11u, {24.0f, 24.0f}}};
   return snapshot;
 }
 
 /// Where the count of sensed ships starts: kind, tick, sequence, own id, then the own ship's position, velocity, facing,
-/// speed and turn timer.
-constexpr std::size_t SHIP_COUNT_OFFSET = 1 + 4 + 4 + 4 + 8 + 8 + 1 + 4 + 4;
+/// speed and turn timer, and the own gun's cooldown.
+constexpr std::size_t SHIP_COUNT_OFFSET = 1 + 4 + 4 + 4 + 8 + 8 + 1 + 4 + 4 + 1;
 
 } // namespace
 
@@ -94,6 +100,7 @@ public:
     Assert::IsTrue(sent.ownShip.facing == received.ownShip.facing);
     AssertSameBits(sent.ownShip.speedTilesPerSecond, received.ownShip.speedTilesPerSecond);
     AssertSameBits(sent.ownShip.turnCooldownMs, received.ownShip.turnCooldownMs);
+    Assert::AreEqual(sent.ownLaserCooldownTicks, received.ownLaserCooldownTicks);
 
     Assert::AreEqual(sent.ships.size(), received.ships.size());
     for (std::size_t index = 0; index < sent.ships.size(); ++index)
@@ -120,14 +127,35 @@ public:
     AssertSameBits(sent.shotsFired[0].originWorld, fired.originWorld);
     Assert::IsTrue(sent.shotsFired[0].heading == fired.heading);
 
-    Assert::AreEqual(std::size_t{2}, received.shotsEnded.size());
+    Assert::AreEqual(std::size_t{4}, received.shotsEnded.size());
     for (std::size_t index = 0; index < sent.shotsEnded.size(); ++index)
     {
       Assert::AreEqual(sent.shotsEnded[index].tick, received.shotsEnded[index].tick);
       Assert::AreEqual(sent.shotsEnded[index].shotId, received.shotsEnded[index].shotId);
       AssertSameBits(sent.shotsEnded[index].positionWorld, received.shotsEnded[index].positionWorld);
       Assert::IsTrue(sent.shotsEnded[index].reason == received.shotsEnded[index].reason);
+      Assert::AreEqual(sent.shotsEnded[index].targetId, received.shotsEnded[index].targetId);
     }
+
+    Assert::AreEqual(std::size_t{1}, received.collisions.size());
+    const Game::ShipsCollided& collision = received.collisions[0];
+    Assert::AreEqual(sent.collisions[0].tick, collision.tick);
+    Assert::AreEqual(sent.collisions[0].firstId, collision.firstId);
+    Assert::AreEqual(sent.collisions[0].secondId, collision.secondId);
+    AssertSameBits(sent.collisions[0].positionWorld, collision.positionWorld);
+    Assert::IsTrue(sent.collisions[0].firstHit == collision.firstHit);
+    Assert::IsTrue(sent.collisions[0].secondHit == collision.secondHit);
+
+    Assert::AreEqual(std::size_t{1}, received.destroyed.size());
+    Assert::AreEqual(sent.destroyed[0].tick, received.destroyed[0].tick);
+    Assert::AreEqual(sent.destroyed[0].shipId, received.destroyed[0].shipId);
+    AssertSameBits(sent.destroyed[0].positionWorld, received.destroyed[0].positionWorld);
+    AssertSameBits(sent.destroyed[0].velocityTilesPerSecond, received.destroyed[0].velocityTilesPerSecond);
+
+    Assert::AreEqual(std::size_t{1}, received.arrived.size());
+    Assert::AreEqual(sent.arrived[0].tick, received.arrived[0].tick);
+    Assert::AreEqual(sent.arrived[0].shipId, received.arrived[0].shipId);
+    AssertSameBits(sent.arrived[0].positionWorld, received.arrived[0].positionWorld);
   }
 
   TEST_METHOD(AnEmptySnapshotRoundTrips)
@@ -135,12 +163,13 @@ public:
     Game::WorldSnapshot received = FullSnapshot();
     Assert::IsTrue(Game::Decode(Game::Encode(Game::WorldSnapshot{}), received));
     Assert::IsTrue(received.ships.empty() && received.shotsFired.empty() && received.shotsEnded.empty());
+    Assert::IsTrue(received.collisions.empty() && received.destroyed.empty() && received.arrived.empty());
     Assert::AreEqual(0u, received.tick);
   }
 
   TEST_METHOD(EveryRecordHasTheSizeTheDecoderExpects)
   {
-    // Each record added to an empty snapshot grows it by exactly its stated size: 26, 25 and 17 bytes.
+    // Each record added to an empty snapshot grows it by exactly its stated size: 26, 25, 21, 22, 24 and 16 bytes.
     const std::size_t empty = Game::Encode(Game::WorldSnapshot{}).size();
     Game::WorldSnapshot snapshot;
     snapshot.ships.push_back({});
@@ -148,7 +177,13 @@ public:
     snapshot.shotsFired.push_back({});
     Assert::AreEqual(empty + 26 + 25, Game::Encode(snapshot).size());
     snapshot.shotsEnded.push_back({});
-    Assert::AreEqual(empty + 26 + 25 + 17, Game::Encode(snapshot).size());
+    Assert::AreEqual(empty + 26 + 25 + 21, Game::Encode(snapshot).size());
+    snapshot.collisions.push_back({});
+    Assert::AreEqual(empty + 26 + 25 + 21 + 22, Game::Encode(snapshot).size());
+    snapshot.destroyed.push_back({});
+    Assert::AreEqual(empty + 26 + 25 + 21 + 22 + 24, Game::Encode(snapshot).size());
+    snapshot.arrived.push_back({});
+    Assert::AreEqual(empty + 26 + 25 + 21 + 22 + 24 + 16, Game::Encode(snapshot).size());
   }
 
   TEST_METHOD(ACountThatCannotBeThereIsRejected)
@@ -178,14 +213,20 @@ public:
     };
     const std::size_t ownFacing = 1 + 4 + 4 + 4 + 8 + 8;
     const std::size_t firstShip = SHIP_COUNT_OFFSET + 4;
-    Assert::IsTrue(rejectedWith(ownFacing, 0));        // the own ship facing nowhere
-    Assert::IsTrue(rejectedWith(ownFacing, 17));       // or past the sixteenth direction
-    Assert::IsTrue(rejectedWith(firstShip + 5, 2));    // a third ship class
-    Assert::IsTrue(rejectedWith(firstShip + 6, 101));  // hull over 100 %
-    Assert::IsTrue(rejectedWith(firstShip + 7, 255));  // shield over 100 %
-    Assert::IsTrue(rejectedWith(firstShip + 24, 0));   // a sensed ship facing nowhere
-    Assert::IsTrue(rejectedWith(firstShip + 25, 2));   // thrusting that is not a bool
-    Assert::IsTrue(rejectedWith(whole.size() - 1, 2)); // a third reason for a shot to end
+    Assert::IsTrue(rejectedWith(ownFacing, 0));       // the own ship facing nowhere
+    Assert::IsTrue(rejectedWith(ownFacing, 17));      // or past the sixteenth direction
+    Assert::IsTrue(rejectedWith(firstShip + 5, 2));   // a third ship class
+    Assert::IsTrue(rejectedWith(firstShip + 6, 101)); // hull over 100 %
+    Assert::IsTrue(rejectedWith(firstShip + 7, 255)); // shield over 100 %
+    Assert::IsTrue(rejectedWith(firstShip + 24, 0));  // a sensed ship facing nowhere
+    Assert::IsTrue(rejectedWith(firstShip + 25, 2));  // thrusting that is not a bool
+    // From the end: one arrival (16), its count, one destruction (24), its count, one collision (22), its count, and
+    // the last ShotEnded, whose reason sits before its four-byte target.
+    const std::size_t collisionEnd = whole.size() - 16 - 4 - 24 - 4;
+    const std::size_t shotsEndedEnd = collisionEnd - 22 - 4;
+    Assert::IsTrue(rejectedWith(shotsEndedEnd - 5, 4)); // a fifth reason for a shot to end
+    Assert::IsTrue(rejectedWith(collisionEnd - 2, 3));  // a fourth kind of hit
+    Assert::IsTrue(rejectedWith(collisionEnd - 1, 9));
 
     std::vector<std::byte> shorter(whole.begin(), whole.end() - 1);
     Assert::IsFalse(Game::Decode(shorter, snapshot));

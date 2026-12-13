@@ -5,13 +5,17 @@
 namespace Game
 {
 
-/// How often a player is sent the world. MVP-Combat.md §2 starts this at 3, 20 snapshots a second; it stays at 1 until
-/// the client draws other ships between snapshots and predicts its own (§5), so that until then nothing steps every
-/// third tick.
-inline constexpr int SNAPSHOT_INTERVAL_TICKS = 1;
+/// How often a player is sent the world: 20 snapshots a second against the 60 Hz tick (MVP-Combat.md §2). The client
+/// predicts its own ship between them and draws everything else on a delayed timeline (§5).
+inline constexpr int SNAPSHOT_INTERVAL_TICKS = 3;
 inline constexpr int COMMAND_QUEUE_LIMIT = 4;          // about 65 ms of commands before the oldest are dropped
 inline constexpr float SENSOR_RANGE_TILES = 24.0f;     // a ship this near any ship of the player's faction is sent
 inline constexpr float SENSOR_HYSTERESIS_TILES = 4.0f; // and stays sent until this much further out
+
+// The client's timelines (MVP-Combat.md §5).
+inline constexpr int INTERPOLATION_DELAY_MS = 100;   // other ships are drawn this far behind the newest snapshot: two intervals
+inline constexpr float PREDICTION_SNAP_TILES = 1.0f; // a correction of the own ship this large or larger snaps
+inline constexpr int PREDICTION_BLEND_MS = 100;      // and a smaller one is blended away over this long
 
 // Orders and the drones (MVP-Combat.md §4).
 inline constexpr float ARRIVE_TILES = 0.5f;           // a MoveTo is done this near its point
@@ -23,5 +27,20 @@ inline constexpr float STEER_SLACK_MIN_TILES = 4.0f;  // nearer than this it tur
 inline constexpr float DRONE_AGGRO_TILES = 10.0f;     // a drone attacks a player this near; about half a screen
 inline constexpr float DRONE_LEASH_TILES = 16.0f;     // and gives up on one this far from its patrol route
 inline constexpr int DRONE_LASER_COOLDOWN_TICKS = 24; // 2.5 shots a second, half the player's rate
+
+// Damage (MVP-Combat.md §3). Hull and shield are points; what a snapshot carries is their percentage.
+inline constexpr float FRIGATE_HULL = 100.0f;
+inline constexpr float FRIGATE_SHIELD = 40.0f; // four laser hits
+inline constexpr float DRONE_HULL = 60.0f;     // six hits: a drone is a target, not a duel
+inline constexpr float DRONE_SHIELD = 0.0f;
+inline constexpr float LASER_DAMAGE = 10.0f;                    // Frigate against Frigate: 14 hits, about 2.8 s of steady fire
+inline constexpr int SHIELD_RECHARGE_DELAY_TICKS = 180;         // 3 s out of harm before the shield comes back
+inline constexpr float SHIELD_RECHARGE_PER_SECOND = 20.0f;      // a Frigate's, empty to full in 2 s
+inline constexpr int DAMAGE_LIGHT_PERCENT = 66;                 // hull at or below this shows light damage
+inline constexpr int DAMAGE_HEAVY_PERCENT = 33;                 // and at or below this, heavy
+inline constexpr int RESPAWN_TICKS = 180;                       // 3 s from a player's destruction to their return
+inline constexpr int DRONE_RESPAWN_TICKS = 600;                 // 10 s for a drone
+inline constexpr float RAM_DAMAGE_PER_TILE_PER_SECOND = 6.0f;   // head-on at full speed, closing at 8 tiles/s: 48 each
+inline constexpr float RAM_MIN_CLOSING_TILES_PER_SECOND = 1.0f; // slower than this a collision only stops the ships
 
 } // namespace Game

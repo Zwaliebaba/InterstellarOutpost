@@ -56,6 +56,9 @@ public:
 
   void ToggleFullscreen();
 
+  /// Replaces the title in the caption and on the taskbar.
+  void SetTitle(const wchar_t* _title) noexcept;
+
 private:
   static LRESULT CALLBACK WindowProc(HWND _handle, UINT _message, WPARAM _wParam, LPARAM _lParam);
   LRESULT HandleMessage(UINT _message, WPARAM _wParam, LPARAM _lParam);

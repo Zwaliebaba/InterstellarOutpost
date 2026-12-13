@@ -1,6 +1,6 @@
 # MVP 2 — Fight in a shared sky
 
-**Status: the owner settled the slice's open questions on 2026-12-12 (§0) and started the build the same day, in five steps. Step 1, entities and the world snapshot (§2), is built: [ADR-010](ADR/ADR-010-entities-and-world-snapshot.md), which records where it departs from §2. Step 2 is orders and the drones (§4), moved ahead of damage because damage needs an enemy to test it on; it is built: [ADR-011](ADR/ADR-011-orders-and-drones.md), which measures the leash from the patrol route. The rest is proposed.**
+**Status: the owner settled the slice's open questions on 2026-12-12 (§0) and started the build the same day, in five steps. Step 1, entities and the world snapshot (§2), is built: [ADR-010](ADR/ADR-010-entities-and-world-snapshot.md), which records where it departs from §2. Step 2 is orders and the drones (§4), moved ahead of damage because damage needs an enemy to test it on; it is built: [ADR-011](ADR/ADR-011-orders-and-drones.md), which measures the leash from the patrol route. Step 3, damage (§3), is built: [ADR-012](ADR/ADR-012-damage-and-ramming.md), which makes the zone rule and rams precise. Step 4, prediction, the delayed timeline and the debug delay (§5, §6), is built: [ADR-013](ADR/ADR-013-prediction-and-delay.md). Step 5, the combat effects (§1, §3), is built: [ADR-014](ADR/ADR-014-combat-effects.md). What remains is §8's check on the owner's machine.**
 
 The second playable build: **the Frigate fights a handful of enemy ships that the server flies, takes damage, is destroyed and comes back.** It is the smallest slice that is both a game and a real test of the architecture the settled Play section asks for: a pilot who also commands, PvE and PvP by zone, a persistent universe, and hundreds of players on one server. It builds nothing that the destination would tear out:
 
@@ -15,7 +15,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 ## 0. Owner's decisions — *settled 2026-12-12*
 
-1. **The enemy is drawn with the Destroyer, as a stand-in.** The six `Alien-Test*` sheets have no directions, no `Idle`/`Engine` tags and no `Pivot`/`Gun` slices, and "Do aliens rotate?" stays open in `Design.md`. Since `24676c3` the Destroyer has all 16 facings with every tag and slice, so a drone is drawn exactly as the Frigate is. It reads as a different ship without faction recolouring. Its hull is about the Frigate's size at 640 × 360 (39 × 35 px against 43 × 34), so it gets the same collision square and the small effects.
+1. **The enemy is drawn with the Destroyer, as a stand-in.** The six `Alien-Test*` sheets have no directions, no `Idle`/`Engine` tags and no `Pivot`/`Gun` slices, and "Do aliens rotate?" stays open in `Design.md`. Since `24676c3` the Destroyer has all 16 facings with every tag and slice, so a drone is drawn exactly as the Frigate is. It reads as a different ship without faction recolouring. Its hull is about the Frigate's size at 640 × 360 (39 × 35 px against 43 × 34), so it gets the same collision square and the small effects. *Since master's redraw (`65ed58f`) it is the larger ship. On 2026-12-12 the owner chose to size its collision square and its effects to its art: [ADR-015](ADR/ADR-015-ship-sizes.md).*
 2. **Shields are in** (§3). Ships have shields (`Design.md`), and `Effect-Shield-Small|Medium|Large` each have a `Hit` tag.
 3. **The field is one PvE zone.** The zone rule is built and unit-tested with a PvP zone too, but PvP needs a second human, and the in-process build has one window.
 4. **No hull or shield readout.** The two damage stages and the shield bubble are the feedback. Telling 40 % from 60 % hull is the known cost.
@@ -69,7 +69,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 ---
 
-## 3. Damage — *proposed; figures to be tuned by feel*
+## 3. Damage — *built; [ADR-012](ADR/ADR-012-damage-and-ramming.md); figures to be tuned by feel*
 
 **Hits.** A shot ends at the first thing its sweep enters: a station footprint as today, or the collision square of a ship **other than its shooter's**, which can be damaged by it under the zone rule. In a PvE zone a shot passes through ships of its shooter's faction, exactly as it does today. In a PvP zone it stops on any ship not controlled by the same player as its shooter: the shooter, and later that player's own escorts, are never hit by their own fire or rammed by each other. The rule is one function, `CanDamage(attacker, target, zone)`, in `GameLogic`.
 
@@ -124,7 +124,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 ---
 
-## 5. The client: prediction and smoothing — *proposed; becomes ADR-012*
+## 5. The client: prediction and smoothing — *built; [ADR-013](ADR/ADR-013-prediction-and-delay.md)*
 
 The client today draws the server's word, a tick late, with no delay in between. With a delay it would answer W a round trip after the key went down. So the client splits into two timelines.
 
@@ -146,7 +146,7 @@ The client today draws the server's word, a tick late, with no delay in between.
 
 ---
 
-## 6. Delay on the in-process transport — *proposed*
+## 6. Delay on the in-process transport — *built; [ADR-013](ADR/ADR-013-prediction-and-delay.md)*
 
 A `DelayedTransport` in `NeuronCore` wraps any `Transport` and holds each message until a release time: the send time plus a delay, plus a jitter drawn from a seeded PRNG that never reorders messages. It takes its clock as a parameter, so tests step time by hand. The executable wraps both ends of the loopback in it.
 

@@ -70,24 +70,26 @@ struct Span
 
 } // namespace
 
-Neuron::WorldRect ShipBoundsWorld(Neuron::WorldVector _positionWorld) noexcept
+Neuron::WorldRect ShipBoundsWorld(Neuron::WorldVector _positionWorld, float _halfExtentTiles) noexcept
 {
-  return {_positionWorld.x - SHIP_HALF_EXTENT_TILES, _positionWorld.y - SHIP_HALF_EXTENT_TILES, _positionWorld.x + SHIP_HALF_EXTENT_TILES,
-          _positionWorld.y + SHIP_HALF_EXTENT_TILES};
+  return {_positionWorld.x - _halfExtentTiles, _positionWorld.y - _halfExtentTiles, _positionWorld.x + _halfExtentTiles,
+          _positionWorld.y + _halfExtentTiles};
 }
 
-ShipFlight::ShipFlight(Neuron::WorldVector _positionWorld, Neuron::Direction _facing) noexcept
+ShipFlight::ShipFlight(Neuron::WorldVector _positionWorld, Neuron::Direction _facing, float _halfExtentTiles) noexcept
   : m_positionWorld(_positionWorld),
-    m_facing(_facing)
+    m_facing(_facing),
+    m_halfExtentTiles(_halfExtentTiles)
 {
 }
 
-ShipFlight::ShipFlight(const ShipFlightState& _state) noexcept
+ShipFlight::ShipFlight(const ShipFlightState& _state, float _halfExtentTiles) noexcept
   : m_positionWorld(_state.positionWorld),
     m_velocityTilesPerSecond(_state.velocityTilesPerSecond),
     m_facing(_state.facing),
     m_speedTilesPerSecond(_state.speedTilesPerSecond),
-    m_turnCooldownMs(_state.turnCooldownMs)
+    m_turnCooldownMs(_state.turnCooldownMs),
+    m_halfExtentTiles(_halfExtentTiles)
 {
 }
 
@@ -124,7 +126,7 @@ void ShipFlight::Step(ThrottleInput _throttle, TurnInput _turn, std::span<const 
   m_velocityTilesPerSecond = Neuron::DirectionVector(m_facing) * m_speedTilesPerSecond;
 
   // 4. Move on X, then on Y. A blocked axis loses its velocity, so the ship slides along what stopped it.
-  Neuron::WorldRect bounds = ShipBoundsWorld(m_positionWorld);
+  Neuron::WorldRect bounds = BoundsWorld();
   bool blocked = false;
   const float moveXTiles = ClampMove({bounds.minX, bounds.maxX}, {bounds.minY, bounds.maxY}, m_velocityTilesPerSecond.x * TICK_SECONDS,
                                      _obstaclesWorld, true, blocked);
@@ -134,7 +136,7 @@ void ShipFlight::Step(ThrottleInput _throttle, TurnInput _turn, std::span<const 
     m_velocityTilesPerSecond.x = 0.0f;
   }
 
-  bounds = ShipBoundsWorld(m_positionWorld);
+  bounds = BoundsWorld();
   blocked = false;
   const float moveYTiles = ClampMove({bounds.minY, bounds.maxY}, {bounds.minX, bounds.maxX}, m_velocityTilesPerSecond.y * TICK_SECONDS,
                                      _obstaclesWorld, false, blocked);
@@ -149,6 +151,21 @@ void ShipFlight::Step(ThrottleInput _throttle, TurnInput _turn, std::span<const 
   {
     m_speedTilesPerSecond = 0.0f;
   }
+}
+
+void ShipFlight::Stop() noexcept
+{
+  m_speedTilesPerSecond = 0.0f;
+  m_velocityTilesPerSecond = {};
+}
+
+void ShipFlight::Displace(Neuron::WorldVector _offsetWorld, std::span<const Neuron::WorldRect> _obstaclesWorld) noexcept
+{
+  Neuron::WorldRect bounds = BoundsWorld();
+  bool blocked = false;
+  m_positionWorld.x += ClampMove({bounds.minX, bounds.maxX}, {bounds.minY, bounds.maxY}, _offsetWorld.x, _obstaclesWorld, true, blocked);
+  bounds = BoundsWorld();
+  m_positionWorld.y += ClampMove({bounds.minY, bounds.maxY}, {bounds.minX, bounds.maxX}, _offsetWorld.y, _obstaclesWorld, false, blocked);
 }
 
 } // namespace Game

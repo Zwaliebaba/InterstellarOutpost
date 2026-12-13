@@ -2,6 +2,7 @@
 #pragma once
 
 #include "Direction.h"
+#include "FlightTuning.h"
 #include "IsoProjection.h"
 
 #include <cstdint>
@@ -26,8 +27,9 @@ enum class TurnInput : std::uint8_t
   Right
 };
 
-/// The ship's collision square at a position: half-extent SHIP_HALF_EXTENT_TILES round it.
-[[nodiscard]] Neuron::WorldRect ShipBoundsWorld(Neuron::WorldVector _positionWorld) noexcept;
+/// A ship's collision square at a position: _halfExtentTiles round it, the Frigate's unless said otherwise.
+[[nodiscard]] Neuron::WorldRect ShipBoundsWorld(Neuron::WorldVector _positionWorld,
+                                                float _halfExtentTiles = SHIP_HALF_EXTENT_TILES) noexcept;
 
 /// Everything a ShipFlight is: enough to rebuild one exactly, which is what the client's prediction needs
 /// (Design/MVP-Combat.md §5). Position and velocity alone are not: the set speed and the turn timer decide the next tick.
@@ -43,12 +45,20 @@ struct ShipFlightState
 class ShipFlight
 {
 public:
-  ShipFlight(Neuron::WorldVector _positionWorld, Neuron::Direction _facing) noexcept;
-  explicit ShipFlight(const ShipFlightState& _state) noexcept;
+  /// A ship whose collision square has _halfExtentTiles: what it stops at stations with.
+  ShipFlight(Neuron::WorldVector _positionWorld, Neuron::Direction _facing, float _halfExtentTiles = SHIP_HALF_EXTENT_TILES) noexcept;
+  explicit ShipFlight(const ShipFlightState& _state, float _halfExtentTiles = SHIP_HALF_EXTENT_TILES) noexcept;
 
   /// One tick: turn a step, change the set speed, then fly along the nose on X and on Y, stopping at any obstacle and
   /// sliding along it. Space has no edge: nothing else stops the ship.
   void Step(ThrottleInput _throttle, TurnInput _turn, std::span<const Neuron::WorldRect> _obstaclesWorld) noexcept;
+
+  /// Brings the ship to a dead stop where it is: no set speed and no velocity, as after a ram (Design/MVP-Combat.md §3).
+  void Stop() noexcept;
+
+  /// Pushes the ship by _offsetWorld, on X and then on Y, stopping at any obstacle as Step does. Facing, set speed and
+  /// turn timer are unchanged. A ram separates two ships with it.
+  void Displace(Neuron::WorldVector _offsetWorld, std::span<const Neuron::WorldRect> _obstaclesWorld) noexcept;
 
   [[nodiscard]] Neuron::WorldVector PositionWorld() const noexcept
   {
@@ -73,6 +83,11 @@ public:
   {
     return m_speedTilesPerSecond > 0.0f;
   }
+  /// The ship's collision square where it is.
+  [[nodiscard]] Neuron::WorldRect BoundsWorld() const noexcept
+  {
+    return ShipBoundsWorld(m_positionWorld, m_halfExtentTiles);
+  }
   [[nodiscard]] ShipFlightState State() const noexcept
   {
     return {m_positionWorld, m_velocityTilesPerSecond, m_facing, m_speedTilesPerSecond, m_turnCooldownMs};
@@ -84,6 +99,7 @@ private:
   Neuron::Direction m_facing;
   float m_speedTilesPerSecond = 0.0f;
   float m_turnCooldownMs = 0.0f;
+  float m_halfExtentTiles = SHIP_HALF_EXTENT_TILES;
 };
 
 } // namespace Game

@@ -1,0 +1,126 @@
+#include "pch.h"
+
+#include "Combat.h"
+#include "CombatTuning.h"
+#include "Durability.h"
+
+using namespace Microsoft::VisualStudio::CppUnitTestFramework;
+
+namespace GameLogicTests
+{
+
+TEST_CLASS(CombatTests)
+{
+public:
+  TEST_METHOD(InPvEOnlyTheOtherSideCanBeHurt)
+  {
+    const Game::Combatant player{Game::PLAYER_FACTION, 1};
+    const Game::Combatant otherPlayer{Game::PLAYER_FACTION, 2};
+    const Game::Combatant drone{Game::ENEMY_FACTION, Game::NO_PLAYER};
+    Assert::IsTrue(Game::CanDamage(player, drone, Game::ZoneKind::PvE));
+    Assert::IsTrue(Game::CanDamage(drone, player, Game::ZoneKind::PvE));
+    Assert::IsFalse(Game::CanDamage(player, otherPlayer, Game::ZoneKind::PvE));
+    Assert::IsFalse(Game::CanDamage(drone, drone, Game::ZoneKind::PvE));
+  }
+
+  TEST_METHOD(InPvPAnyoneButYourOwnShipsCanBeHurt)
+  {
+    const Game::Combatant player{Game::PLAYER_FACTION, 1};
+    const Game::Combatant playersEscort{Game::PLAYER_FACTION, 1};
+    const Game::Combatant otherPlayer{Game::PLAYER_FACTION, 2};
+    const Game::Combatant drone{Game::ENEMY_FACTION, Game::NO_PLAYER};
+    const Game::Combatant otherDrone{Game::ENEMY_FACTION, Game::NO_PLAYER};
+    Assert::IsTrue(Game::CanDamage(player, otherPlayer, Game::ZoneKind::PvP));
+    Assert::IsFalse(Game::CanDamage(player, playersEscort, Game::ZoneKind::PvP));
+    Assert::IsTrue(Game::CanDamage(player, drone, Game::ZoneKind::PvP));
+    Assert::IsTrue(Game::CanDamage(drone, player, Game::ZoneKind::PvP));
+    // Nobody controls either: the sides decide, so drones of one side don't fight.
+    Assert::IsFalse(Game::CanDamage(drone, otherDrone, Game::ZoneKind::PvP));
+  }
+
+  TEST_METHOD(TheShieldTakesBlowsBeforeTheHull)
+  {
+    Game::Durability durability(Game::FRIGATE_HULL, Game::FRIGATE_SHIELD);
+    Assert::AreEqual(std::uint8_t{100}, durability.ShieldPercent());
+    for (int hit = 0; hit < 4; ++hit)
+    {
+      Assert::IsTrue(durability.TakeDamage(Game::LASER_DAMAGE) == Game::HitKind::Shield);
+    }
+    Assert::AreEqual(0.0f, durability.Shield());
+    Assert::AreEqual(Game::FRIGATE_HULL, durability.Hull());
+    Assert::IsTrue(durability.TakeDamage(Game::LASER_DAMAGE) == Game::HitKind::Hull);
+    Assert::AreEqual(std::uint8_t{90}, durability.HullPercent());
+  }
+
+  TEST_METHOD(ABlowTheShieldCannotHoldGoesThroughToTheHull)
+  {
+    Game::Durability durability(100.0f, 40.0f);
+    Assert::IsTrue(durability.TakeDamage(48.0f) == Game::HitKind::Hull); // a full-speed ram: the shield and 8 hull
+    Assert::AreEqual(0.0f, durability.Shield());
+    Assert::AreEqual(92.0f, durability.Hull());
+  }
+
+  TEST_METHOD(AShipWithNoHullLeftIsDestroyed)
+  {
+    Game::Durability durability(Game::DRONE_HULL, Game::DRONE_SHIELD);
+    Assert::AreEqual(std::uint8_t{0}, durability.ShieldPercent()); // a drone has none
+    for (int hit = 0; hit < 5; ++hit)
+    {
+      Assert::IsTrue(durability.TakeDamage(Game::LASER_DAMAGE) == Game::HitKind::Hull);
+      Assert::IsFalse(durability.IsDestroyed());
+    }
+    durability.TakeDamage(Game::LASER_DAMAGE);
+    Assert::IsTrue(durability.IsDestroyed());
+    Assert::AreEqual(std::uint8_t{0}, durability.HullPercent());
+  }
+
+  TEST_METHOD(ALivingShipNeverReadsAsZeroPercent)
+  {
+    Game::Durability durability(100.0f, 0.0f);
+    durability.TakeDamage(99.5f);
+    Assert::IsFalse(durability.IsDestroyed());
+    Assert::AreEqual(std::uint8_t{1}, durability.HullPercent());
+  }
+
+  TEST_METHOD(TheShieldRechargesOnlyAfterTheDelay)
+  {
+    Game::Durability durability(Game::FRIGATE_HULL, Game::FRIGATE_SHIELD);
+    durability.TakeDamage(Game::FRIGATE_SHIELD);
+    for (int tick = 0; tick < Game::SHIELD_RECHARGE_DELAY_TICKS; ++tick)
+    {
+      durability.Tick(Game::SHIELD_RECHARGE_PER_SECOND);
+    }
+    Assert::AreEqual(0.0f, durability.Shield());
+
+    // Then at its rate: two seconds from empty to full, and no further.
+    for (int tick = 0; tick < 60; ++tick)
+    {
+      durability.Tick(Game::SHIELD_RECHARGE_PER_SECOND);
+    }
+    Assert::AreEqual(Game::SHIELD_RECHARGE_PER_SECOND, durability.Shield(), 0.01f);
+    for (int tick = 0; tick < 120; ++tick)
+    {
+      durability.Tick(Game::SHIELD_RECHARGE_PER_SECOND);
+    }
+    Assert::AreEqual(Game::FRIGATE_SHIELD, durability.Shield());
+
+    // A blow restarts the delay.
+    durability.TakeDamage(Game::LASER_DAMAGE);
+    durability.Tick(Game::SHIELD_RECHARGE_PER_SECOND);
+    Assert::AreEqual(Game::FRIGATE_SHIELD - Game::LASER_DAMAGE, durability.Shield());
+  }
+
+  TEST_METHOD(TheHullNeverRecharges)
+  {
+    Game::Durability durability(Game::FRIGATE_HULL, Game::FRIGATE_SHIELD);
+    durability.TakeDamage(60.0f);
+    for (int tick = 0; tick < 1000; ++tick)
+    {
+      durability.Tick(Game::SHIELD_RECHARGE_PER_SECOND);
+    }
+    Assert::AreEqual(80.0f, durability.Hull());
+    Assert::AreEqual(Game::FRIGATE_SHIELD, durability.Shield());
+  }
+};
+
+} // namespace GameLogicTests

@@ -116,6 +116,11 @@ float Window::ConsumeWheelNotches() noexcept
   return notches;
 }
 
+void Window::SetTitle(const wchar_t* _title) noexcept
+{
+  SetWindowTextW(m_handle, _title);
+}
+
 void Window::ToggleFullscreen()
 {
   // Keep whatever visibility the window has: Create calls this before the window is first shown.

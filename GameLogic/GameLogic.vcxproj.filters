@@ -10,10 +10,19 @@
     <Filter Include="Orders">
       <UniqueIdentifier>{13e248b3-6c25-58b3-86c9-17e3d73fda9c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Combat">
+      <UniqueIdentifier>{c08b41c5-2afe-5910-9eb0-4c203f6ec36a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Combat.h">
+      <Filter>Combat</Filter>
+    </ClInclude>
     <ClInclude Include="DroneRoutes.h">
       <Filter>Orders</Filter>
+    </ClInclude>
+    <ClInclude Include="Durability.h">
+      <Filter>Combat</Filter>
     </ClInclude>
     <ClInclude Include="FlightServer.h">
       <Filter>Simulation</Filter>
@@ -32,6 +41,12 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Combat.cpp">
+      <Filter>Combat</Filter>
+    </ClCompile>
+    <ClCompile Include="Durability.cpp">
+      <Filter>Combat</Filter>
+    </ClCompile>
     <ClCompile Include="FlightServer.cpp">
       <Filter>Simulation</Filter>
     </ClCompile>

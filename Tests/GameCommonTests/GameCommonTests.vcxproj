@@ -104,6 +104,7 @@
   <ItemGroup>
     <ClCompile Include="FlightProtocolTests.cpp" />
     <ClCompile Include="FlightTests.cpp" />
+    <ClCompile Include="SegmentSweepTests.cpp" />
     <ClCompile Include="StationFieldTests.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>

@@ -30,6 +30,12 @@ enum class ShipClass : std::uint8_t
   Destroyer
 };
 
+/// Half the side of a ship's collision square, by class: sized to the hull art, so a shot that touches the hull strikes it.
+[[nodiscard]] constexpr float ShipHalfExtentTiles(ShipClass _shipClass) noexcept
+{
+  return _shipClass == ShipClass::Destroyer ? DESTROYER_HALF_EXTENT_TILES : SHIP_HALF_EXTENT_TILES;
+}
+
 /// The first byte of every message: which record follows.
 enum class MessageKind : std::uint8_t
 {
@@ -76,28 +82,71 @@ struct ShotFired
 enum class ShotEndReason : std::uint8_t
 {
   Station, // it struck a station, short of the face by LASER_HIT_STANDOFF_TILES
-  Expired  // it flew LASER_LIFETIME_TICKS
+  Expired, // it flew LASER_LIFETIME_TICKS
+  Shield,  // it struck a ship, and the ship's shield took all of it
+  Hull     // it struck a ship, and some or all of it reached the hull
 };
 
 struct ShotEnded
 {
   std::uint32_t tick = 0;
   std::uint32_t shotId = 0;
-  Neuron::WorldVector positionWorld;
+  Neuron::WorldVector positionWorld; // on a station or a ship, LASER_HIT_STANDOFF_TILES short of where it struck
   ShotEndReason reason = ShotEndReason::Expired;
+  EntityId targetId = 0; // the ship it struck, for Shield and Hull; 0 otherwise
+};
+
+/// What a blow did to one ship: nothing, or which of shield and hull it reached.
+enum class HitKind : std::uint8_t
+{
+  None,   // a collision too slow to do damage, or between ships that cannot damage each other
+  Shield, // the shield took all of it
+  Hull    // some or all of it reached the hull
+};
+
+/// Two ships collided: both stopped, and were pushed apart until they just touch (Design/MVP-Combat.md §3).
+struct ShipsCollided
+{
+  std::uint32_t tick = 0;
+  EntityId firstId = 0;
+  EntityId secondId = 0;
+  Neuron::WorldVector positionWorld; // midway between the two, where they met
+  HitKind firstHit = HitKind::None;
+  HitKind secondHit = HitKind::None;
+};
+
+/// A ship's hull reached zero: it has left the sector, from where it was.
+struct ShipDestroyed
+{
+  std::uint32_t tick = 0;
+  EntityId shipId = 0;
+  Neuron::WorldVector positionWorld;
+  Neuron::WorldVector velocityTilesPerSecond; // what it was doing when it died, for the debris to carry on with
+};
+
+/// A ship entered the sector by FTL jump: a player joining or coming back, or a drone returning.
+struct ShipArrived
+{
+  std::uint32_t tick = 0;
+  EntityId shipId = 0;
+  Neuron::WorldVector positionWorld;
 };
 
 /// Server to client, every SNAPSHOT_INTERVAL_TICKS: the player's own ship in full, every ship their side's sensors reach,
 /// and what happened within that reach since the last snapshot. The player's own ship is in `ships` too.
 struct WorldSnapshot
 {
-  std::uint32_t tick = 0;                // the server's tick count when this was taken
-  std::uint32_t lastAppliedSequence = 0; // the newest of this player's commands the server has applied; 0 before the first
-  EntityId ownShipId = 0;
-  ShipFlightState ownShip;
+  std::uint32_t tick = 0;                 // the server's tick count when this was taken
+  std::uint32_t lastAppliedSequence = 0;  // the newest of this player's commands the server has applied; 0 before the first
+  EntityId ownShipId = 0;                 // 0 while the player has no ship: destroyed, and waiting to come back
+  ShipFlightState ownShip;                // while ownShipId is 0, only its position means anything: where the ship was lost
+  std::uint8_t ownLaserCooldownTicks = 0; // until the own gun can fire again, so the client can predict its shots exactly
   std::vector<SensedShip> ships;
   std::vector<ShotFired> shotsFired;
   std::vector<ShotEnded> shotsEnded;
+  std::vector<ShipsCollided> collisions;
+  std::vector<ShipDestroyed> destroyed;
+  std::vector<ShipArrived> arrived;
 };
 
 /// Where _shot is _ticksInFlight after the tick it was fired in, had nothing stopped it: the same straight line the server
@@ -111,7 +160,7 @@ struct WorldSnapshot
 [[nodiscard]] std::optional<MessageKind> KindOf(std::span<const std::byte> _message) noexcept;
 
 /// False, with the output untouched, for anything but a whole, well-formed message of that kind: the wrong kind, a
-/// direction, input, class or reason out of range, a percentage over 100, a short message or one with bytes left over.
+/// direction, input, class, reason or hit out of range, a percentage over 100, a short message or one with bytes left over.
 [[nodiscard]] bool Decode(std::span<const std::byte> _message, ShipCommand& _outCommand) noexcept;
 [[nodiscard]] bool Decode(std::span<const std::byte> _message, WorldSnapshot& _outSnapshot);
 

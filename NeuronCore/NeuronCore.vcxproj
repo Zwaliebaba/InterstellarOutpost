@@ -78,6 +78,7 @@
   <ItemGroup>
     <ClInclude Include="ByteReader.h" />
     <ClInclude Include="ByteWriter.h" />
+    <ClInclude Include="DelayedTransport.h" />
     <ClInclude Include="Direction.h" />
     <ClInclude Include="IsoProjection.h" />
     <ClInclude Include="JsonValue.h" />
@@ -90,6 +91,7 @@
   <ItemGroup>
     <ClCompile Include="ByteReader.cpp" />
     <ClCompile Include="ByteWriter.cpp" />
+    <ClCompile Include="DelayedTransport.cpp" />
     <ClCompile Include="Direction.cpp" />
     <ClCompile Include="JsonValue.cpp" />
     <ClCompile Include="LoopbackTransport.cpp" />

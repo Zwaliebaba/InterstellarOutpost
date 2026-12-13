@@ -81,12 +81,14 @@
     <ClInclude Include="CombatTuning.h" />
     <ClInclude Include="FlightProtocol.h" />
     <ClInclude Include="FlightTuning.h" />
+    <ClInclude Include="SegmentSweep.h" />
     <ClInclude Include="ShipFlight.h" />
     <ClInclude Include="StationField.h" />
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="FlightProtocol.cpp" />
+    <ClCompile Include="SegmentSweep.cpp" />
     <ClCompile Include="ShipFlight.cpp" />
     <ClCompile Include="StationField.cpp" />
     <ClCompile Include="pch.cpp">

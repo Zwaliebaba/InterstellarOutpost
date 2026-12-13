@@ -9,7 +9,12 @@ bool FlightClient::SendCommand(const ShipCommand& _command)
 {
   ShipCommand command = _command;
   command.sequence = ++m_lastSequence;
-  return m_transport->Send(Encode(command));
+  if (!m_transport->Send(Encode(command)))
+  {
+    return false;
+  }
+  m_unapplied.push_back(command);
+  return true;
 }
 
 bool FlightClient::Receive(WorldSnapshot& _outSnapshot)
@@ -24,8 +29,10 @@ bool FlightClient::Receive(WorldSnapshot& _outSnapshot)
   if (!decoded)
   {
     m_transport->Close();
+    return false;
   }
-  return decoded;
+  std::erase_if(m_unapplied, [&](const ShipCommand& _command) { return _command.sequence <= _outSnapshot.lastAppliedSequence; });
+  return true;
 }
 
 } // namespace Game

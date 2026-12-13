@@ -1,11 +1,15 @@
-// The player's Frigate among the stations, the other ships their sensors reach, and every laser shot. Holds what the
-// server last said and turns it into sprites each frame.
+// The player's Frigate among the stations, the other ships their sensors reach, and every laser shot. The own ship and its
+// shots are flown ahead of the server; everything else is drawn a little in the past (Design/MVP-Combat.md §5, ADR-013).
 #pragma once
 
 #include "Camera.h"
 #include "FlightProtocol.h"
 #include "FootprintSlice.h"
+#include "PredictedShot.h"
+#include "ShipEffects.h"
 #include "ShipEngineAnimation.h"
+#include "ShipPrediction.h"
+#include "SnapshotTimeline.h"
 #include "SpriteAsset.h"
 #include "Starfield.h"
 #include "StationField.h"
@@ -14,7 +18,9 @@
 #include <cstdint>
 #include <filesystem>
 #include <optional>
+#include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace Neuron
@@ -35,14 +41,18 @@ public:
   FlightScene(const FlightScene&) = delete;
   FlightScene& operator=(const FlightScene&) = delete;
 
-  /// Loads the Frigate, the Destroyer, the laser and every station from the baked sprites folder, and checks the art has
-  /// every tag and slice the scene uses and that each station's footprint matches its placement.
+  /// Loads the Frigate, the Destroyer, the laser, the combat effects and every station from the baked sprites folder, and
+  /// checks the art has every tag and slice the scene uses and that each station's footprint matches its placement.
   [[nodiscard]] bool Load(Neuron::SpriteRenderer& _renderer, const std::filesystem::path& _spritesFolder, std::string& _outError);
 
-  /// Takes the world as the server last sent it: the own ship and every other ship sensed, each with its previous position
-  /// kept to interpolate from, and the shots fired and ended since. A shot that ended on a station starts a hit effect. A
-  /// ship no longer sensed is gone.
-  void ApplySnapshot(const WorldSnapshot& _snapshot);
+  /// One client tick: flies the own ship by _command, the command just sent, with its sequence, and fires a predicted shot
+  /// if the gun fires. The delayed clock moves on a tick too.
+  void Tick(const ShipCommand& _command);
+
+  /// Takes the server's word: the own ship as of the last command it applied, with _unapplied, the commands sent since,
+  /// flown again on top of it; the other ships and the events, for the delayed clock to reach; and which of the own shots
+  /// the server fired. While the own ship is lost there is nothing of it to fly or draw.
+  void ApplySnapshot(const WorldSnapshot& _snapshot, std::span<const ShipCommand> _unapplied);
 
   /// Queues this frame's sprites: _tickFraction of the way from the last tick to the next, _deltaMs after the last frame.
   void Render(Neuron::SpriteRenderer& _renderer, float _tickFraction, std::uint64_t _deltaMs);
@@ -55,37 +65,97 @@ private:
     Neuron::PixelPoint topCornerPixels; // the footprint's top corner on the canvas
   };
 
-  /// Another ship the sensors reach, as the last two snapshots had it.
+  /// Another ship the sensors reach, as the delayed clock has it this frame.
   struct OtherShip
   {
-    SensedShip latest;
-    Neuron::WorldVector previousPositionWorld;
+    SensedShip ship;
     ShipEngineAnimation animation;
     std::optional<std::uint64_t> muzzleStartMs; // the flash at its gun, while it plays
+    std::optional<std::uint64_t> shieldStartMs; // the shield round it, while a hit on it plays
   };
 
-  struct HitEffect
+  /// The effects drawn at a ship's size (EffectSizeName).
+  struct SizedEffects
   {
-    Neuron::WorldVector positionWorld;
-    std::uint64_t startMs = 0; // on the render clock
+    Neuron::SpriteAsset shield;
+    Neuron::SpriteAsset explosion;
+    Neuron::SpriteAsset arrival;
+  };
+
+  /// One of the server's shots that the client predicted: the delayed clock does not draw it again.
+  struct OwnShot
+  {
+    std::uint32_t shotId = 0;
+    std::uint32_t tick = 0; // the server's tick it was fired in
+  };
+
+  /// An effect that plays once at a point, drifting with what made it: a hit, an explosion and its debris, an arrival.
+  struct PointEffect
+  {
+    const Neuron::SpriteAsset* asset = nullptr;
+    const Neuron::SpriteTag* tag = nullptr;
+    Neuron::WorldVector originWorld;
+    Neuron::WorldVector velocityTilesPerSecond;
+    std::uint64_t startMs = 0; // on the render clock; it was at originWorld then
     std::uint32_t drawId = 0;
+    const Neuron::SpriteTag* followTag = nullptr; // in m_debrisAsset: what plays from where this one finished
   };
 
   [[nodiscard]] const Neuron::SpriteAsset& AssetFor(ShipClass _shipClass) const noexcept;
+  [[nodiscard]] const SizedEffects& EffectsFor(ShipClass _shipClass) const noexcept;
+
+  /// The class of _shipId, for an event: the own ship's, or the delayed timeline's word, or a Frigate if neither knows.
+  [[nodiscard]] ShipClass ClassOf(EntityId _shipId) const noexcept;
+
+  /// Hands the events the delayed clock reached at _drawTick to the shots, the hits and the other ships' guns.
+  void ReleaseEvents(double _drawTick);
+
+  /// Brings m_others into line with the ships at _drawTick, keeping each one's animation.
+  void SyncOtherShips(double _drawTick);
+
+  [[nodiscard]] bool IsOwnShot(std::uint32_t _shotId) const noexcept;
+  [[nodiscard]] bool WasOwnShip(EntityId _shipId) const noexcept;
+
+  /// Starts _tag of _asset at _positionWorld, drifting at _velocityTilesPerSecond.
+  void StartEffect(const Neuron::SpriteAsset& _asset, std::string_view _tag, Neuron::WorldVector _positionWorld,
+                   Neuron::WorldVector _velocityTilesPerSecond = {}, const Neuron::SpriteTag* _followTag = nullptr);
+
+  /// The explosion where a ship of _shipClass was destroyed, and its debris after.
+  void StartDestruction(const ShipDestroyed& _destroyed, ShipClass _shipClass);
+
+  /// The shield round _shipId flashes, if it is drawn.
+  void StartShieldHit(EntityId _shipId);
+
+  /// What a ship's hit or ram shows: the shield on it, or the laser's hit at _positionWorld on the hull.
+  void StartHit(HitKind _kind, EntityId _shipId, Neuron::WorldVector _positionWorld);
 
   Neuron::SpriteAsset m_shipAsset;
   Neuron::SpriteAsset m_destroyerAsset;
-  std::vector<OtherShip> m_others; // in the order they were first sensed
+  Neuron::SpriteAsset m_damageAsset;
+  Neuron::SpriteAsset m_debrisAsset;
+  std::array<SizedEffects, SHIP_CLASSES.size()> m_sizedEffects; // by ShipClass
+  std::vector<OtherShip> m_others;                              // in the order they were first drawn
   ShipEngineAnimation m_shipAnimation;
-  ShipFlightState m_ship; // the newest the server sent
-  Neuron::WorldVector m_previousShipPositionWorld;
-  std::uint32_t m_latestTick = 0; // of the newest snapshot
+  ShipPrediction m_prediction;
+  EntityId m_ownShipId = 0;     // 0 before the first snapshot and while the own ship is lost
+  bool m_ownShipPresent = true; // false between the own ship's destruction and its return
+  std::uint8_t m_ownHullPercent = 100;
+  ShipClass m_ownShipClass = ShipClass::Frigate;
+  std::optional<std::uint64_t> m_shieldStartMs; // the shield round the own ship, while a hit on it plays
+  std::vector<EntityId> m_ownShipIds;           // every ship the player has flown: their destruction and arrival play at once
+  std::vector<EntityId> m_destroyedIds;         // ships destroyed on the delayed clock that the timeline may still hold
+  Neuron::WorldVector m_lostWorld;
+  std::vector<Neuron::WorldRect> m_obstaclesWorld; // the stations' footprints, which the own ship and its shots stop at
+  std::uint32_t m_clientTick = 0;
+  SnapshotTimeline m_timeline;
   Neuron::SpriteAsset m_laserAsset;
   std::array<const Neuron::SpriteTag*, Neuron::DIRECTION_COUNT> m_shotFlyTags{}; // into m_laserAsset, by heading index
   std::optional<std::uint64_t> m_muzzleStartMs;                                  // the flash at the gun, while it plays
-  std::vector<ShotFired> m_shots;                                                // in flight, until their ShotEnded
-  std::vector<HitEffect> m_hits;
-  std::uint32_t m_nextHitDrawId = 0;
+  std::vector<PredictedShot> m_predictedShots;                                   // the own ship's, in the present
+  std::vector<OwnShot> m_ownShots;                                               // the server's for those, until they end
+  std::vector<ShotFired> m_shots;                                                // the rest, on the delayed clock
+  std::vector<PointEffect> m_effects;
+  std::uint32_t m_nextEffectDrawId = 0;
   std::vector<Station> m_stations;
   Camera m_camera;
   Starfield m_starfield;
