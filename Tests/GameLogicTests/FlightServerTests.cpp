@@ -7,6 +7,7 @@
 #include "FlightServer.h"
 #include "FlightTuning.h"
 #include "LoopbackTransport.h"
+#include "Mining.h"
 #include "MiningTuning.h"
 #include "OrderPilot.h"
 #include "RockBlocking.h"
@@ -190,6 +191,15 @@ constexpr std::array<Neuron::WorldVector, 2> NEAR_PATROL = {
 {
   const float minY = Game::SHIP_START_WORLD.y + _offsetYTiles;
   return Game::SafeZones({{Game::SHIP_START_WORLD.x, minY, Game::SHIP_START_WORLD.x + 1.0f, minY + 1.0f}});
+}
+
+/// A 1 x 1 footprint east of the Miners' berths (Mining.h), for a safe zone of its own: it covers both berths and not the start,
+/// nor the drones' NEAR_PATROL, so a drone has no Miners to turn on, which the Starbase's zone would otherwise leave to the test
+/// that turned it off. The Frigate, flying off along the start's column, stays out of it.
+[[nodiscard]] Neuron::WorldRect MinerBerthFootprint()
+{
+  const Neuron::WorldVector dockWorld = Game::MinerDockWorld(Game::MINERS_PER_PLAYER - 1);
+  return {dockWorld.x + 8.0f, dockWorld.y - 1.0f, dockWorld.x + 9.0f, dockWorld.y};
 }
 
 /// What a shot and a ram do to a second ship that stops 6 tiles ahead of the start, in a sector with _zones: whether the first
@@ -714,7 +724,15 @@ public:
 
   TEST_METHOD(ADroneGivesUpOnAPlayerPastItsLeash)
   {
-    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones()); // a snapshot every tick, so each tick can be checked
+    // Only the player's Miners, docked at the start, are in a safe zone, so the drone has nothing but the Frigate to chase.
+    const Game::SafeZones zones({MinerBerthFootprint()});
+    for (std::size_t minerIndex = 0; minerIndex < Game::MINERS_PER_PLAYER; ++minerIndex)
+    {
+      Assert::IsTrue(zones.InSafeZone(Game::MinerDockWorld(minerIndex)));
+    }
+    Assert::IsFalse(zones.InSafeZone(Game::SHIP_START_WORLD));
+    Assert::IsFalse(zones.InSafeZone(NEAR_PATROL[0]));
+    Game::FlightServer server(1, Game::ZoneKind::PvP, zones); // a snapshot every tick, so each tick can be checked
     TestPilot pilot(server);
     const Game::EntityId droneId = server.AddDrone(NEAR_PATROL);
 
@@ -743,25 +761,24 @@ public:
     TickTimes(server, 3 * 60);
     (void)pilot.Drain();
 
-    // No longer after the Frigate: not firing at it, and back by its patrol, where it may turn on the player's Miners, docked
-    // within its reach with no safe zone round them.
-    int droneHits = 0;
+    // Back on its patrol, and no longer firing.
+    int droneShots = 0;
     for (int tick = 0; tick < 10 * 60; ++tick)
     {
       server.Tick();
       for (const Game::WorldSnapshot& late : pilot.Drain())
       {
         snapshot = late;
-        for (const Game::ShotEnded& shot : late.shotsEnded)
+        for (const Game::ShotFired& shot : late.shotsFired)
         {
-          droneHits += shot.targetId == snapshot.ownShipId ? 1 : 0;
+          droneShots += shot.shooterId == droneId ? 1 : 0;
         }
       }
     }
-    Assert::AreEqual(0, droneHits);
+    Assert::AreEqual(0, droneShots);
     const Game::SensedShip* drone = Sensed(snapshot, droneId);
     Assert::IsNotNull(drone);
-    Assert::IsTrue(drone->positionWorld.y >= Game::SHIP_START_WORLD.y);
+    Assert::IsTrue(drone->positionWorld.y >= NEAR_PATROL[0].y - 1.0f);
   }
   TEST_METHOD(AShotDamagesTheDroneItStrikes)
   {
@@ -1056,8 +1073,16 @@ public:
   {
     // The zone begins 2 tiles north of the start. The drone is 8 tiles south of the start, 16 from the zone's edge: nearer
     // than its leash, so only the zone can make it let go.
-    const Game::SafeZones zones = ZoneAtOffset(-15.0f);
+    // A second zone round the player's docked Miners keeps the drone from turning on them instead.
+    const Game::SafeZones zones(
+      {{Game::SHIP_START_WORLD.x, Game::SHIP_START_WORLD.y - 15.0f, Game::SHIP_START_WORLD.x + 1.0f, Game::SHIP_START_WORLD.y - 14.0f},
+       MinerBerthFootprint()});
     Assert::IsFalse(zones.InSafeZone(Game::SHIP_START_WORLD));
+    Assert::IsFalse(zones.InSafeZone(NEAR_PATROL[0]));
+    for (std::size_t minerIndex = 0; minerIndex < Game::MINERS_PER_PLAYER; ++minerIndex)
+    {
+      Assert::IsTrue(zones.InSafeZone(Game::MinerDockWorld(minerIndex)));
+    }
     Game::FlightServer server(1, Game::ZoneKind::PvP, zones);
     TestPilot pilot(server);
     const Game::EntityId droneId = server.AddDrone(NEAR_PATROL);
@@ -1100,9 +1125,7 @@ public:
     Assert::IsTrue(zones.InSafeZone(snapshot.ownShip.positionWorld));
     Assert::IsTrue(shotsOutside > 0); // it was being attacked until the zone
 
-    // Inside, it is left alone. The drone turns on what it can still reach, the player's Miners docked at the start, outside
-    // the zone and within its leash, so where it goes is theirs to say; that it goes back to its patrol with nothing left to
-    // chase is the leash test's.
+    // Inside, it is left alone; the drone goes back to its patrol, which is within its leash of the player all the while.
     pilot.Send(ALL_STOP);
     TickTimes(server, 60);
     (void)pilot.Drain();
@@ -1113,13 +1136,16 @@ public:
       for (const Game::WorldSnapshot& late : pilot.Drain())
       {
         snapshot = late;
-        for (const Game::ShotEnded& shot : late.shotsEnded)
+        for (const Game::ShotFired& shot : late.shotsFired)
         {
-          shotsInside += shot.targetId == snapshot.ownShipId ? 1 : 0;
+          shotsInside += shot.shooterId == droneId ? 1 : 0;
         }
       }
     }
     Assert::AreEqual(0, shotsInside);
+    const Game::SensedShip* drone = Sensed(snapshot, droneId);
+    Assert::IsNotNull(drone);
+    Assert::IsTrue(drone->positionWorld.y >= NEAR_PATROL[0].y - 1.0f);
   }
 
   TEST_METHOD(ShotsAndShipsPassThroughAShipInASafeZone)
