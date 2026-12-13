@@ -6,6 +6,7 @@
 #include "FlightTuning.h"
 #include "OrderPilot.h"
 #include "SensorRange.h"
+#include "SpatialGrid.h"
 #include "StationField.h"
 
 #include <algorithm>
@@ -201,6 +202,8 @@ void FlightServer::Tick()
   }
   RemoveDestroyed();
 
+  // From here to the end of the tick no ship moves, so what the sides reach is worked out once, if it is asked at all.
+  m_coverageStale = true;
   PassOn();
   if (m_tick % static_cast<std::uint32_t>(m_snapshotIntervalTicks) == 0)
   {
@@ -282,16 +285,102 @@ void FlightServer::Fly(Ship& _ship, const ShipCommand& _command, std::span<const
 
 void FlightServer::ResolveRams()
 {
-  for (std::size_t firstIndex = 0; firstIndex < m_ships.size(); ++firstIndex)
+  const std::size_t shipCount = m_ships.size();
+  if (shipCount < 2)
   {
-    for (std::size_t secondIndex = firstIndex + 1; secondIndex < m_ships.size(); ++secondIndex)
+    return;
+  }
+
+  // Each ship's collision square and standing are worked out once, and again for a ship a push moves, so a pair is judged on
+  // where its ships stand when it comes up in the order, as it always was.
+  std::vector<Neuron::WorldRect> boundsWorld(shipCount);
+  std::vector<Combatant> standing(shipCount);
+  std::vector<Neuron::WorldVector> startWorld(shipCount);
+  float largestHalfTiles = 0.0f;
+  for (std::size_t index = 0; index < shipCount; ++index)
+  {
+    boundsWorld[index] = m_ships[index].flight.BoundsWorld();
+    standing[index] = Standing(m_ships[index]);
+    startWorld[index] = m_ships[index].flight.PositionWorld();
+    largestHalfTiles = std::max(largestHalfTiles, (boundsWorld[index].maxX - boundsWorld[index].minX) * 0.5f);
+  }
+
+  // Two squares overlap only when their centers are less than the sum of their half sides apart along both axes, so the ships
+  // that can overlap one are in the cells round it. The pairs are still taken in the order of the full double loop (first ship by
+  // index, then second), which matters because a push moves ships and the next pair sees where they went. A ship that has been
+  // pushed is no longer where the grid has it, so it is tried against every other ship, and tried by every ship, from then on.
+  const SpatialGrid grid(largestHalfTiles * 2.0f, startWorld);
+  std::vector<bool> moved(shipCount, false);
+  std::vector<std::size_t> movedShips;
+  const auto markMoved = [&](std::size_t _index)
+  {
+    const Ship& ship = m_ships[_index];
+    boundsWorld[_index] = ship.flight.BoundsWorld();
+    standing[_index] = Standing(ship);
+    if (!moved[_index] && (ship.flight.PositionWorld().x != startWorld[_index].x || ship.flight.PositionWorld().y != startWorld[_index].y))
     {
+      moved[_index] = true;
+      movedShips.push_back(_index);
+    }
+  };
+
+  std::vector<std::size_t> seconds;
+  for (std::size_t firstIndex = 0; firstIndex < shipCount; ++firstIndex)
+  {
+    seconds.clear();
+    if (!moved[firstIndex])
+    {
+      const float reachTiles = (boundsWorld[firstIndex].maxX - boundsWorld[firstIndex].minX) * 0.5f + largestHalfTiles;
+      grid.VisitNear(startWorld[firstIndex], reachTiles,
+                     [&seconds, firstIndex](std::uint32_t _index, Neuron::WorldVector)
+                     {
+                       if (_index > firstIndex)
+                       {
+                         seconds.push_back(_index);
+                       }
+                       return false;
+                     });
+      for (const std::size_t movedIndex : movedShips)
+      {
+        if (movedIndex > firstIndex)
+        {
+          seconds.push_back(movedIndex);
+        }
+      }
+      std::ranges::sort(seconds);
+      seconds.erase(std::unique(seconds.begin(), seconds.end()), seconds.end());
+    }
+
+    // The ships to try, in order: those found above, or every later ship once the first one has been moved.
+    bool everyShip = moved[firstIndex];
+    std::size_t nextSlot = 0;
+    std::size_t nextEvery = firstIndex + 1;
+    while (true)
+    {
+      std::size_t secondIndex = 0;
+      if (everyShip)
+      {
+        if (nextEvery >= shipCount)
+        {
+          break;
+        }
+        secondIndex = nextEvery++;
+      }
+      else
+      {
+        if (nextSlot >= seconds.size())
+        {
+          break;
+        }
+        secondIndex = seconds[nextSlot++];
+      }
+
       Ship& first = m_ships[firstIndex];
       Ship& second = m_ships[secondIndex];
-      const Combatant firstStanding = Standing(first);
-      const Combatant secondStanding = Standing(second);
-      const Neuron::WorldRect firstBounds = first.flight.BoundsWorld();
-      const Neuron::WorldRect secondBounds = second.flight.BoundsWorld();
+      const Combatant firstStanding = standing[firstIndex];
+      const Combatant secondStanding = standing[secondIndex];
+      const Neuron::WorldRect firstBounds = boundsWorld[firstIndex];
+      const Neuron::WorldRect secondBounds = boundsWorld[secondIndex];
       // Ships that can't damage each other pass through each other.
       if (!Neuron::Overlaps(firstBounds, secondBounds) || !CanDamage(firstStanding, secondStanding, m_zone) ||
           !CanDamage(secondStanding, firstStanding, m_zone))
@@ -320,6 +409,13 @@ void FlightServer::ResolveRams()
       }
       first.flight.Displace(pushWorld * -1.0f, m_obstaclesWorld);
       second.flight.Displace(pushWorld, m_obstaclesWorld);
+      markMoved(firstIndex);
+      markMoved(secondIndex);
+      if (!everyShip && moved[firstIndex])
+      {
+        everyShip = true;
+        nextEvery = secondIndex + 1;
+      }
 
       // Two that overlap but are already moving apart, because a station held one of them, are only separated: stopping
       // them as well would hold them together, every tick, until the overlap had gone.
@@ -433,21 +529,35 @@ const FlightServer::Ship* FlightServer::FindShip(EntityId _id) const noexcept
   return ship != m_ships.end() ? &*ship : nullptr;
 }
 
-std::vector<Neuron::WorldVector> FlightServer::ObserversWorld(const Pilot& _pilot) const
+void FlightServer::RefreshCoverage()
 {
-  std::vector<Neuron::WorldVector> observersWorld;
+  if (!m_coverageStale)
+  {
+    return;
+  }
+  m_coverage.clear();
+  std::vector<std::pair<Faction, std::vector<Neuron::WorldVector>>> observersByFaction;
   for (const Ship& ship : m_ships)
   {
-    if (ship.combatant.faction == _pilot.faction)
+    auto side = std::ranges::find(observersByFaction, ship.combatant.faction, &std::pair<Faction, std::vector<Neuron::WorldVector>>::first);
+    if (side == observersByFaction.end())
     {
-      observersWorld.push_back(ship.flight.PositionWorld());
+      side = observersByFaction.insert(observersByFaction.end(), {ship.combatant.faction, {}});
     }
+    side->second.push_back(ship.flight.PositionWorld());
   }
-  if (_pilot.shipId == 0)
+  for (const auto& [faction, observersWorld] : observersByFaction)
   {
-    observersWorld.push_back(_pilot.lostWorld);
+    m_coverage.push_back({faction, SensorCoverage(observersWorld)});
   }
-  return observersWorld;
+  m_coverageStale = false;
+}
+
+const SensorCoverage& FlightServer::CoverageOf(Faction _faction) const noexcept
+{
+  static const SensorCoverage NONE;
+  const auto side = std::ranges::find(m_coverage, _faction, &FactionCoverage::faction);
+  return side != m_coverage.end() ? side->coverage : NONE;
 }
 
 void FlightServer::PassOn()
@@ -474,28 +584,72 @@ void FlightServer::PassOn()
   }
 
   // Each event goes to every player whose side senses where it happened. A destruction is sensed from where the ship was
-  // lost too, so a player sees their own ship go.
+  // lost too, so a player sees their own ship go. A side senses from every ship of its faction, and a player with no ship from
+  // the place theirs was lost as well.
+  const SectorEvents& events = m_events;
+  if (events.fired.empty() && events.ended.empty() && events.collisions.empty() && events.destroyed.empty() && events.arrived.empty())
+  {
+    return;
+  }
+  RefreshCoverage();
+
+  // Whether each faction's ships sense each event, worked out once for the side and not for each of its players.
+  struct FactionSenses
+  {
+    Faction faction = PLAYER_FACTION;
+    std::vector<bool> fired, ended, collisions, destroyed, arrived;
+  };
+  std::vector<FactionSenses> senses;
+  const auto firedWhere = [](const ShotFired& _event) { return _event.originWorld; };
+  const auto endedWhere = [](const ShotEnded& _event) { return _event.positionWorld; };
+  const auto collidedWhere = [](const ShipsCollided& _event) { return _event.positionWorld; };
+  const auto destroyedWhere = [](const ShipDestroyed& _event) { return _event.positionWorld; };
+  const auto arrivedWhere = [](const ShipArrived& _event) { return _event.positionWorld; };
+  const auto sensedBy = [](const SensorCoverage& _coverage, const auto& _events, auto _where)
+  {
+    std::vector<bool> sensed;
+    sensed.reserve(_events.size());
+    for (const auto& event : _events)
+    {
+      sensed.push_back(_coverage.InRange(_where(event), SENSOR_RANGE_TILES));
+    }
+    return sensed;
+  };
   for (Pilot& pilot : m_pilots)
   {
-    const std::vector<Neuron::WorldVector> observersWorld = ObserversWorld(pilot);
-    const auto sensed = [&observersWorld](Neuron::WorldVector _whereWorld)
-    { return InSensorRange(_whereWorld, observersWorld, SENSOR_RANGE_TILES); };
-    std::ranges::copy_if(m_events.fired, std::back_inserter(pilot.events.fired),
-                         [&sensed](const ShotFired& _event) { return sensed(_event.originWorld); });
-    std::ranges::copy_if(m_events.ended, std::back_inserter(pilot.events.ended),
-                         [&sensed](const ShotEnded& _event) { return sensed(_event.positionWorld); });
-    std::ranges::copy_if(m_events.collisions, std::back_inserter(pilot.events.collisions),
-                         [&sensed](const ShipsCollided& _event) { return sensed(_event.positionWorld); });
-    std::ranges::copy_if(m_events.destroyed, std::back_inserter(pilot.events.destroyed),
-                         [&sensed](const ShipDestroyed& _event) { return sensed(_event.positionWorld); });
-    std::ranges::copy_if(m_events.arrived, std::back_inserter(pilot.events.arrived),
-                         [&sensed](const ShipArrived& _event) { return sensed(_event.positionWorld); });
+    auto side = std::ranges::find(senses, pilot.faction, &FactionSenses::faction);
+    if (side == senses.end())
+    {
+      const SensorCoverage& coverage = CoverageOf(pilot.faction);
+      side = senses.insert(senses.end(),
+                           {pilot.faction, sensedBy(coverage, events.fired, firedWhere), sensedBy(coverage, events.ended, endedWhere),
+                            sensedBy(coverage, events.collisions, collidedWhere), sensedBy(coverage, events.destroyed, destroyedWhere),
+                            sensedBy(coverage, events.arrived, arrivedWhere)});
+    }
+    const std::span<const Neuron::WorldVector> lostObservers =
+      pilot.shipId == 0 ? std::span(&pilot.lostWorld, 1) : std::span<const Neuron::WorldVector>();
+    const auto pass = [lostObservers](const auto& _events, const std::vector<bool>& _sensedBySide, auto& _into, auto _where)
+    {
+      for (std::size_t index = 0; index < _events.size(); ++index)
+      {
+        if (_sensedBySide[index] || InSensorRange(_where(_events[index]), lostObservers, SENSOR_RANGE_TILES))
+        {
+          _into.push_back(_events[index]);
+        }
+      }
+    };
+    pass(events.fired, side->fired, pilot.events.fired, firedWhere);
+    pass(events.ended, side->ended, pilot.events.ended, endedWhere);
+    pass(events.collisions, side->collisions, pilot.events.collisions, collidedWhere);
+    pass(events.destroyed, side->destroyed, pilot.events.destroyed, destroyedWhere);
+    pass(events.arrived, side->arrived, pilot.events.arrived, arrivedWhere);
   }
   m_events = {};
 }
 
 void FlightServer::SendSnapshots()
 {
+  RefreshCoverage();
   std::vector<SensorContact> contacts;
   contacts.reserve(m_ships.size());
   for (const Ship& ship : m_ships)
@@ -503,9 +657,37 @@ void FlightServer::SendSnapshots()
     contacts.push_back({ship.id, ship.flight.PositionWorld()});
   }
 
+  // What a ship looks like to anyone who senses it, as it is sent, worked out once for the tick.
+  std::vector<EncodedShip> records;
+  records.reserve(m_ships.size());
+  for (const Ship& ship : m_ships)
+  {
+    SensedShip sensed;
+    sensed.id = ship.id;
+    sensed.faction = ship.combatant.faction;
+    sensed.shipClass = ship.shipClass;
+    sensed.hullPercent = ship.durability.HullPercent();
+    sensed.shieldPercent = ship.durability.ShieldPercent();
+    sensed.positionWorld = ship.flight.PositionWorld();
+    sensed.velocityTilesPerSecond = ship.flight.VelocityTilesPerSecond();
+    sensed.facing = ship.flight.Facing();
+    sensed.thrusting = ship.flight.IsThrusting();
+    records.push_back(EncodeShip(sensed));
+  }
+
+  // How near each ship is to each side's observers, worked out once for the side and not for each of its players.
+  std::vector<std::pair<Faction, std::vector<SensorReach>>> reachByFaction;
+  std::vector<EncodedShip> ships;
   for (Pilot& pilot : m_pilots)
   {
-    pilot.sensed = UpdateSensed(pilot.sensed, contacts, ObserversWorld(pilot));
+    auto side = std::ranges::find(reachByFaction, pilot.faction, &std::pair<Faction, std::vector<SensorReach>>::first);
+    if (side == reachByFaction.end())
+    {
+      side = reachByFaction.insert(reachByFaction.end(), {pilot.faction, ReachOfContacts(CoverageOf(pilot.faction), contacts)});
+    }
+    const std::span<const Neuron::WorldVector> lostObservers =
+      pilot.shipId == 0 ? std::span(&pilot.lostWorld, 1) : std::span<const Neuron::WorldVector>();
+    pilot.sensed = UpdateSensed(pilot.sensed, contacts, side->second, lostObservers);
 
     WorldSnapshot snapshot;
     snapshot.tick = m_tick;
@@ -522,21 +704,16 @@ void FlightServer::SendSnapshots()
       // Nothing to fly: where it was lost, so the client's view can stay there.
       snapshot.ownShip.positionWorld = pilot.lostWorld;
     }
-    snapshot.ships.reserve(pilot.sensed.size());
+    // What the player senses is some of the ships, in their order, so one pass along them finds every record.
+    ships.clear();
+    std::size_t next = 0;
     for (const EntityId id : pilot.sensed)
     {
-      const Ship& ship = ShipWithId(id);
-      SensedShip sensed;
-      sensed.id = ship.id;
-      sensed.faction = ship.combatant.faction;
-      sensed.shipClass = ship.shipClass;
-      sensed.hullPercent = ship.durability.HullPercent();
-      sensed.shieldPercent = ship.durability.ShieldPercent();
-      sensed.positionWorld = ship.flight.PositionWorld();
-      sensed.velocityTilesPerSecond = ship.flight.VelocityTilesPerSecond();
-      sensed.facing = ship.flight.Facing();
-      sensed.thrusting = ship.flight.IsThrusting();
-      snapshot.ships.push_back(sensed);
+      while (m_ships[next].id != id)
+      {
+        ++next;
+      }
+      ships.push_back(records[next++]);
     }
     snapshot.shotsFired = std::move(pilot.events.fired);
     snapshot.shotsEnded = std::move(pilot.events.ended);
@@ -545,7 +722,7 @@ void FlightServer::SendSnapshots()
     snapshot.arrived = std::move(pilot.events.arrived);
     pilot.events = {};
     // A send that fails is a connection that closed this tick; the next tick removes its pilot.
-    static_cast<void>(m_connections.Send(pilot.connection, Encode(snapshot)));
+    static_cast<void>(m_connections.Send(pilot.connection, Encode(snapshot, ships)));
   }
 }
 

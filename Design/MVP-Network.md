@@ -1,6 +1,6 @@
 # MVP 3 — One sector, many pilots, over QUIC
 
-**Status: drafted 2026-12-13 from the owner's answers (§0). Steps 1, 4 and 5 are built: the measurement run ([ADR-016](ADR/ADR-016-measurement-run.md)), the safe zone ([ADR-017](ADR/ADR-017-safe-zone.md)) and faction colours ([ADR-018](ADR/ADR-018-faction-colors.md)). Steps 2 (MsQuic) and 3 (scale fixes) are not yet. The build is planned in five steps (§8), each merged on its own.**
+**Status: drafted 2026-12-13 from the owner's answers (§0). Steps 1, 3, 4 and 5 are built: the measurement run ([ADR-016](ADR/ADR-016-measurement-run.md)), the scale fixes ([ADR-020](ADR/ADR-020-sensor-and-ram-grid.md)), the safe zone ([ADR-017](ADR/ADR-017-safe-zone.md)) and faction colours ([ADR-018](ADR/ADR-018-faction-colors.md)). Step 2 (MsQuic) is not yet. The build is planned in five steps (§8), each merged on its own.**
 
 The third playable build. MVP 2 made the sector a shared sky, but it was tested only with one pilot over an in-memory link. This slice puts load and a real network stack under that sky. **The server still runs inside the executable and the owner plays with one client.** But the client reaches the server through **MsQuic on localhost**, and a separate headless run fills the sector with **simulated players**, so what one server can carry is **measured** rather than assumed. The play build gains the two settled rules that a crowd needs: **a safe zone round the Starbase with open PvP everywhere else**, and **factions drawn in their own colours**.
 
@@ -164,7 +164,9 @@ The outline, the orange stripe and the blue engine glow are on other colours and
 
 ---
 
-## 6. Scale fixes — *proposed; what is fixed is decided by §2's figures*
+## 6. Scale fixes — *built; [ADR-020](ADR/ADR-020-sensor-and-ram-grid.md)*
+
+**Built as ADR-020 describes, with the server's bytes proven identical before and after (digests in the ADR): sensor coverage once per faction per tick, a grid for the sensors and the rams with the old pair order kept, each ship encoded once per snapshot, and a cheap reach test ahead of each shot's sweep. At 200 sessions the median tick fell 1.9 times (Clustered) and 2.7 times (Spread) and the p99 2.9 and 5.6 times. Bandwidth and who counts as an ally are untouched, and stay the owner's.** What follows is the plan as it was written; where the build differs, the ADR says so.
 
 This step exists because the arithmetic already says the current server will not reach "hundreds" when everyone is in one fight. It holds **only what the measurement confirms**, and its ADR quotes the figures before and after.
 
@@ -215,7 +217,7 @@ Each step is a PR of its own, merged before the next starts, with its ADR in the
 |---|---|---|
 | 1 | Simulated sessions and `--measure` over the loopback (§2). The first figures go into the ADR. *Built.* | It measures the current server before anything is changed, which is the baseline §6 needs. |
 | 2 | MsQuic on localhost (§3), the play build and `--measure` both | The biggest unknown: this Linux container can't run Schannel QUIC, so CI on Windows and the owner's machine are its first real runs. Starting it early leaves time if the certificate fallback is needed. |
-| 3 | Scale fixes (§6), measured before and after over both transports | It needs step 1's baseline and step 2's stack cost. |
+| 3 | Scale fixes (§6), measured before and after over both transports. *Built over loopback ([ADR-020](ADR/ADR-020-sensor-and-ram-grid.md)); the QUIC column waits for step 2.* | It needs step 1's baseline and step 2's stack cost. |
 | 4 | The safe zone, the moved start point and drone routes (§4). *Built.* | Server rules only. Independent of 2 and 3. |
 | 5 | Faction colours (§5). *Built.* | Renderer only. Independent of all of the above. |
 

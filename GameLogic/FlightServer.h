@@ -10,6 +10,7 @@
 #include "LaserShots.h"
 #include "OrderPilot.h"
 #include "SafeZones.h"
+#include "SensorRange.h"
 #include "ShipFlight.h"
 #include "StationField.h"
 #include "Transport.h"
@@ -91,6 +92,13 @@ private:
     std::uint32_t returnTick = 0; // while destroyed, the tick it comes back on
   };
 
+  /// What the ships of one faction reach.
+  struct FactionCoverage
+  {
+    Faction faction = PLAYER_FACTION;
+    SensorCoverage coverage;
+  };
+
   struct Pilot
   {
     Neuron::ConnectionId connection;
@@ -130,9 +138,10 @@ private:
   /// A drone's choice of order for this tick: attack a player who came near, or give up on one who got away or who has
   /// entered a safe zone.
   void ChooseOrder(Drone& _drone);
-  /// Where _pilot's side senses from: every ship of its faction, and the place the pilot's own ship was lost while it is
-  /// away.
-  [[nodiscard]] std::vector<Neuron::WorldVector> ObserversWorld(const Pilot& _pilot) const;
+  /// What every faction's ships reach, from where they stand now, built the first time it is asked in a tick.
+  void RefreshCoverage();
+  /// What _faction's ships reach: the same for every pilot of the side. Nothing for a faction with no ship.
+  [[nodiscard]] const SensorCoverage& CoverageOf(Faction _faction) const noexcept;
   void PassOn();
   void SendSnapshots();
 
@@ -144,6 +153,8 @@ private:
   LaserShots m_shots;
   SectorEvents m_events; // this tick's, and any from between ticks (a player joining)
   SafeZones m_safeZones;
+  std::vector<FactionCoverage> m_coverage; // valid while !m_coverageStale
+  bool m_coverageStale = true;
   ZoneKind m_zone = ZoneKind::PvP;
   int m_snapshotIntervalTicks = SNAPSHOT_INTERVAL_TICKS;
   std::uint32_t m_tick = 0;

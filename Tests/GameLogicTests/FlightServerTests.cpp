@@ -775,6 +775,31 @@ public:
     Assert::IsTrue(Sensed(nudged.back(), collision.secondId)->shieldPercent >= shieldBefore);
   }
 
+  TEST_METHOD(APushThatMovesAShipIntoAThirdIsResolvedInTheSameTick)
+  {
+    // A and B overlap and are pushed apart, which carries B into C, which did not overlap B where B arrived. The pairs are
+    // taken in order, each on where its ships stand then, so B and C are pushed apart in the same tick.
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones());
+    const float side = 2.0f * Game::SHIP_HALF_EXTENT_TILES;
+    // Placed so that the grid, whose cells are one ship wide, has C two cells from B's neighborhood: only knowing that B moved
+    // finds the pair.
+    const Neuron::WorldVector aWorld{-101.135f, 24.0f};
+    TestPilot a(server, aWorld);
+    TestPilot b(server, {aWorld.x + 0.3f, aWorld.y});
+    TestPilot c(server, {aWorld.x + 0.3f + side + 0.05f, aWorld.y});
+    server.Tick();
+
+    // A and B overlap by side - 0.3 = 0.5 and are pushed 0.25 each, and a margin.
+    constexpr float MARGIN = 1.0e-3f;
+    const float bAfterAB = aWorld.x + 0.3f + 0.25f + MARGIN;
+    // B's right edge is then 0.201 past C's left, and the two are pushed half that apiece.
+    const float overlapBC = bAfterAB + Game::SHIP_HALF_EXTENT_TILES - (aWorld.x + 0.3f + side + 0.05f - Game::SHIP_HALF_EXTENT_TILES);
+    const float push = overlapBC / 2.0f + MARGIN;
+    Assert::AreEqual(aWorld.x - 0.25f - MARGIN, a.Latest().ownShip.positionWorld.x, 1.0e-4f);
+    Assert::AreEqual(bAfterAB - push, b.Latest().ownShip.positionWorld.x, 1.0e-4f);
+    Assert::AreEqual(aWorld.x + 0.3f + side + 0.05f + push, c.Latest().ownShip.positionWorld.x, 1.0e-4f);
+  }
+
   TEST_METHOD(ASectorIsPvPWithTheStarbasesSafeZoneByDefault)
   {
     // The player arrives inside the zone beside the Starbase, where a drone ahead of them neither fires nor is fired on.

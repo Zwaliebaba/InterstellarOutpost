@@ -108,6 +108,7 @@
     <ClCompile Include="OrderPilotTests.cpp" />
     <ClCompile Include="SafeZonesTests.cpp" />
     <ClCompile Include="SensorRangeTests.cpp" />
+    <ClCompile Include="SpatialGridTests.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>

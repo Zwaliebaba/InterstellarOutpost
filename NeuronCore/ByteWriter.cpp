@@ -28,4 +28,14 @@ void ByteWriter::WriteBool(bool _value)
   WriteUint8(_value ? 1u : 0u);
 }
 
+void ByteWriter::WriteBytes(std::span<const std::byte> _bytes)
+{
+  m_bytes.insert(m_bytes.end(), _bytes.begin(), _bytes.end());
+}
+
+void ByteWriter::Reserve(std::size_t _totalBytes)
+{
+  m_bytes.reserve(_totalBytes);
+}
+
 } // namespace Neuron

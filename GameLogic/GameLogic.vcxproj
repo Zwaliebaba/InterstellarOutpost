@@ -86,6 +86,7 @@
     <ClInclude Include="OrderPilot.h" />
     <ClInclude Include="SafeZones.h" />
     <ClInclude Include="SensorRange.h" />
+    <ClInclude Include="SpatialGrid.h" />
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
@@ -96,6 +97,7 @@
     <ClCompile Include="OrderPilot.cpp" />
     <ClCompile Include="SafeZones.cpp" />
     <ClCompile Include="SensorRange.cpp" />
+    <ClCompile Include="SpatialGrid.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>

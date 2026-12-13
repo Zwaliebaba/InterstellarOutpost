@@ -75,6 +75,19 @@ public:
     Assert::IsFalse(reader.IsComplete());
   }
 
+  TEST_METHOD(WrittenBytesAreAppendedAsTheyAre)
+  {
+    Neuron::ByteWriter inner;
+    inner.WriteUint32(0x01020304u);
+    Neuron::ByteWriter writer;
+    writer.Reserve(16);
+    writer.WriteUint8(9);
+    writer.WriteBytes(inner.Bytes());
+    writer.WriteUint8(7);
+    const std::vector<std::byte> expected = {std::byte{9}, std::byte{4}, std::byte{3}, std::byte{2}, std::byte{1}, std::byte{7}};
+    Assert::IsTrue(expected == writer.Bytes());
+  }
+
   TEST_METHOD(ABoolIsZeroOrOne)
   {
     const std::array<std::byte, 1> bytes{std::byte{2}};

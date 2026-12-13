@@ -167,6 +167,29 @@ public:
     Assert::AreEqual(0u, received.tick);
   }
 
+  TEST_METHOD(ShipsEncodedOnceMakeTheSameMessage)
+  {
+    // A server encodes each ship once and sends it to every player who senses it; the message is the bytes Encode writes.
+    const Game::WorldSnapshot snapshot = FullSnapshot();
+    Assert::IsFalse(snapshot.ships.empty());
+    std::vector<Game::EncodedShip> encoded;
+    encoded.reserve(snapshot.ships.size());
+    for (const Game::SensedShip& ship : snapshot.ships)
+    {
+      encoded.push_back(Game::EncodeShip(ship));
+    }
+    Game::WorldSnapshot shipless = snapshot;
+    shipless.ships.clear(); // not read when the ships come encoded
+    Assert::IsTrue(Game::Encode(snapshot) == Game::Encode(shipless, encoded));
+    // And a ship is the size the decoder expects, to the byte.
+    Assert::AreEqual(std::size_t{26}, Game::SENSED_SHIP_BYTES);
+    Game::WorldSnapshot one;
+    one.ships.push_back(snapshot.ships[0]);
+    const std::vector<std::byte> message = Game::Encode(one);
+    const Game::EncodedShip ship = Game::EncodeShip(snapshot.ships[0]);
+    Assert::IsTrue(std::equal(ship.begin(), ship.end(), message.end() - static_cast<std::ptrdiff_t>(Game::SENSED_SHIP_BYTES) - 20));
+  }
+
   TEST_METHOD(EveryRecordHasTheSizeTheDecoderExpects)
   {
     // Each record added to an empty snapshot grows it by exactly its stated size: 26, 25, 21, 22, 24 and 16 bytes.
