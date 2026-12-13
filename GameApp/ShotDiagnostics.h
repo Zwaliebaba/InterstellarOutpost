@@ -122,7 +122,7 @@ public:
   /// Reads _snapshot's shots: one fired by a ship in _ownShipIds, or by its ownShipId, is counted and followed, and when it
   /// ends, its reason is counted and a marker starts at _nowMs where it ended. A shot fired before the diagnostics were turned
   /// on is not counted, nor is its end; one whose end the snapshots never carry is forgotten once it would have expired.
-  void Record(const WorldSnapshot& _snapshot, std::span<const EntityId> _ownShipIds, std::uint64_t _nowMs);
+  void Record(const SectorSnapshot& _snapshot, std::span<const EntityId> _ownShipIds, std::uint64_t _nowMs);
 
   [[nodiscard]] const ShotCounts& Counts() const noexcept
   {

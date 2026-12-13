@@ -85,9 +85,9 @@ constexpr Game::EntityId DRONE = 40;
   return cells;
 }
 
-[[nodiscard]] Game::WorldSnapshot Snapshot(std::uint32_t _tick)
+[[nodiscard]] Game::SectorSnapshot Snapshot(std::uint32_t _tick)
 {
-  Game::WorldSnapshot snapshot;
+  Game::SectorSnapshot snapshot;
   snapshot.tick = _tick;
   snapshot.ownShipId = OWN_SHIP;
   return snapshot;
@@ -236,12 +236,12 @@ public:
     diagnostics.Toggle();
     Assert::IsTrue(diagnostics.Shown());
     const std::vector<Game::EntityId> ownShipIds = {EARLIER_OWN_SHIP, OWN_SHIP};
-    Game::WorldSnapshot first = Snapshot(100);
+    Game::SectorSnapshot first = Snapshot(100);
     first.shotsFired = {Fired(1, OWN_SHIP, 98),         Fired(2, OWN_SHIP, 99),  Fired(3, DRONE, 99),
                         Fired(4, EARLIER_OWN_SHIP, 97), Fired(5, OWN_SHIP, 100), Fired(6, OWN_SHIP, 100)};
     first.shotsEnded = {Ended(1, Game::ShotEndReason::Hull, {1.0f, 2.0f}), Ended(3, Game::ShotEndReason::Hull, {5.0f, 5.0f})};
     diagnostics.Record(first, ownShipIds, 1000);
-    Game::WorldSnapshot second = Snapshot(103);
+    Game::SectorSnapshot second = Snapshot(103);
     second.shotsEnded = {Ended(2, Game::ShotEndReason::Shield, {}), Ended(4, Game::ShotEndReason::Rock, {}),
                          Ended(5, Game::ShotEndReason::Station, {}), Ended(6, Game::ShotEndReason::Expired, {}),
                          Ended(1, Game::ShotEndReason::Hull, {})}; // an end already counted is not counted again
@@ -265,7 +265,7 @@ public:
   TEST_METHOD(NothingIsRecordedWhileOffAndTurningOnStartsFromNothing)
   {
     Game::ShotDiagnostics diagnostics;
-    Game::WorldSnapshot snapshot = Snapshot(100);
+    Game::SectorSnapshot snapshot = Snapshot(100);
     snapshot.shotsFired = {Fired(1, OWN_SHIP, 100), Fired(2, OWN_SHIP, 100)};
     diagnostics.Record(snapshot, {}, 0);
     Assert::AreEqual(0u, diagnostics.Counts().fired);
@@ -289,15 +289,15 @@ public:
   {
     Game::ShotDiagnostics diagnostics;
     diagnostics.Toggle();
-    Game::WorldSnapshot fired = Snapshot(100);
+    Game::SectorSnapshot fired = Snapshot(100);
     fired.shotsFired = {Fired(1, OWN_SHIP, 100), Fired(2, OWN_SHIP, 100)};
     diagnostics.Record(fired, {}, 0);
     // The latest a shot fired on tick 100 can end is LASER_LIFETIME_TICKS later, plus one: until then it is followed.
     const auto lastTick = static_cast<std::uint32_t>(100 + Game::LASER_LIFETIME_TICKS + 1);
-    Game::WorldSnapshot onTime = Snapshot(lastTick);
+    Game::SectorSnapshot onTime = Snapshot(lastTick);
     onTime.shotsEnded = {Ended(1, Game::ShotEndReason::Expired, {})};
     diagnostics.Record(onTime, {}, 0);
-    Game::WorldSnapshot late = Snapshot(lastTick + 1);
+    Game::SectorSnapshot late = Snapshot(lastTick + 1);
     diagnostics.Record(late, {}, 0);
     late.shotsEnded = {Ended(2, Game::ShotEndReason::Hull, {})};
     diagnostics.Record(late, {}, 0);
@@ -309,7 +309,7 @@ public:
   {
     Game::ShotDiagnostics diagnostics;
     diagnostics.Toggle();
-    Game::WorldSnapshot snapshot = Snapshot(100);
+    Game::SectorSnapshot snapshot = Snapshot(100);
     snapshot.shotsFired = {Fired(1, OWN_SHIP, 100), Fired(2, OWN_SHIP, 100)};
     snapshot.shotsEnded = {Ended(1, Game::ShotEndReason::Rock, {20.0f, 30.0f})};
     diagnostics.Record(snapshot, {}, 1000);
@@ -355,7 +355,7 @@ public:
 
     diagnostics.Toggle();
     diagnostics.SetServerHitboxes(hitboxes);
-    Game::WorldSnapshot snapshot = Snapshot(100);
+    Game::SectorSnapshot snapshot = Snapshot(100);
     snapshot.shotsFired = {Fired(1, OWN_SHIP, 100)};
     snapshot.shotsEnded = {Ended(1, Game::ShotEndReason::Station, {20.0f, 30.0f})};
     diagnostics.Record(snapshot, {}, 0);
@@ -384,7 +384,7 @@ public:
     Game::ServerHitboxes hitboxes;
     hitboxes.rocks.assign(200, {{20.0f, 30.0f}, 3.0f}); // far more outline than the limit allows
     diagnostics.SetServerHitboxes(std::move(hitboxes));
-    Game::WorldSnapshot snapshot = Snapshot(100);
+    Game::SectorSnapshot snapshot = Snapshot(100);
     snapshot.shotsFired = {Fired(1, OWN_SHIP, 100)};
     snapshot.shotsEnded = {Ended(1, Game::ShotEndReason::Expired, {20.0f, 30.0f})};
     diagnostics.Record(snapshot, {}, 0);

@@ -13,7 +13,7 @@
 #include "SafeZones.h"
 #include "ShipFlight.h"
 #include "StationField.h"
-#include "WorldRecord.h"
+#include "UniverseRecord.h"
 
 #include <algorithm>
 #include <array>
@@ -49,9 +49,9 @@ struct MiningPilot
 {
   std::unique_ptr<Neuron::LoopbackTransport> transport;
   Game::PlayerId playerId;
-  Game::WorldSnapshot latest;
+  Game::SectorSnapshot latest;
   std::vector<std::uint32_t> stockpiles; // every Stockpile message's ore, in order
-  std::vector<Game::WorldSnapshot> snapshots;
+  std::vector<Game::SectorSnapshot> snapshots;
 
   MiningPilot(Game::FlightServer& _server, Game::PlayerId _playerId, Neuron::WorldVector _arrivalWorld = Game::SHIP_START_WORLD,
               Game::Faction _faction = Game::PLAYER_FACTION)
@@ -108,14 +108,14 @@ constexpr Neuron::WorldVector ROCK_WORLD{46.0f, -3.0f};
 /// The record the server keeps of _playerId's Miner _minerIndex, connected or not.
 [[nodiscard]] Game::MinerRecord KeptMiner(const Game::FlightServer& _server, const Game::PlayerId& _playerId, std::size_t _minerIndex)
 {
-  const Game::WorldRecord world = _server.Capture();
-  const auto player = std::ranges::find(world.players, _playerId, &Game::PlayerRecord::id);
-  Assert::IsTrue(player != world.players.end());
+  const Game::UniverseRecord universe = _server.Capture();
+  const auto player = std::ranges::find(universe.players, _playerId, &Game::PlayerRecord::id);
+  Assert::IsTrue(player != universe.players.end());
   return player->miners[_minerIndex];
 }
 
 /// The ship with _id in _snapshot, if the player's sensors reach it.
-[[nodiscard]] const Game::SensedShip* SensedShip(const Game::WorldSnapshot& _snapshot, Game::EntityId _id)
+[[nodiscard]] const Game::SensedShip* SensedShip(const Game::SectorSnapshot& _snapshot, Game::EntityId _id)
 {
   const auto ship = std::ranges::find(_snapshot.ships, _id, &Game::SensedShip::id);
   return ship != _snapshot.ships.end() ? &*ship : nullptr;
@@ -461,7 +461,7 @@ public:
       const Game::MinerRecord kept = KeptMiner(server, pilot.playerId, index);
       Assert::AreEqual(0, kept.cargoOre);
     }
-    for (const Game::WorldSnapshot& snapshot : pilot.snapshots)
+    for (const Game::SectorSnapshot& snapshot : pilot.snapshots)
     {
       Assert::IsTrue(snapshot.collisions.empty());
     }
@@ -483,7 +483,7 @@ public:
         Assert::AreEqual(Game::MinerDockWorld(index).x, kept.ship.flight.positionWorld.x);
         Assert::AreEqual(Game::MinerDockWorld(index).y, kept.ship.flight.positionWorld.y);
       }
-      for (const Game::WorldSnapshot& snapshot : pilot->snapshots)
+      for (const Game::SectorSnapshot& snapshot : pilot->snapshots)
       {
         Assert::IsTrue(snapshot.collisions.empty());
       }
@@ -582,7 +582,7 @@ public:
       rival.Drain();
     }
     bool fired = false;
-    for (const Game::WorldSnapshot& snapshot : rival.snapshots)
+    for (const Game::SectorSnapshot& snapshot : rival.snapshots)
     {
       fired = fired || !snapshot.shotsFired.empty();
     }
@@ -613,30 +613,30 @@ public:
     const Game::MinerRecord struck = KeptMiner(server, pilot.playerId, 0);
     Assert::IsTrue(struck.ship.shield < Game::MINER_SHIELD);
     Assert::IsTrue(std::ranges::any_of(
-      pilot.snapshots, [&](const Game::WorldSnapshot& _snapshot)
+      pilot.snapshots, [&](const Game::SectorSnapshot& _snapshot)
       { return std::ranges::any_of(_snapshot.shotsFired, [&](const Game::ShotFired& _shot) { return _shot.shooterId == droneId; }); }));
   }
 
   TEST_METHOD(ADestroyedMinerLosesItsCargoAndComesBackDockedWithItsOrder)
   {
-    // A kept world: the first Miner is cutting rock 1 with 10 ore aboard, a drone's patrol 8 tiles behind it, and the
+    // A kept universe: the first Miner is cutting rock 1 with 10 ore aboard, a drone's patrol 8 tiles behind it, and the
     // player's Frigate far away.
     const Game::PlayerId playerId = MiningPlayerId(19);
     const Neuron::WorldVector minerWorld{ROCK_WORLD.x, ROCK_WORLD.y + Game::ROCK_RADIUS_LARGE_TILES + 1.0f};
     const std::array<Neuron::WorldVector, 2> patrolWorld = {{{minerWorld.x, minerWorld.y + 8.0f}, {minerWorld.x, minerWorld.y + 9.0f}}};
-    Game::WorldRecord world;
-    world.tick = 100;
-    Game::PlayerRecord& player = world.players.emplace_back();
+    Game::UniverseRecord universe;
+    universe.tick = 100;
+    Game::PlayerRecord& player = universe.players.emplace_back();
     player.id = playerId;
     player.arrivalWorld = {-40.0f, -40.0f};
     player.frigate = WholeFrigateAt(player.arrivalWorld);
     player.miners[0] = {WholeMinerAt(minerWorld, Neuron::Direction::D33), 10, Game::MinerPhase::Mining, 1};
     player.miners[1] = {WholeMinerAt(Game::MinerDockWorld(1), Game::SHIP_START_FACING), 0, Game::MinerPhase::Docked, 0};
-    world.belt = BeltOf({RockAt(1, Game::ROCK_ORE_LARGE, world.tick, ROCK_WORLD)});
+    universe.belt = BeltOf({RockAt(1, Game::ROCK_ORE_LARGE, universe.tick, ROCK_WORLD)});
 
     Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones());
     static_cast<void>(server.AddDrone(patrolWorld));
-    server.Restore(world);
+    server.Restore(universe);
     MiningPilot pilot(server, playerId);
     server.Tick();
     pilot.Drain();
@@ -745,7 +745,7 @@ public:
   TEST_METHOD(ARestoredServerCarriesOnWithAMinersCycle)
   {
     const Game::PlayerId playerId = MiningPlayerId(21);
-    Game::WorldRecord world;
+    Game::UniverseRecord universe;
     {
       Game::FlightServer server(1);
       server.Belt().Restore(BeltOf({RockAt(1, Game::ROCK_ORE_LARGE, 0, ROCK_WORLD)}));
@@ -759,15 +759,15 @@ public:
                   return server.StockpileOre(playerId) == static_cast<std::uint32_t>(Game::MINER_CAPACITY) &&
                          KeptMiner(server, playerId, 0).cargoOre >= 10;
                 });
-      world = server.Capture();
+      universe = server.Capture();
     }
-    const auto keptPlayer = std::ranges::find(world.players, playerId, &Game::PlayerRecord::id);
-    Assert::IsTrue(keptPlayer != world.players.end());
+    const auto keptPlayer = std::ranges::find(universe.players, playerId, &Game::PlayerRecord::id);
+    Assert::IsTrue(keptPlayer != universe.players.end());
     Assert::AreEqual(static_cast<std::uint32_t>(Game::MINER_CAPACITY), keptPlayer->stockpileOre);
     const Game::MinerRecord kept = keptPlayer->miners[0];
 
     Game::FlightServer restored(1);
-    restored.Restore(world);
+    restored.Restore(universe);
     Assert::AreEqual(static_cast<std::uint32_t>(Game::MINER_CAPACITY), restored.StockpileOre(playerId)); // before the Hello
     MiningPilot pilot(restored, playerId);
     restored.Tick();
@@ -958,7 +958,7 @@ public:
     }
     for (MiningPilot* pilot : {&first, &second})
     {
-      for (const Game::WorldSnapshot& snapshot : pilot->snapshots)
+      for (const Game::SectorSnapshot& snapshot : pilot->snapshots)
       {
         Assert::IsTrue(snapshot.collisions.empty());
         Assert::IsTrue(snapshot.destroyed.empty());
@@ -1010,7 +1010,7 @@ public:
       Assert::IsTrue(server.OrderMiner(pilot.playerId, minerId, Game::MineOrder{1}));
     }
     TickTimes(server, pilot, 40 * Game::TICKS_PER_SECOND);
-    for (const Game::WorldSnapshot& snapshot : pilot.snapshots)
+    for (const Game::SectorSnapshot& snapshot : pilot.snapshots)
     {
       Assert::IsTrue(snapshot.collisions.empty());
     }
@@ -1066,7 +1066,7 @@ public:
     Assert::IsTrue(InPhase(server, mine, 0, Game::MinerPhase::ToRock));
     Assert::IsTrue(InPhase(server, mine, 1, Game::MinerPhase::Docked));
 
-    const auto idsOf = [](const Game::WorldSnapshot& _snapshot)
+    const auto idsOf = [](const Game::SectorSnapshot& _snapshot)
     {
       std::vector<Game::EntityId> ids;
       ids.reserve(_snapshot.ships.size());

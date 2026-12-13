@@ -22,9 +22,9 @@ Game::SensedShip Ship(Game::EntityId _id, Neuron::WorldVector _positionWorld, Ne
   return ship;
 }
 
-Game::WorldSnapshot Snapshot(std::uint32_t _tick, std::vector<Game::SensedShip> _ships)
+Game::SectorSnapshot Snapshot(std::uint32_t _tick, std::vector<Game::SensedShip> _ships)
 {
-  Game::WorldSnapshot snapshot;
+  Game::SectorSnapshot snapshot;
   snapshot.tick = _tick;
   snapshot.ownShipId = 1;
   snapshot.ships = std::move(_ships);
@@ -82,12 +82,12 @@ public:
   TEST_METHOD(EventsAreHandedOutOnceWhenTheClockReachesThem)
   {
     Game::SnapshotTimeline timeline;
-    Game::WorldSnapshot first = Snapshot(3, {});
+    Game::SectorSnapshot first = Snapshot(3, {});
     first.shotsFired.push_back({2, 10, 5, 0, {}, Neuron::Direction::D1});
     first.shotsFired.push_back({3, 11, 5, 0, {}, Neuron::Direction::D1});
     first.destroyed.push_back({3, 5, {}, {}});
     timeline.Add(first);
-    Game::WorldSnapshot second = Snapshot(6, {});
+    Game::SectorSnapshot second = Snapshot(6, {});
     second.shotsEnded.push_back({5, 10, {}, Game::ShotEndReason::Station, 0});
     timeline.Add(second);
 

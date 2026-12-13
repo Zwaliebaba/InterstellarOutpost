@@ -98,7 +98,7 @@ Checks: >
 # renderer. clang-tidy 22 introduced it; it was the first run against MSVC that found it.
 #
 # `-bugprone-random-generator-seed` is off because AGENTS.md R16 REQUIRES what it forbids:
-# randomness from a pinned generator with a recorded seed. A procedural starfield, or a world the
+# randomness from a pinned generator with a recorded seed. A procedural starfield, or a sector the
 # client and the server must generate identically, is seeded with a constant on purpose. The
 # defect the check looks for, a seed nobody chose, is ruled out by R16 rather than by a linter.
 #

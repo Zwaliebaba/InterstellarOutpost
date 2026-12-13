@@ -15,7 +15,7 @@ And the step had to decide how thousands are set apart, where the panel sits and
 
 ### Each Miner's slot is in every snapshot
 
-**`MinerSlot{shipId, respawnTicks}`**, 6 bytes, is a record of its own, and **`WorldSnapshot::minerSlots`** carries one for each of the player's `MINERS_PER_PLAYER` Miners, in berth order, in every snapshot: the count (`u32`) and the records, after the rocks that are gone.
+**`MinerSlot{shipId, respawnTicks}`**, 6 bytes, is a record of its own, and **`SectorSnapshot::minerSlots`** carries one for each of the player's `MINERS_PER_PLAYER` Miners, in berth order, in every snapshot: the count (`u32`) and the records, after the rocks that are gone.
 
 - `shipId` is the Miner's entity id, or **0 while it is destroyed**; `respawnTicks` is then how many ticks from the snapshot's tick until it is back at its berth, and 0 otherwise. A slot with both set, or a countdown past `MINER_RESPAWN_TICKS` (900, which fits the `u16`), or more slots than `MINERS_PER_PLAYER`, fails to decode.
 - **In the snapshot rather than a message of its own**: the rows keep the berths' order across a respawn, which gives the Miner a new entity id, and a destroyed Miner's row comes and goes with the snapshot that stops sensing it, with no second message to fall out of step with. A message kind would also have been one more beside step 4's `OrderRequest`, built at the same time.

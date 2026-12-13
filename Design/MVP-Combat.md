@@ -1,10 +1,10 @@
 # MVP 2 — Fight in a shared sky
 
-**Status: the owner settled the slice's open questions on 2026-12-12 (§0) and started the build the same day, in five steps. Step 1, entities and the world snapshot (§2), is built: [ADR-010](ADR/ADR-010-entities-and-world-snapshot.md), which records where it departs from §2. Step 2 is orders and the drones (§4), moved ahead of damage because damage needs an enemy to test it on; it is built: [ADR-011](ADR/ADR-011-orders-and-drones.md), which measures the leash from the patrol route. Step 3, damage (§3), is built: [ADR-012](ADR/ADR-012-damage-and-ramming.md), which makes the zone rule and rams precise. Step 4, prediction, the delayed timeline and the debug delay (§5, §6), is built: [ADR-013](ADR/ADR-013-prediction-and-delay.md). Step 5, the combat effects (§1, §3), is built: [ADR-014](ADR/ADR-014-combat-effects.md). What remains is §8's check on the owner's machine.**
+**Status: the owner settled the slice's open questions on 2026-12-12 (§0) and started the build the same day, in five steps. Step 1, entities and the sector snapshot (§2), is built: [ADR-010](ADR/ADR-010-entities-and-sector-snapshot.md), which records where it departs from §2. Step 2 is orders and the drones (§4), moved ahead of damage because damage needs an enemy to test it on; it is built: [ADR-011](ADR/ADR-011-orders-and-drones.md), which measures the leash from the patrol route. Step 3, damage (§3), is built: [ADR-012](ADR/ADR-012-damage-and-ramming.md), which makes the zone rule and rams precise. Step 4, prediction, the delayed timeline and the debug delay (§5, §6), is built: [ADR-013](ADR/ADR-013-prediction-and-delay.md). Step 5, the combat effects (§1, §3), is built: [ADR-014](ADR/ADR-014-combat-effects.md). What remains is §8's check on the owner's machine.**
 
 The second playable build: **the Frigate fights a handful of enemy ships that the server flies, takes damage, is destroyed and comes back.** It is the smallest slice that is both a game and a real test of the architecture the settled Play section asks for: a pilot who also commands, PvE and PvP by zone, a persistent universe, and hundreds of players on one server. It builds nothing that the destination would tear out:
 
-- **Every ship is an entity** with an id, and the client receives one world snapshot that the server filters per player, so hundreds of players is a matter of tuning the filter, not changing the protocol.
+- **Every ship is an entity** with an id, and the client receives one sector snapshot that the server filters per player, so hundreds of players is a matter of tuning the filter, not changing the protocol.
 - **Snapshots go out less often than the tick**, and the client draws other ships smoothed between them, so the client is ready for a network it doesn't have yet.
 - **The in-process transport can add delay and jitter**, so the smoothing and the client's prediction of its own ship are tested before the network split, not discovered by it.
 - **Enemy ships are flown by orders** — move to, attack, follow — that become ship commands, the same commands a player sends. Fleet command later is "let the player give those orders", not a second game.
@@ -39,13 +39,13 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 ---
 
-## 2. Entities and the world snapshot — *built; [ADR-010](ADR/ADR-010-entities-and-world-snapshot.md)*
+## 2. Entities and the sector snapshot — *built; [ADR-010](ADR/ADR-010-entities-and-sector-snapshot.md)*
 
 **Entities.** Every ship on the server is an entity with an `EntityId` (`std::uint32_t`), allocated in order and never reused while the server runs. A ship has a **controller**: a connection (a player) or a set of orders (§4). A ship belongs to a **faction**, a small integer; this slice has two, the players' and the enemy's. The eight faction colours and their ramps stay open in `Design.md`; nothing here draws by faction yet.
 
 **Commands.** `ShipCommand` gains a `sequence` (`std::uint32_t`), counted up by the client once a tick. The server queues each connection's commands and applies **one per tick, in order**. If the queue is empty it repeats the last command; if more than `COMMAND_QUEUE_LIMIT` are waiting, it drops the oldest. Each player's snapshot says which sequence was the last applied, which is what the client's prediction needs (§5).
 
-**The world snapshot** replaces `ShipSnapshot` and `ShotSnapshot` with one message kind, sent to each player every `SNAPSHOT_INTERVAL_TICKS`:
+**The sector snapshot** replaces `ShipSnapshot` and `ShotSnapshot` with one message kind, sent to each player every `SNAPSHOT_INTERVAL_TICKS`:
 
 | Part | Contents |
 |---|---|
@@ -161,7 +161,7 @@ A `DelayedTransport` in `NeuronCore` wraps any `Transport` and holds each messag
 | Library | New or changed |
 |---|---|
 | `NeuronCore` | `DelayedTransport`. |
-| `GameCommon` | The protocol (`ShipCommand.sequence`, the world snapshot and its events); `EntityId`; `CombatTuning.h` beside `FlightTuning.h`; `ShipFlight` gains a way to set its whole state, for reconciliation. |
+| `GameCommon` | The protocol (`ShipCommand.sequence`, the sector snapshot and its events); `EntityId`; `CombatTuning.h` beside `FlightTuning.h`; `ShipFlight` gains a way to set its whole state, for reconciliation. |
 | `GameLogic` | `FlightServer` grows into the sector's simulation: entities, controllers, command queues, damage, respawn, sensor filtering and snapshots. `LaserShots` sweeps against ships too. New: `OrderPilot`, `CanDamage`, ram resolution, the drones' patrols. |
 | `GameApp` | `FlightClient` keeps the unacknowledged commands; new `ShipPrediction` and `SnapshotTimeline`; `FlightScene` draws other ships, damage stages, shields, explosions, debris and arrivals. |
 | `InterstellarOutpost` | Wraps the loopback in `DelayedTransport`; the debug key for the delay. |

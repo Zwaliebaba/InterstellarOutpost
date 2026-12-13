@@ -25,7 +25,7 @@ template <typename Event> void Hand(std::vector<Event>& _pending, double _drawTi
 
 } // namespace
 
-void SnapshotTimeline::Add(const WorldSnapshot& _snapshot)
+void SnapshotTimeline::Add(const SectorSnapshot& _snapshot)
 {
   if (!m_frames.empty() && _snapshot.tick <= m_frames.back().tick)
   {

@@ -9,7 +9,7 @@
 namespace Game
 {
 
-/// Stands in for a human at the controls, for the measurement run. It sees what a player sees, the latest WorldSnapshot,
+/// Stands in for a human at the controls, for the measurement run. It sees what a player sees, the latest SectorSnapshot,
 /// and asks for what a player can ask for: a throttle step, a turn step and the trigger. It holds a throttle setting for a
 /// random 1 to 4 seconds, steers for a random point inside its area, and fires whenever another ship is within half a
 /// facing step of its nose and within the laser's range. Whenever it is outside its area it steers back in. Everything
@@ -22,7 +22,7 @@ public:
 
   /// The command for the next tick, from the latest snapshot. Its sequence is left at 0: the client numbers commands. While
   /// the snapshot says the pilot has no ship, the command is neutral.
-  [[nodiscard]] ShipCommand Next(const WorldSnapshot& _latest) noexcept;
+  [[nodiscard]] ShipCommand Next(const SectorSnapshot& _latest) noexcept;
 
 private:
   [[nodiscard]] std::uint64_t NextRandom() noexcept;

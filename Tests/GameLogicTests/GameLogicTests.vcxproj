@@ -112,8 +112,8 @@
     <ClCompile Include="SafeZonesTests.cpp" />
     <ClCompile Include="SensorRangeTests.cpp" />
     <ClCompile Include="SpatialGridTests.cpp" />
-    <ClCompile Include="WorldRecordTests.cpp" />
-    <ClCompile Include="WorldStoreTests.cpp" />
+    <ClCompile Include="UniverseRecordTests.cpp" />
+    <ClCompile Include="UniverseStoreTests.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>

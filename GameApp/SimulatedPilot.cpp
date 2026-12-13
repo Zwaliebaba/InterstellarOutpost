@@ -108,7 +108,7 @@ void SimulatedPilot::RenewThrottle() noexcept
   m_holdTicksLeft = HOLD_MIN_TICKS + static_cast<int>(NextRandom() % static_cast<std::uint64_t>(HOLD_MAX_TICKS - HOLD_MIN_TICKS + 1));
 }
 
-ShipCommand SimulatedPilot::Next(const WorldSnapshot& _latest) noexcept
+ShipCommand SimulatedPilot::Next(const SectorSnapshot& _latest) noexcept
 {
   ShipCommand command;
   if (_latest.ownShipId == 0)

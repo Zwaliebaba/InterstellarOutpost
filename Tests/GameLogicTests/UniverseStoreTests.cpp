@@ -1,7 +1,7 @@
 #include "pch.h"
 
-#include "WorldRecord.h"
-#include "WorldStore.h"
+#include "UniverseRecord.h"
+#include "UniverseStore.h"
 
 #include <chrono>
 #include <filesystem>
@@ -24,7 +24,7 @@ class TemporaryFolder
 public:
   TemporaryFolder()
     : m_path(std::filesystem::temp_directory_path() /
-             ("WorldStoreTests-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())))
+             ("UniverseStoreTests-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())))
   {
     std::filesystem::create_directories(m_path);
   }
@@ -58,42 +58,42 @@ private:
   std::filesystem::path m_path;
 };
 
-/// A small world, so a test can tell one save from another by its tick.
-[[nodiscard]] std::vector<std::byte> WorldAtTick(std::uint32_t _tick)
+/// A small universe, so a test can tell one save from another by its tick.
+[[nodiscard]] std::vector<std::byte> UniverseAtTick(std::uint32_t _tick)
 {
-  Game::WorldRecord world;
-  world.tick = _tick;
-  world.drones.resize(2);
-  world.drones[1].ship.hull = 12.0f;
-  return Game::EncodeWorld(world);
+  Game::UniverseRecord universe;
+  universe.tick = _tick;
+  universe.drones.resize(2);
+  universe.drones[1].ship.hull = 12.0f;
+  return Game::EncodeUniverse(universe);
 }
 
 /// What any store must do: empty before the first save, then the last save, whole.
-void AssertBehavesAsAStore(Game::WorldStore& _store)
+void AssertBehavesAsAStore(Game::UniverseStore& _store)
 {
   std::vector<std::byte> bytes{std::byte{1}};
   std::string error;
-  Assert::IsTrue(_store.Load(bytes, error) == Game::WorldLoadOutcome::Empty);
+  Assert::IsTrue(_store.Load(bytes, error) == Game::UniverseLoadOutcome::Empty);
   Assert::IsTrue(bytes.empty());
 
-  Assert::IsTrue(_store.Save(WorldAtTick(10), error));
-  Assert::IsTrue(_store.Save(WorldAtTick(20), error));
-  Assert::IsTrue(_store.Load(bytes, error) == Game::WorldLoadOutcome::Loaded);
-  Assert::IsTrue(bytes == WorldAtTick(20));
-  Game::WorldRecord world;
-  Assert::IsTrue(Game::DecodeWorld(bytes, world, error));
-  Assert::AreEqual(20u, world.tick);
-  Assert::AreEqual(12.0f, world.drones[1].ship.hull);
+  Assert::IsTrue(_store.Save(UniverseAtTick(10), error));
+  Assert::IsTrue(_store.Save(UniverseAtTick(20), error));
+  Assert::IsTrue(_store.Load(bytes, error) == Game::UniverseLoadOutcome::Loaded);
+  Assert::IsTrue(bytes == UniverseAtTick(20));
+  Game::UniverseRecord universe;
+  Assert::IsTrue(Game::DecodeUniverse(bytes, universe, error));
+  Assert::AreEqual(20u, universe.tick);
+  Assert::AreEqual(12.0f, universe.drones[1].ship.hull);
 }
 
 } // namespace
 
-TEST_CLASS(WorldStoreTests)
+TEST_CLASS(UniverseStoreTests)
 {
 public:
   TEST_METHOD(TheMemoryStoreKeepsTheLastSave)
   {
-    Game::MemoryWorldStore store;
+    Game::MemoryUniverseStore store;
     AssertBehavesAsAStore(store);
     Assert::AreEqual(std::size_t{2}, store.SaveCount());
   }
@@ -101,49 +101,49 @@ public:
   TEST_METHOD(TheFileStoreKeepsTheLastSaveInItsFile)
   {
     const TemporaryFolder folder;
-    const std::filesystem::path path = folder.Path() / "World.dat";
+    const std::filesystem::path path = folder.Path() / "Universe.dat";
     {
-      Game::FileWorldStore store(path);
+      Game::FileUniverseStore store(path);
       Assert::IsTrue(store.Path() == path);
       AssertBehavesAsAStore(store);
     }
-    // Another store on the same file, as the next run of the game: the world is there.
-    Game::FileWorldStore again(path);
+    // Another store on the same file, as the next run of the game: the universe is there.
+    Game::FileUniverseStore again(path);
     std::vector<std::byte> bytes;
     std::string error;
-    Assert::IsTrue(again.Load(bytes, error) == Game::WorldLoadOutcome::Loaded);
-    Assert::IsTrue(bytes == WorldAtTick(20));
+    Assert::IsTrue(again.Load(bytes, error) == Game::UniverseLoadOutcome::Loaded);
+    Assert::IsTrue(bytes == UniverseAtTick(20));
   }
 
   TEST_METHOD(TheFileStoreFailsWithoutTouchingWhatItCannotRead)
   {
     const TemporaryFolder folder;
-    // Something that is not a file where the world should be: a failure, not a fresh world, and it is left as it is.
-    const std::filesystem::path notAFile = folder.Path() / "World.dat";
+    // Something that is not a file where the universe should be: a failure, not a fresh universe, and it is left as it is.
+    const std::filesystem::path notAFile = folder.Path() / "Universe.dat";
     std::filesystem::create_directories(notAFile);
-    Game::FileWorldStore store(notAFile);
+    Game::FileUniverseStore store(notAFile);
     std::vector<std::byte> bytes;
     std::string error;
-    Assert::IsTrue(store.Load(bytes, error) == Game::WorldLoadOutcome::Failed);
+    Assert::IsTrue(store.Load(bytes, error) == Game::UniverseLoadOutcome::Failed);
     Assert::IsFalse(error.empty());
     Assert::IsTrue(std::filesystem::is_directory(notAFile));
 
-    // A file that is there is handed over whatever it holds: telling a world from damage is DecodeWorld's job.
+    // A file that is there is handed over whatever it holds: telling a universe from damage is DecodeUniverse's job.
     const std::filesystem::path damaged = folder.Path() / "Damaged.dat";
     {
       std::ofstream file(damaged, std::ios::binary);
-      file << "not a world";
+      file << "not a universe";
     }
-    Game::FileWorldStore damagedStore(damaged);
-    Assert::IsTrue(damagedStore.Load(bytes, error) == Game::WorldLoadOutcome::Loaded);
-    Assert::AreEqual(std::size_t{11}, bytes.size());
-    Game::WorldRecord world;
-    Assert::IsFalse(Game::DecodeWorld(bytes, world, error));
+    Game::FileUniverseStore damagedStore(damaged);
+    Assert::IsTrue(damagedStore.Load(bytes, error) == Game::UniverseLoadOutcome::Loaded);
+    Assert::AreEqual(std::size_t{14}, bytes.size());
+    Game::UniverseRecord universe;
+    Assert::IsFalse(Game::DecodeUniverse(bytes, universe, error));
 
     // A store whose folder is not there cannot save, and says so.
-    Game::FileWorldStore nowhere(folder.Path() / "Missing" / "World.dat");
+    Game::FileUniverseStore nowhere(folder.Path() / "Missing" / "Universe.dat");
     error.clear();
-    Assert::IsFalse(nowhere.Save(WorldAtTick(1), error));
+    Assert::IsFalse(nowhere.Save(UniverseAtTick(1), error));
     Assert::IsFalse(error.empty());
   }
 };

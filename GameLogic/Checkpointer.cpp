@@ -20,7 +20,7 @@ namespace
 
 } // namespace
 
-Checkpointer::Checkpointer(WorldStore& _store, int _intervalTicks)
+Checkpointer::Checkpointer(UniverseStore& _store, int _intervalTicks)
   : m_store(_store),
     m_intervalTicks(static_cast<std::uint32_t>(std::max(1, _intervalTicks))),
     m_worker([this](const std::stop_token& _stop) { Work(_stop); })
@@ -44,10 +44,10 @@ bool Checkpointer::Checkpoint(const Capture& _capture)
     }
   }
   // Only this thread hands records over, so the worker cannot become busy while the record is built outside the lock.
-  WorldRecord world = _capture();
+  UniverseRecord universe = _capture();
   {
     const std::scoped_lock lock(m_mutex);
-    m_pending = std::move(world);
+    m_pending = std::move(universe);
     m_busy = true;
     m_statistics.tickThreadNs.Add(NanosecondsBetween(start, std::chrono::steady_clock::now()));
   }
@@ -55,10 +55,10 @@ bool Checkpointer::Checkpoint(const Capture& _capture)
   return true;
 }
 
-bool Checkpointer::Flush(const WorldRecord& _world)
+bool Checkpointer::Flush(const UniverseRecord& _universe)
 {
   WaitForWorker();
-  return Write(_world);
+  return Write(_universe);
 }
 
 void Checkpointer::WaitForWorker()
@@ -95,21 +95,21 @@ void Checkpointer::Work(const std::stop_token& _stop)
     {
       continue;
     }
-    const WorldRecord world = std::move(*m_pending);
+    const UniverseRecord universe = std::move(*m_pending);
     m_pending.reset();
     lock.unlock();
-    static_cast<void>(Write(world));
+    static_cast<void>(Write(universe));
     lock.lock();
     m_busy = false;
     m_idle.notify_all();
   }
 }
 
-bool Checkpointer::Write(const WorldRecord& _world) noexcept
+bool Checkpointer::Write(const UniverseRecord& _universe) noexcept
 {
   try
   {
-    return WriteOrThrow(_world);
+    return WriteOrThrow(_universe);
   }
   catch (...)
   {
@@ -118,7 +118,7 @@ bool Checkpointer::Write(const WorldRecord& _world) noexcept
   }
 }
 
-bool Checkpointer::WriteOrThrow(const WorldRecord& _world)
+bool Checkpointer::WriteOrThrow(const UniverseRecord& _universe)
 {
   std::string error;
   bool saved = false;
@@ -128,10 +128,10 @@ bool Checkpointer::WriteOrThrow(const WorldRecord& _world)
   auto stop = start;
   try
   {
-    const std::vector<std::byte> world = EncodeWorld(_world);
+    const std::vector<std::byte> universe = EncodeUniverse(_universe);
     encoded = std::chrono::steady_clock::now();
-    bytes = world.size();
-    saved = m_store.Save(world, error);
+    bytes = universe.size();
+    saved = m_store.Save(universe, error);
     stop = std::chrono::steady_clock::now();
   }
   catch (const std::exception& thrown)

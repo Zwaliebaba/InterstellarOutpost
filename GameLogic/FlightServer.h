@@ -18,7 +18,7 @@
 #include "ShipFlight.h"
 #include "StationField.h"
 #include "Transport.h"
-#include "WorldRecord.h"
+#include "UniverseRecord.h"
 
 #include <array>
 #include <cstddef>
@@ -32,7 +32,7 @@ namespace Game
 {
 
 /// Owns the sector: every ship in it, each an entity, and every shot. Each connection flies one ship. Its commands are
-/// queued and applied one a tick, in order; every SNAPSHOT_INTERVAL_TICKS the player is sent a WorldSnapshot of what their
+/// queued and applied one a tick, in order; every SNAPSHOT_INTERVAL_TICKS the player is sent a SectorSnapshot of what their
 /// side's sensors reach. Drones are flown by orders, through the same commands. Shots and rams do damage under the zone
 /// rule, and nobody inside a safe zone damages or is damaged; a ship with no hull left is destroyed and comes back after a while by FTL jump. Nothing here knows whether a
 /// connection is in memory or on a network, or that a renderer exists. The sector's asteroid belt drifts past, blocking ships
@@ -128,16 +128,16 @@ public:
   /// What a checkpoint keeps, between ticks: the tick, every player who has said Hello (connected or not, ordered by id) with
   /// their Frigate, their stockpile and their Miners, every drone in the order it was added, and the belt. Shots in flight,
   /// sensor state and entity ids are not kept.
-  [[nodiscard]] WorldRecord Capture() const;
+  [[nodiscard]] UniverseRecord Capture() const;
 
-  /// Takes up a world Capture made, on a server that has its drones and no connection yet. The tick goes on from the
-  /// world's. Every player in it is known and absent until their Hello, when their Miners come back as they were and go on
+  /// Takes up a universe Capture made, on a server that has its drones and no connection yet. The tick goes on from the
+  /// universe's. Every player in it is known and absent until their Hello, when their Miners come back as they were and go on
   /// with their work. The first drones get the first records, as many as both have: each is back where it was, as it was, on
   /// its patrol from the point nearest it (its order is not kept), or waiting to come back. A drone with no record keeps its
   /// fresh start, and a record with no drone is dropped. A countdown is held to the respawn time it counts down from. The
-  /// belt is the world's, on the world's tick: its rocks are where they were and it refills on the same schedule, and a
+  /// belt is the universe's, on the universe's tick: its rocks are where they were and it refills on the same schedule, and a
   /// player connected now is sent the whole of it in their next snapshot.
-  void Restore(const WorldRecord& _world);
+  void Restore(const UniverseRecord& _universe);
 
 private:
   struct Ship

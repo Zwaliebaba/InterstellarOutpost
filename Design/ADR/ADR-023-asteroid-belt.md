@@ -1,6 +1,6 @@
 # ADR-023 — The asteroid belt: rocks placed by their entry, circles that block and push, and shots that stop on rocks
 
-**Status:** accepted, 2026-12-13. Step 2 of MVP 4 ([`MVP-Mining.md`](../MVP-Mining.md) §3, §7, §9). Built on ADR-010's snapshot and events, ADR-011's "steers straight and slides", ADR-013's prediction, ADR-014's effects and ADR-017's safe zone. Rocks are kept in a `BeltState` that this step can encode and decode; wiring that into step 1's world store was left to the merge, which has been done ("The merge with step 1", below).
+**Status:** accepted, 2026-12-13. Step 2 of MVP 4 ([`MVP-Mining.md`](../MVP-Mining.md) §3, §7, §9). Built on ADR-010's snapshot and events, ADR-011's "steers straight and slides", ADR-013's prediction, ADR-014's effects and ADR-017's safe zone. Rocks are kept in a `BeltState` that this step can encode and decode; wiring that into step 1's universe store was left to the merge, which has been done ("The merge with step 1", below).
 
 ## Context
 
@@ -171,10 +171,10 @@ Away from rocks the behavior is unchanged, and every existing test passes. Two e
 
 ## The merge with step 1 — 2026-12-13
 
-Step 1 ([ADR-022](ADR-022-world-store.md)) was built beside this one and merged with it. What the merge changed here:
+Step 1 ([ADR-022](ADR-022-universe-store.md)) was built beside this one and merged with it. What the merge changed here:
 
-- **The belt is kept in the world store**, as `World.dat`'s `BELT` section after `DRON`, holding `EncodeBelt`'s bytes. `FlightServer::Capture()` includes `Belt().Capture()`, and `FlightServer::Restore()` calls `Belt().Restore()`. Step 1's server keeps its tick and restores it, so the rocks' `entryTick` and the `nextRefillTick` need no rebasing. A test holds that a restored server's rocks are where the original's are at every tick, for 2,500 ticks through two refills and rocks drifting out, and that the two refill on the same ticks.
-- **`DecodeBelt` also refuses an entry point that is not finite**, so the section is read with the checks `DecodeWorld` applies to every other float. `DecodeWorld` refuses a rock that enters after the world's tick.
+- **The belt is kept in the universe store**, as `Universe.dat`'s `BELT` section after `DRON`, holding `EncodeBelt`'s bytes. `FlightServer::Capture()` includes `Belt().Capture()`, and `FlightServer::Restore()` calls `Belt().Restore()`. Step 1's server keeps its tick and restores it, so the rocks' `entryTick` and the `nextRefillTick` need no rebasing. A test holds that a restored server's rocks are where the original's are at every tick, for 2,500 ticks through two refills and rocks drifting out, and that the two refill on the same ticks.
+- **`DecodeBelt` also refuses an entry point that is not finite**, so the section is read with the checks `DecodeUniverse` applies to every other float. `DecodeUniverse` refuses a rock that enters after the universe's tick.
 - **The whole belt goes in the first snapshot after a player's `Hello`.** A pilot exists only once its `Hello` is read (ADR-022), so "a connection's first snapshot" above is now the first after the `Hello`; a connection still waiting for it is sent nothing. **After `Restore`**, each connected player's `beltSent` is cleared and their pending records dropped, so their next snapshot carries the restored belt whole. One test for each.
 - **`FLIGHT_PROTOCOL_VERSION` stays 1.** Step 1 introduced it at 1 in this same MVP, which has not been released, so no build speaking a version 1 without rocks was ever out: the rock records and `ShotEndReason::Rock` are part of version 1, and the bump this ADR expected at the merge was not made.
 - **The two copies of the rock set stay.** `RockView` must know where a rock was when the record that it went arrives, to start its puff there, and by the time `FlightScene` sees the snapshot `FlightClient::Receive` has already removed that rock from its set. Reading the client's set would mean `FlightClient` keeping the rocks each snapshot removed, and `FlightScene::Tick`, `ApplySnapshot` and `Render` each taking the client's set as an argument (a span into the client's vector cannot be held across a `Receive`), with `Main.cpp` and `RockView`'s tests following. That is not the small change it was hoped to be, for one vector of at most 20 rocks, so it was left.

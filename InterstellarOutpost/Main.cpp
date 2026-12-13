@@ -1,6 +1,6 @@
 // Interstellar Outpost: the window, the fixed 60 Hz loop that runs the server and the client, and the render call
 // (Design/MVP-Flight.md §6, §7; ADR-006). For now the server runs in this process and the two talk over QUIC on
-// 127.0.0.1 (ADR-019); nothing but this file knows that. The player's profile and the world are kept in
+// 127.0.0.1 (ADR-019); nothing but this file knows that. The player's profile and the universe are kept in
 // %LOCALAPPDATA%\InterstellarOutpost (ADR-022).
 #include "pch.h"
 
@@ -28,8 +28,8 @@
 #include "TickClock.h"
 #include "ViewZoom.h"
 #include "Window.h"
-#include "WorldRecord.h"
-#include "WorldStore.h"
+#include "UniverseRecord.h"
+#include "UniverseStore.h"
 
 #include <bcrypt.h>
 #include <shellapi.h>
@@ -193,29 +193,29 @@ bool FillRandom(std::span<std::byte> _outBytes) noexcept
                                         BCRYPT_USE_SYSTEM_PREFERRED_RNG));
 }
 
-/// The world _store holds, or nothing on the first run, when there is no file. False, with _outError naming the file, when
+/// The universe _store holds, or nothing on the first run, when there is no file. False, with _outError naming the file, when
 /// there is one and it cannot be used: it is left as it is (Design/MVP-Mining.md §0, 14).
-bool LoadWorld(Game::FileWorldStore& _store, std::optional<Game::WorldRecord>& _outWorld, std::string& _outError)
+bool LoadUniverse(Game::FileUniverseStore& _store, std::optional<Game::UniverseRecord>& _outUniverse, std::string& _outError)
 {
   std::vector<std::byte> bytes;
   std::string reason;
   switch (_store.Load(bytes, reason))
   {
-  case Game::WorldLoadOutcome::Empty:
+  case Game::UniverseLoadOutcome::Empty:
     return true;
-  case Game::WorldLoadOutcome::Loaded:
-    if (Game::WorldRecord world; Game::DecodeWorld(bytes, world, reason))
+  case Game::UniverseLoadOutcome::Loaded:
+    if (Game::UniverseRecord universe; Game::DecodeUniverse(bytes, universe, reason))
     {
-      _outWorld = std::move(world);
+      _outUniverse = std::move(universe);
       return true;
     }
     break;
-  case Game::WorldLoadOutcome::Failed:
+  case Game::UniverseLoadOutcome::Failed:
     reason = "it " + reason;
     break;
   }
-  _outError = "The saved world " + PathText(_store.Path()) + " cannot be used: " + reason +
-              ".\n\nIt has been left as it is. Deleting it starts a fresh world.";
+  _outError = "The saved universe " + PathText(_store.Path()) + " cannot be used: " + reason +
+              ".\n\nIt has been left as it is. Deleting it starts a fresh universe.";
   return false;
 }
 
@@ -262,8 +262,8 @@ std::wstring TitleWithDelay(std::uint64_t _delayMs)
 
 int Run(HINSTANCE _instance)
 {
-  // The saves come first: a profile or a world that cannot be read stops the game here, before the first frame, and is
-  // never overwritten. Neither exists on the first run, which makes the profile and starts a fresh world.
+  // The saves come first: a profile or a universe that cannot be read stops the game here, before the first frame, and is
+  // never overwritten. Neither exists on the first run, which makes the profile and starts a fresh universe.
   std::string error;
   std::filesystem::path saveFolder;
   if (!SaveFolder(saveFolder, error))
@@ -280,9 +280,9 @@ int Run(HINSTANCE _instance)
   {
     return Fail(error);
   }
-  Game::FileWorldStore worldStore(saveFolder / L"World.dat");
-  std::optional<Game::WorldRecord> savedWorld;
-  if (!LoadWorld(worldStore, savedWorld, error))
+  Game::FileUniverseStore universeStore(saveFolder / L"Universe.dat");
+  std::optional<Game::UniverseRecord> savedUniverse;
+  if (!LoadUniverse(universeStore, savedUniverse, error))
   {
     return Fail(error);
   }
@@ -348,21 +348,21 @@ int Run(HINSTANCE _instance)
   {
     server.AddDrone(route);
   }
-  if (savedWorld.has_value())
+  if (savedUniverse.has_value())
   {
-    server.Restore(*savedWorld);
+    server.Restore(*savedUniverse);
   }
-  // Every CHECKPOINT_TICKS the world is copied here and written on the checkpointer's own thread; on the way out, once more.
-  Game::Checkpointer checkpointer(worldStore);
+  // Every CHECKPOINT_TICKS the universe is copied here and written on the checkpointer's own thread; on the way out, once more.
+  Game::Checkpointer checkpointer(universeStore);
   const Game::Checkpointer::Capture captureWorld = [&server] { return server.Capture(); };
   // Every way out from here goes through this, clean or not. What can fail from now on is the client's (its connection, the
-  // window, a frame), never the server's world, so the world is always written before the game ends.
-  const auto finish = [&checkpointer, &server, &worldStore](std::string _exitError)
+  // window, a frame), never the server's universe, so the universe is always written before the game ends.
+  const auto finish = [&checkpointer, &server, &universeStore](std::string _exitError)
   {
     if (!checkpointer.Flush(server.Capture()))
     {
-      _exitError += (_exitError.empty() ? "" : "\n\n") + std::string("The world could not be saved to ") + PathText(worldStore.Path()) +
-                    ": " + checkpointer.LastError();
+      _exitError += (_exitError.empty() ? "" : "\n\n") + std::string("The universe could not be saved to ") +
+                    PathText(universeStore.Path()) + ": " + checkpointer.LastError();
     }
     return _exitError.empty() ? 0 : Fail(_exitError);
   };
@@ -493,7 +493,7 @@ int Run(HINSTANCE _instance)
       }
 #endif
       checkpointer.Tick(server.CurrentTick(), captureWorld);
-      Game::WorldSnapshot snapshot;
+      Game::SectorSnapshot snapshot;
       while (client.Receive(snapshot))
       {
         scene.ApplySnapshot(snapshot, client.UnappliedCommands());

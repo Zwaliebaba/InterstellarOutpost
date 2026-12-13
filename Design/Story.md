@@ -2,7 +2,7 @@
 
 **Status: drafted 2026-12-13 from the owner's answers (§0). Nothing here is built.** Chapters 1–3 are written in full and teach only what the game has today: flight, the laser, the safe zone, and ordering Miners for ore. Chapters 4–6 are outlines that wait on decisions still open in [`Design.md`](Design.md) §2, and they settle none of them.
 
-The story has two jobs. It is the **tutorial**: it walks a beginner through each control once, in an order that makes sense. And it is the **hook**: it gives the first session a reason, a voice and an ending, so a beginner wants a second one. It also explains the scene. Today the field around the Starbase is a test bed from MVP 1 ([`MVP-Flight.md`](MVP-Flight.md) §5), chosen so every footprint size appears. It holds a city, a tradeport, a power station and a research dome, all working and all built by nobody, in a game whose core is building your own outpost. The story turns that field into the ruin of a colony.
+The story has two jobs. It is the **tutorial**: it walks a beginner through each control once, in an order that makes sense. And it is the **hook**: it gives the first session a reason, a voice and an ending, so a beginner wants a second one. It also explains the scene. Today the field around the Starbase is a test bed from MVP 1 ([`MVP-Flight.md`](MVP-Flight.md) §5), chosen so every footprint size appears. It holds a city, a tradeport, a power station and a research dome, all working and all built by nobody, in a game whose core is building your own outpost. The story turns that field into the ruins of one outpost of a dead colony, and makes it the first player's claim.
 
 The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts carry the owner's date. **Proposed** parts are Claude's design, and the owner can change any of them. That includes every name and every line of dialogue, which are first drafts.
 
@@ -16,17 +16,18 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 4. **The tone is quiet, with dry humour.** The place is dead and the story treats that seriously. The AI's understatement keeps it from being bleak.
 5. **The payoff of chapter 3 is the Starbase lighting up.** The Starbase starts dark and comes alive on the first delivery of ore. That needs a dark state of `Orbital-Starbase`.
 6. **The tutorial can be skipped, and the end is the same.** On first arrival the AI offers to skip. Skipping leaves the player where chapter 3 ends: the Starbase lit and the Miners free to order.
-7. **The old field becomes dark ruins.** The stations stay where they are but are drawn dead, with their lights off. Some are replaced by wreck decks. They are the old colony, shared by everyone in the sector.
+7. **The old field becomes dark ruins.** The stations stay where they are but are drawn dead, with their lights off. Some are replaced by wreck decks. They are the old colony. **Amended the same day:** the ruins belong to the claim around them, one cluster per claim, not shared by the sector (decision 10).
 8. **The drones are the colony's own defence drones, hijacked.** That is why they have human hulls. The aliens themselves (`Art/Aliens`) appear later, in chapter 6.
 9. **The AI is the Starbase's own**: the colony-era intelligence of the claimed Starbase, asleep for a generation. Every player's Starbase has its own.
+10. **Each player's claim is a site of its own, away from other claims.** Players do not start around the same station. A claim is the player's Starbase, its own ruins, and a belt and a sentry route near it. Players meet in the open space between claims, or by flying to one another's.
 
 ---
 
 ## 1. Premise — *proposed*
 
-**The colony.** A generation ago this sector held **Halden Colony**: a starbase, power stations, a research dome, habitats, a tradeport and a mining rig at the asteroid belt. It mined and traded and was unremarkable. Thirty-one years ago, in one night the survivors called **the Silence**, every station went dark at once, the crews were gone, and the defence drones turned on anything that moved. Nobody who saw it came back to say what did it.
+**The colony.** A generation ago this sector held **Halden Colony**, spread across it as dozens of **outposts**. Each was a starbase with its own cluster of stations around it (power, a research dome, habitats, a tradeport) and a mining rig at the nearest rocks. It mined and traded and was unremarkable. Thirty-one years ago, in one night the survivors called **the Silence**, every station went dark at once, the crews were gone, and the defence drones turned on anything that moved. Nobody who saw it came back to say what did it.
 
-**The Charter.** The **Colonial Reclamation Office** has now decided the sector is worth having back. It does not have the ships to retake it, so it issues **Reclamation Charters** instead. Each commander gets a frigate, a charter and a claim on one starbase that is still sealed: whatever they make of it is theirs. This is why the sector fills with players. Every one of them holds the same kind of charter, the game's persistence is the charter's promise, and nobody is the chosen one. The Office stays far away and is heard of rather than heard from, so the game never needs a human character on screen.
+**The Charter.** The **Colonial Reclamation Office** has now decided the sector is worth having back. It does not have the ships to retake it, so it issues **Reclamation Charters** instead. Each commander gets a frigate, a charter and a claim on **one outpost** whose starbase is still sealed: the starbase, the ruins around it and whatever they make of them are theirs. This is why the sector fills with players, and why each of them starts somewhere different. Every one of them holds the same kind of charter, the game's persistence is the charter's promise, and nobody is the chosen one. The Office stays far away and is heard of rather than heard from, so the game never needs a human character on screen.
 
 **The Steward.** Each claimed Starbase holds its own **Steward**, the administrative intelligence that ran it before the Silence. It shut itself down to keep the hull sealed and woke only to refuse docking to drones. It is competent, polite and thirty-one years out of date. It is glad of company and too proud to say so. It is the player's only voice in the tutorial and stays with them afterwards, so its voice is the one decision in this file that is hardest to change later.
 
@@ -43,14 +44,14 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 **Two HUD panels**, both on the left as in the sample screen, both display-only except the skip choice:
 
 - **Objectives**, under the top bar: the current chapter's name and **one goal at a time**, in the imperative ("Fly to the Starbase"). Once a goal is met it is ticked and fades, and the next one appears. A hint line under the goal names the keys, and appears only after a delay without progress (`HINT_DELAY_SECONDS`, starting at 8).
-- **Comms**, below the objectives: the Steward's lines, newest at the bottom, each on screen for long enough to read (`COMMS_SECONDS_PER_WORD`) and then fading. The panel holds the last four. Nothing pauses the game and no line needs a click, because it is a shared world and the drones don't wait.
+- **Comms**, below the objectives: the Steward's lines, newest at the bottom, each on screen for long enough to read (`COMMS_SECONDS_PER_WORD`) and then fading. The panel holds the last four. Nothing pauses the game and no line needs a click, because it is a shared universe and the drones don't wait.
 
 Both panels use DirectWrite text over the pixel-art panels ([ADR-021](ADR/ADR-021-hud-and-directwrite-text.md)), in `Art/UI/UI-Hud` slices like the rest of the HUD ([`HUD.md`](HUD.md)).
 
 **The Steward's voice:**
 
 - **Short.** One sentence per line, at most about 90 characters, and at most three lines in a row before the player does something. Nobody reads a paragraph while flying.
-- **It names the key once.** The hint line carries the controls, and the Steward talks about the world. "W opens the throttle" is a hint. "The docking clamps froze in the second winter" is the Steward.
+- **It names the key once.** The hint line carries the controls, and the Steward talks about the place. "W opens the throttle" is a hint. "The docking clamps froze in the second winter" is the Steward.
 - **The humour is understatement, never a joke at the player's expense.** It doesn't wink at the fourth wall, and it doesn't use the words *tutorial*, *game*, *player* or *click*.
 - **It is never wrong and never in a hurry.** When the player fails, it reports the fact and moves on.
 - **It speaks for the place.** Each line should tell the player something about Halden, or about the Steward, as well as what to do.
@@ -59,7 +60,9 @@ Both panels use DirectWrite text over the pixel-art panels ([ADR-021](ADR/ADR-02
 
 ## 3. The scene — *proposed*
 
-**The ruins.** The thirteen stations of `STATION_PLACEMENTS` other than the Starbase keep their places and footprints, so blocking, draw order and drone routes are unchanged. Each is drawn in a **dark state**: window strips, running lights and beacons off, glow layers (the PowerStation's dome, the Fusionreactor's dome, the MiningRig's dig site) cold, and no animation, since a dead station doesn't turn its dish. Two of them become wreck decks, to break the pattern and to give chapter 5 a place to salvage:
+**The claim is a template.** Today's field is the first claim, and its layout is the template every claim is stamped from (§0, 10): the Starbase, the ruins, the belt and the sentry routes. Coordinates in this file are today's field's; in the template they are relative to the claim's corner. The stamped claims are identical to begin with. Varying them (a different set of ruins, a different belt) is a later choice, not needed for the tutorial.
+
+**The ruins.** The thirteen stations of `STATION_PLACEMENTS` other than the Starbase keep their places and footprints, so blocking, draw order and drone routes are unchanged. They are this claim's ruins, not the sector's: another player can fly in and see them, but they are no landmark everyone starts at. Each is drawn in a **dark state**: window strips, running lights and beacons off, glow layers (the PowerStation's dome, the Fusionreactor's dome, the MiningRig's dig site) cold, and no animation, since a dead station doesn't turn its dish. Two of them become wreck decks, to break the pattern and to give chapter 5 a place to salvage:
 
 | Now | In the ruin | Why |
 |---|---|---|
@@ -173,7 +176,7 @@ On the trigger, the **Starbase lights up** (§3), and the stockpile appears in t
 
 ## 5. Rules of the tutorial — *proposed*
 
-**The server decides progress; the client tells it.** Every trigger is a server fact: a position, a destruction, an order, a delivery. The player's **story step** is part of their persisted state, beside the stockpile, in the world store ([ADR-022](ADR/ADR-022-world-store.md)). The client keeps the text, keyed by step, and shows the panels. A crash loses at most what the checkpoint loses.
+**The server decides progress; the client tells it.** Every trigger is a server fact: a position, a destruction, an order, a delivery. The player's **story step** is part of their persisted state, beside the stockpile, in the universe store ([ADR-022](ADR/ADR-022-universe-store.md)). The client keeps the text, keyed by step, and shows the panels. A crash loses at most what the checkpoint loses.
 
 **Nothing is locked.** The Frigate can fire, the Miners can be ordered and the belt can be mined from the first second. Steps are still shown in order, but a step whose trigger has already been met is ticked as soon as it comes up, with its lines shortened to the last one. A player who mines before chapter 3 lights the Starbase early, and chapter 3 then completes on arrival. This keeps the tutorial from fighting a player who reads ahead, and means it never needs to disable a control.
 
@@ -181,7 +184,9 @@ On the trigger, the **Starbase lights up** (§3), and the stockpile appears in t
 
 **Other players.** The tutorial runs in a shared sector (§0, 2), so beginners will meet other commanders, and outside the safe zone some will shoot them. This is the accepted cost of not instancing. What the tutorial guarantees is only that **every goal can be finished inside the safe zone or within sight of it**: 2.2 against the drone routes nearest the claim, 3.4 across the short haul `MVP-Mining.md` places. Whether new commanders get any protection in open space is a later decision, not this file's.
 
-**One Starbase today.** The game has one claim, the Starbase at (37, 22), and the one player holds it. With hundreds of players, each needs a claim and a Starbase of their own. Where the claims go in a sector is a question about sectors, and it is open (`Design.md` §2). This design assumes only that a player's claim is near the ruins and near a belt.
+**One claim today.** The game has one claim, the Starbase at (37, 22), and the one player holds it. Each new player will get a claim of their own, stamped from the template (§3) somewhere clear of every other claim. What is open (`Design.md` §2) is the spacing, and how a new claim's place is chosen. The spacing sets how often players meet: too close and a beginner's sentry route is shared with a stranger's; too far and the sector feels empty. It is set against sensor range and tuned by feel.
+
+**What it costs.** Every claim brings its own drones and its own belt, so the server's load grows with the number of claims, including claims whose owner is offline. The measurement run ([ADR-016](ADR/ADR-016-measurement-run.md)) measured one field's worth of drones and rocks, not hundreds. Whether an empty claim's drones and rocks are simulated while nobody is near is an engineering decision for when claims are built. And `Design.md`'s one or two belts a sector cannot give every claim a belt nearby: that conflict is open.
 
 ---
 
@@ -191,7 +196,7 @@ These are the arc's direction, not decisions. Each waits on something open in `D
 
 | Chapter | The beat | Teaches | Waits on |
 |---|---|---|---|
-| 4. First light | The Steward finds a module in the hangar's stores that ore can rebuild. The player places it on their claim and watches it rise out of its scaffold. | Building | What ore is spent on and what building costs. Also: the ruins are shared, so what is rebuilt has to be on the player's own claim, not in the old field. |
+| 4. First light | The Steward finds a module in the hangar's stores that ore can rebuild. The player places it on their claim and watches it rise out of its scaffold. | Building | What ore is spent on and what building costs. Since the ruins belong to the claim (§0, 10), restoring one of them, rather than building new, becomes possible too. |
 | 5. Salvage | The Steward wants the traffic-control logs from the wreck at (12, 22). The player flies a Probe or a Miner out to it, and the logs start research. | Research, ordering a ship that isn't a Miner | The research tree, and orders for other classes. |
 | 6. The drone bay | The logs say where the drones' new orders came from. It is another sector. The player charges a jump, and on the other side is the first thing nobody has seen and come back from. | FTL, the aliens | Sectors, the FTL charge-up, and alien behaviour. |
 
@@ -202,8 +207,8 @@ These are the arc's direction, not decisions. Each waits on something open in `D
 In the order it can be built. Each piece that is an engineering decision gets its ADR in the commit that builds it (AGENTS.md §6).
 
 1. **Art** (§3): the dark Starbase and its light-up, the ruins' dark states and the cold wrecks. It doesn't depend on any code.
-2. **The scene**: the ruins drawn dark, the two wreck swaps in the placement table, `STORY_ARRIVAL_WORLD` on first arrival, and the Starbase's lit state per player.
-3. **Story state on the server**: the step, the triggers in §4, skip, and persistence in the world store.
+2. **The scene**: the field as a claim template placed at an offset, so a second claim can be stamped beside the first; the ruins drawn dark, the two wreck swaps in the placement table, `STORY_ARRIVAL_WORLD` on first arrival, and the Starbase's lit state per player.
+3. **Story state on the server**: the step, the triggers in §4, skip, and persistence in the universe store.
 4. **The objectives and comms panels** in the HUD, with the skip choice as their one clickable control.
 5. **The text**: the lines of §4, kept in one table the client reads, so the owner can edit them without touching code.
 
@@ -214,5 +219,7 @@ In the order it can be built. Each piece that is an engineering decision gets it
 - **The names** of §1, and every line of §4, are drafts until the owner reads them.
 - **The Steward's unit number.** Each claim has its own Steward. Whether they are numbered (so the player's is "Steward 7", say) and whether the number means anything is open.
 - **Chapters 4–6** (§6).
-- **Where claims go in a sector** once there are many players (§5).
+- **How far apart claims are**, and how a new claim's place is chosen (§5).
+- **How belts fit claims**: `Design.md` settles one or two belts a sector, too few for a belt near every claim (§5).
+- **A shared landmark**: whether a sector also has a place every player knows and meets at, such as the colony's old core.
 - **Protection for new commanders** in open space, if any (§5).

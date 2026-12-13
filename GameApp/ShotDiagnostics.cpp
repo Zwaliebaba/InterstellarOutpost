@@ -254,7 +254,7 @@ void ShotDiagnostics::SetServerHitboxes(ServerHitboxes _hitboxes)
   m_hitboxes = std::move(_hitboxes);
 }
 
-void ShotDiagnostics::Record(const WorldSnapshot& _snapshot, std::span<const EntityId> _ownShipIds, std::uint64_t _nowMs)
+void ShotDiagnostics::Record(const SectorSnapshot& _snapshot, std::span<const EntityId> _ownShipIds, std::uint64_t _nowMs)
 {
   if (!m_shown)
   {

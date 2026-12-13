@@ -67,7 +67,7 @@ Clustered, 200 sessions:
   5.45      1.04     0.09 34076800     0.00     0.00  Neuron::ByteWriter::WriteUint32(unsigned int)
   4.85      1.12     0.08 51219200     0.00     0.00  Neuron::ByteReader::ReadFloat(float&)              (client)
   4.24      1.19     0.07   320000     0.00     0.00  Game::FlightServer::ObserversWorld(Game::FlightServer::Pilot const&) const
-  3.03      1.24     0.05    80000     0.00     0.00  Game::Encode(Game::WorldSnapshot const&)
+  3.03      1.24     0.05    80000     0.00     0.00  Game::Encode(Game::SectorSnapshot const&)
 ```
 
 Spread, 200 sessions:
@@ -83,7 +83,7 @@ Spread, 200 sessions:
   4.55      1.55     0.10     1200     0.00     0.00  Game::FlightServer::ResolveRams()
   4.09      1.64     0.09 10095317     0.00     0.00  Game::Durability::HullPercent() const
   3.64      1.72     0.08 42388136     0.00     0.00  Neuron::ByteReader::ReadFloat(float&)              (client)
-  3.18      1.79     0.07   239400     0.00     0.00  Game::SimulatedPilot::Next(Game::WorldSnapshot const&)  (client)
+  3.18      1.79     0.07   239400     0.00     0.00  Game::SimulatedPilot::Next(Game::SectorSnapshot const&)  (client)
   2.73      1.85     0.06 49692633     0.00     0.00  Game::ShipBoundsWorld(Neuron::WorldVector, float)
 ```
 

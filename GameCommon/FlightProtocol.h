@@ -1,4 +1,4 @@
-// What the client and the server say to each other: the pilot's commands, and the world as the server lets a player
+// What the client and the server say to each other: the pilot's commands, and the sector as the server lets a player
 // sense it (ADR-006, ADR-010).
 #pragma once
 
@@ -50,7 +50,7 @@ enum class ShipClass : std::uint8_t
 enum class MessageKind : std::uint8_t
 {
   ShipCommand = 1,
-  WorldSnapshot = 2,
+  SectorSnapshot = 2,
   Hello = 3,
   Stockpile = 4,
   OrderRequest = 5
@@ -233,7 +233,7 @@ static_assert(MINER_RESPAWN_TICKS <= 0xFFFF, "a Miner's respawn countdown is sen
 
 /// Server to client, every SNAPSHOT_INTERVAL_TICKS: the player's own ship in full, every ship their side's sensors reach,
 /// and what happened within that reach since the last snapshot. The player's own ship is in `ships` too.
-struct WorldSnapshot
+struct SectorSnapshot
 {
   std::uint32_t tick = 0;                 // the server's tick count when this was taken
   std::uint32_t lastAppliedSequence = 0;  // the newest of this player's commands the server has applied; 0 before the first
@@ -262,11 +262,11 @@ struct WorldSnapshot
 /// Brings _rocks, the belt as the snapshots so far have it, up to date with _snapshot's rock records: each rock entered is
 /// added, or replaces the one with its id, then each change is applied and each rock gone removed. Records of a rock not in
 /// _rocks are ignored.
-void ApplyRockRecords(const WorldSnapshot& _snapshot, std::vector<Rock>& _rocks);
+void ApplyRockRecords(const SectorSnapshot& _snapshot, std::vector<Rock>& _rocks);
 
 [[nodiscard]] std::vector<std::byte> Encode(const ShipCommand& _command);
 [[nodiscard]] std::vector<std::byte> Encode(const Hello& _hello);
-[[nodiscard]] std::vector<std::byte> Encode(const WorldSnapshot& _snapshot);
+[[nodiscard]] std::vector<std::byte> Encode(const SectorSnapshot& _snapshot);
 [[nodiscard]] std::vector<std::byte> Encode(const Stockpile& _stockpile);
 [[nodiscard]] std::vector<std::byte> Encode(const OrderRequest& _request);
 
@@ -278,7 +278,7 @@ using EncodedShip = std::array<std::byte, SENSED_SHIP_BYTES>;
 
 /// The same bytes as Encode(_snapshot) when _ships is EncodeShip of each of its ships, in order; _snapshot.ships is not read.
 /// For a server that sends one ship to many players, which encodes it once.
-[[nodiscard]] std::vector<std::byte> Encode(const WorldSnapshot& _snapshot, std::span<const EncodedShip> _ships);
+[[nodiscard]] std::vector<std::byte> Encode(const SectorSnapshot& _snapshot, std::span<const EncodedShip> _ships);
 
 /// The kind a message says it is, without checking the rest of it. Nothing for an empty message or an unknown kind.
 [[nodiscard]] std::optional<MessageKind> KindOf(std::span<const std::byte> _message) noexcept;
@@ -290,7 +290,7 @@ using EncodedShip = std::array<std::byte, SENSED_SHIP_BYTES>;
 [[nodiscard]] bool Decode(std::span<const std::byte> _message, ShipCommand& _outCommand) noexcept;
 /// Any version and any id decode: what they must be is the server's to check.
 [[nodiscard]] bool Decode(std::span<const std::byte> _message, Hello& _outHello) noexcept;
-[[nodiscard]] bool Decode(std::span<const std::byte> _message, WorldSnapshot& _outSnapshot);
+[[nodiscard]] bool Decode(std::span<const std::byte> _message, SectorSnapshot& _outSnapshot);
 [[nodiscard]] bool Decode(std::span<const std::byte> _message, Stockpile& _outStockpile) noexcept;
 /// Also false for an order kind out of range, and for a Dock that names a rock. Whether the ship and the rock exist is the
 /// server's to check.

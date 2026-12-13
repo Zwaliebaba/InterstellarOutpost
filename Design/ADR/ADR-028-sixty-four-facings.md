@@ -8,7 +8,7 @@ Ships turned through 16 facings, 22.5° apart (`Neuron::Direction`, D1 to D16). 
 
 - the simulation: flight and turning (`ShipFlight`), the order pilot, the simulated pilot, mining and lasers;
 - the wire protocol;
-- the world file.
+- the universe file.
 
 Every ship is a 3D model in `Tools/ArtGen` (Battleship, Carrier, Colonyship, Cruiser, Destroyer, Electronic Warfare, Freighter, Frigate, Miner, Probe, Tanker and the Fighter), so any number of facings can be rendered.
 
@@ -23,7 +23,7 @@ Every ship is a 3D model in `Tools/ArtGen` (Battleship, Carrier, Colonyship, Cru
   - One step a tick cannot overshoot. The turn is also smooth on screen: each step is one frame.
 - **The 8-direction laser art:** a shot is drawn with the art direction nearest it on screen. Its 8 directions are now D1, D9, ..., D57.
 - **The protocol goes to version 2**, because the facing byte now means 1 to 64.
-- **The world file goes to format version 2**, for the same reason. By `Design/MVP-Mining.md` §0, 14, an older file is refused with a message naming it, never migrated: a world saved before this change has to be deleted.
+- **The universe file goes to format version 2**, for the same reason. By `Design/MVP-Mining.md` §0, 14, an older file is refused with a message naming it, never migrated: a universe saved before this change has to be deleted.
 
 ## Measured
 
@@ -32,10 +32,10 @@ Every ship is a 3D model in `Tools/ArtGen` (Battleship, Carrier, Colonyship, Cru
 - **Time:** `Generate.py ships` renders the 12 ships in 4 min 48 s.
 - **Generators:** `Generate.py --verify` reproduces all 53 generated sprites byte for byte.
 - **Tests:** 430 of 430 pass. Ten needed changing:
-  - **Step size (eight).** They named one step as four (D1 to D5) or assumed 16 values. Those are a wrap-around, a tap, the turn and reversal timing, the facing range in the protocol and in the world file, the laser art index, and degrees per step.
+  - **Step size (eight).** They named one step as four (D1 to D5) or assumed 16 values. Those are a wrap-around, a tap, the turn and reversal timing, the facing range in the protocol and in the universe file, the laser art index, and degrees per step.
   - **Drone patrol.** After a restore, it checked where the drone stood 3 s later. With the new turning rhythm, the drone is back within 0.08 tiles of its start at that moment, so the test now checks the furthest it gets.
   - **Miner.** It checked the Miner's facing toward a drifting rock one tick after cutting began. At 5.625° the bearing can cross into the next step in that tick, so the test now allows one step.
-- **In the game:** the game was run on a fresh world. The ships, drones and Miners fly at the new facings, and holding the turn key turns the player's ship in fine steps. The old world file was refused with its message.
+- **In the game:** the game was run on a fresh universe. The ships, drones and Miners fly at the new facings, and holding the turn key turns the player's ship in fine steps. The old universe file was refused with its message.
 
 ## What this forecloses
 

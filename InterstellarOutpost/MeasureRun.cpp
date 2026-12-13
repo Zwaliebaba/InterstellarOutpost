@@ -14,7 +14,7 @@
 #include "QuicServerApi.h"
 #include "SimulatedSession.h"
 #include "TickStatistics.h"
-#include "WorldStore.h"
+#include "UniverseStore.h"
 
 #include <chrono>
 #include <cstddef>
@@ -250,7 +250,7 @@ constexpr std::string_view CSV_HEADER =
   return allOrdered;
 }
 
-/// A folder of its own under the system's temporary folder for the run's world file, removed with everything in it when
+/// A folder of its own under the system's temporary folder for the run's universe file, removed with everything in it when
 /// the run ends, however it ends.
 class MeasureFolder
 {
@@ -373,8 +373,8 @@ int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std
     _out << "measure failed: the folder for the checkpoints could not be made\n";
     return 2;
   }
-  FileWorldStore worldStore(saveFolder.Path() / "World.dat");
-  Checkpointer checkpointer(worldStore);
+  FileUniverseStore universeStore(saveFolder.Path() / "Universe.dat");
+  Checkpointer checkpointer(universeStore);
   const Checkpointer::Capture captureWorld = [&server] { return server.Capture(); };
 
   // Every session on its own connection, a loopback pair or QUIC on 127.0.0.1, with the server's end counted. The server
@@ -515,7 +515,7 @@ int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std
   // bound (ADR-019). Empty for the loopback, where no other thread works and the tick figures already say it.
   const double serverCpuSeconds = static_cast<double>(std::max<std::int64_t>(processCpuNs - sessionsNs, 0)) / 1e9;
   const std::string serverCpuPercent = overQuic ? Fixed(serverCpuSeconds / static_cast<double>(_options.seconds) * 100.0, 1) : "";
-  // The checkpoints (ADR-022): what the tick thread paid to copy the world and hand it over, what the worker took to encode it
+  // The checkpoints (ADR-022): what the tick thread paid to copy the universe and hand it over, what the worker took to encode it
   // and to encode, write, flush and rename it, the size of the last one, and how many were skipped behind a write.
   const double checkpointTickP50Us = checkpoints.tickThreadNs.Median() / 1000.0;
   const double checkpointTickP99Us = static_cast<double>(checkpoints.tickThreadNs.Percentile99()) / 1000.0;
