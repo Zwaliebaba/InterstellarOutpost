@@ -50,12 +50,12 @@ class Job:
       raise RuntimeError(f"{script} {params}: {result.stdout}{result.stderr}")
 
   def from_git(self, revision: str, relative: str, folder: str) -> Path:
-    """The file Art/<relative> as it was at <revision>, copied into the scratch folder and converted to EGA."""
+    """The file Art/<relative> as it was at <revision>, copied into the scratch folder and converted to VGA."""
     target = self.work / folder / Path(relative).name
     target.parent.mkdir(parents=True, exist_ok=True)
     blob = subprocess.run(["git", "show", f"{revision}:Art/{relative}"], cwd=REPO_ROOT, capture_output=True, check=True).stdout
     target.write_bytes(blob)
-    self.aseprite("Ega.lua", f=target.as_posix())  # the originals are in Apollo; the scripts work in EGA (ADR-023)
+    self.aseprite("Vga.lua", f=target.as_posix())  # the originals are in Apollo; the scripts work in VGA (ADR-027)
     return target
 
   def out(self, relative: str) -> Path:
@@ -155,9 +155,9 @@ def icons(job: Job) -> None:
 # Commit 2dc2eb25 put eleven stations on lit decks. The structures had first had darker decks (8c3ee13e), so their
 # input is the art before that; the rest come from just before 2dc2eb25. Name, input revision, deck and Deck.lua extras.
 # The PowerStation, the PowerPlant and the Fusionreactor were among them until they became models (STATIONS).
-SHADOW = "recolor=#000055>#000055,#005500>#000055"
+SHADOW = "recolor=#2d2d2d>#2d2d2d,#204128>#2d2d2d"
 DECKED = [
-  ("Structures/Structure-Mine", "8c3ee13e~1", 2, 24, 31, 5, ("delete=Layer 5", "clip=shadow", "cliponly=#005500", SHADOW)),
+  ("Structures/Structure-Mine", "8c3ee13e~1", 2, 24, 31, 5, ("delete=Layer 5", "clip=shadow", "cliponly=#204128", SHADOW)),
   ("Structures/Structure-FOB", "8c3ee13e~1", 2, 0, 23, 5, ("delete=Layer 6", "clip=Layer 8", SHADOW)),
   ("Orbitals/Orbital-Biosphere", "2dc2eb25~1", 2, 0, 29, 5, ()),
   ("Orbitals/Orbital-City", "2dc2eb25~1", 2, 0, 38, 5, ()),

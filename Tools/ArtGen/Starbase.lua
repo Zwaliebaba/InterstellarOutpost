@@ -9,11 +9,11 @@ local spr, layers = iso.sprite(W, H, {"Building"})
 local img = Image(W, H, ColorMode.RGB)
 local c = iso.new(img, OX, OY)
 
-local PLINTH = {top = hex("#555555"), left = hex("#555555"), right = hex("#000055"), edge = hex("#555555"), base = hex("#000000")}
-local BODY = {top = hex("#55aaaa"), left = hex("#555555"), right = hex("#555555"), edge = hex("#aaaaaa"), base = hex("#000055"), corner = hex("#55aaaa")}
-local UPPER = {top = hex("#aaaaaa"), left = hex("#55aaaa"), right = hex("#555555"), edge = hex("#aaffff"), base = hex("#555555"), corner = hex("#aaaaaa")}
-local SEAM_L, SEAM_R, DARK = hex("#555555"), hex("#000055"), hex("#000000")
-local AMBER_LIT, AMBER, AMBER_DARK = hex("#ffaa55"), hex("#ffaa00"), hex("#ff5500")
+local PLINTH = {top = hex("#454545"), left = hex("#454545"), right = hex("#2d2d2d"), edge = hex("#717171"), base = hex("#202020")}
+local BODY = {top = hex("#929292"), left = hex("#717171"), right = hex("#454545"), edge = hex("#b6b6b6"), base = hex("#2d2d2d"), corner = hex("#929292")}
+local UPPER = {top = hex("#b6b6b6"), left = hex("#929292"), right = hex("#717171"), edge = hex("#cacaca"), base = hex("#454545"), corner = hex("#b6b6b6")}
+local SEAM_L, SEAM_R, DARK = hex("#454545"), hex("#2d2d2d"), hex("#202020")
+local AMBER_LIT, AMBER, AMBER_DARK = hex("#ffdf7d"), hex("#ffbe00"), hex("#ff7d00")
 
 local function windows(face, plane, u0, u1, z0, z1, lit)
   iso.faceRect(c, face, plane, u0, u1, z0, z1, nil, function(u, z)
@@ -57,13 +57,13 @@ seams("right", 86, 28, 84, 4, 46, 14, SEAM_R)
 windows("right", 86, 30, 82, 8, 11, false)
 -- Emblem on the right face: a chevron on a dark plate.
 iso.faceRect(c, "right", 86, 45, 67, 18, 40, SEAM_R)
-iso.faceLine(c, "right", 86, 49, 36, 56, 23, 1.5, hex("#55aaff"))
-iso.faceLine(c, "right", 86, 56, 23, 63, 36, 1.5, hex("#55aaff"))
-iso.faceLine(c, "right", 86, 56, 36, 56, 29, 0.9, hex("#55ffff"))
+iso.faceLine(c, "right", 86, 49, 36, 56, 23, 1.5, hex("#00beff"))
+iso.faceLine(c, "right", 86, 56, 23, 63, 36, 1.5, hex("#00beff"))
+iso.faceLine(c, "right", 86, 56, 36, 56, 29, 0.9, hex("#7ddfff"))
 iso.box(c, 62, 78, 34, 50, 46, 51, UPPER)               -- vent on the tall block
 iso.topRect(c, 64, 76, 36, 48, 51, nil, function(x, y) if math.floor(y) % 3 == 0 then return SEAM_L end end)
 iso.box(c, 66, 72, 60, 66, 46, 56, UPPER)               -- mast base
-iso.box(c, 68, 70, 62, 64, 56, 66, {top = hex("#aaffff"), left = hex("#aaaaaa"), right = hex("#55aaaa"), edge = hex("#ffffff"), base = hex("#555555")})
+iso.box(c, 68, 70, 62, 64, 56, 66, {top = hex("#cacaca"), left = hex("#b6b6b6"), right = hex("#929292"), edge = hex("#e3e3e3"), base = hex("#717171")})
 
 spr:newCel(layers["Building"], 1, img, Point(0, 0))
 local s = spr:newSlice(Rectangle(0, OY, W, 96))

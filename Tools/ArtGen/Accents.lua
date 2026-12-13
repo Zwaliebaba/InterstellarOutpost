@@ -3,8 +3,8 @@
 local dir = app.params["dir"]
 local rgb = app.pixelColor.rgba
 local function hex(s) return rgb(tonumber(s:sub(2, 3), 16), tonumber(s:sub(4, 5), 16), tonumber(s:sub(6, 7), 16), 255) end
-local AMBER_LIT, AMBER, AMBER_DARK = hex("#ffaa55"), hex("#ffaa00"), hex("#ff5500")
-local MAST, MAST_FOOT, RED, RED_HALO = hex("#555555"), hex("#000055"), hex("#ff5555"), hex("#ff0000")
+local AMBER_LIT, AMBER, AMBER_DARK = hex("#ffdf7d"), hex("#ffbe00"), hex("#ff7d00")
+local MAST, MAST_FOOT, RED, RED_HALO = hex("#717171"), hex("#2d2d2d"), hex("#ff0000"), hex("#aa0000")
 
 -- recolor: {from, to, region {x, y, w, h} or nil}; strips: {x, y, panes, "down" (lit left face) or "up" (right face)};
 -- beacons: {x, baseY, height, "back" (behind the station, above the deck) or "front"}.
@@ -18,11 +18,11 @@ local SPECS = {
   ["Orbital-Refinery"] = { beacons = {{58, 45, 9, "back"}} },
   ["Orbital-Unknown"] = { beacons = {{5, 40, 9, "back"}} },
   ["Orbital-Shipyard"] = {
-    recolor = {{"#ffffff", "#ffaa55"}},
+    recolor = {{"#e3e3e3", "#ffdf7d"}},
     beacons = {{58, 42, 9, "back"}},
   },
   ["Structure-FOB"] = {
-    recolor = {{"#aaffff", "#ffaa55", {14, 26, 34, 14}}},
+    recolor = {{"#cacaca", "#ffdf7d", {14, 26, 34, 14}}},
     beacons = {{5, 39, 9, "back"}},
   },
   ["Structure-Mine"] = { beacons = {{82, 47, 9, "back"}} },

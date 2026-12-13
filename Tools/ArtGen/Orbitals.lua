@@ -3,22 +3,22 @@
 local dir = app.params["dir"]
 local pc = app.pixelColor
 local function hex(s) return pc.rgba(tonumber(s:sub(2, 3), 16), tonumber(s:sub(4, 5), 16), tonumber(s:sub(6, 7), 16), 255) end
-local RED, RED_HALO, MAST, AMBER, AMBER_LIT = hex("#ff5555"), hex("#ff0000"), hex("#555555"), hex("#ffaa00"), hex("#ffaa55")
+local RED, RED_HALO, MAST, AMBER, AMBER_LIT = hex("#ff0000"), hex("#aa0000"), hex("#717171"), hex("#ffbe00"), hex("#ffdf7d")
 
 local SPECS = {
   ["Orbital-PlasmaAccelerator"] = {
     -- Around the ring's centre: an amber band every 30 degrees, 9 wide, with a dark gap behind it.
     segments = {cx = 32, cy = 27, squash = 0.45, rmin = 9, period = 40, width = 13, gap = 0,
-                map = {["#ffffff"] = "#ffaa55", ["#aaffff"] = "#ffaa55", ["#aaaaaa"] = "#ffaa00", ["#55aaaa"] = "#ff5500"}},
+                map = {["#e3e3e3"] = "#ffdf7d", ["#cacaca"] = "#ffdf7d", ["#b6b6b6"] = "#ffbe00", ["#929292"] = "#ff7d00"}},
   },
   ["Orbital-Tradeport"] = {
-    recolor = {{"#ffaa55", "#ffaa00"}, {"#ffffaa", "#ffaa55"}},
+    recolor = {{"#ffbe7d", "#ffbe00"}, {"#ffdbb6", "#ffdf7d"}},
     tops = {{x = 31, mast = 4, color = "red"}},
   },
   ["Orbital-Satellite"] = { tops = {{x = 32, mast = 3, color = "red"}} },
   ["Orbital-Defenseplatform1"] = { tops = {{x = 31, mast = 3, color = "red"}} },
   ["Orbital-Colony"] = {
-    recolor = {{"#ffffaa", "#ffaa55"}, {"#aaaa55", "#ffaa00"}, {"#ffaa55", "#ffaa00"}},
+    recolor = {{"#ffdbb6", "#ffdf7d"}, {"#ff9e7d", "#ffbe00"}, {"#ffbe7d", "#ffbe00"}},
     tops = {{x = 34, mast = 4, color = "red", frames = {1, 20}}},
   },
   ["Orbital-Construction"] = {
@@ -31,7 +31,7 @@ local SPECS = {
   },
   ["Orbital-Aerostat"] = {
     delete = {"Layer 2", "Layer 7"},
-    every = {layer = "Layer 4", color = "#555555", step = 4, to = "#ffaa00"},
+    every = {layer = "Layer 4", color = "#717171", step = 4, to = "#ffbe00"},
     tops = {{x = 31, mast = 4, color = "red"}},
     floating = "Footprint_1x1",
   },
@@ -88,7 +88,7 @@ for name, spec in pairs(SPECS) do
     local s = spec.segments
     local map = {}
     for k, v in pairs(s.map) do map[hex(k)] = hex(v) end
-    local GAP = hex("#000055")
+    local GAP = hex("#2d2d2d")
     eachCel(spr, function(_, _, img)
       local any = false
       for y = 0, H - 1 do for x = 0, W - 1 do

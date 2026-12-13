@@ -11,16 +11,16 @@ python Tools\ArtGen\Generate.py ships       # regenerate one recipe straight int
 python Tools\ArtGen\Generate.py             # regenerate everything into Art/
 ```
 
-**Palette.** Everything here draws in EGA's 64 colours (`Design.md`, "Palette"). `Ega.lua` holds the table that
-converted the Apollo art, maps one file or a folder in place, and is run by `Generate.py` on every original it reads
-from git, so the conversions start from EGA too.
+**Palette.** Everything here draws in VGA's default 256 colours (`Design.md`, "Palette"). `Vga.lua` holds the
+palette and the table that converted the Apollo art, maps one file or a folder in place, and is run by `Generate.py`
+on every original it reads from git, so the conversions start from VGA too.
 
 Aseprite must be installed. Set `ASEPRITE` if it is not at `C:\Program Files\Aseprite\Aseprite.exe`. The conversions
 also need `git`, because they read their inputs from history.
 
 `--verify` is the check that the scripts still match what is committed. It bakes both sets with `Tools/BakeSprites.py`
 and compares the DDS and JSON byte for byte. On 2026-12-13 all 53 sprites reproduced exactly, after the conversion
-to EGA as before it.
+to VGA as before it.
 
 ## The 3D models
 

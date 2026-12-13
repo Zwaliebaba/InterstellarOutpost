@@ -8,9 +8,9 @@ local hex = iso.hex
 local W, H = 80, 76
 local spr, layers = iso.sprite(W, H, {"Rock", "Rig"})
 
-local MODULE = {top = hex("#aaaaaa"), left = hex("#55aaaa"), right = hex("#555555"), edge = hex("#aaffff"), base = hex("#555555"), corner = hex("#aaaaaa")}
-local STRUT, STRUT_DARK, ARM = hex("#555555"), hex("#000055"), hex("#55aaaa")
-local AMBER_LIT, AMBER = hex("#ffaa55"), hex("#ffaa00")
+local MODULE = {top = hex("#b6b6b6"), left = hex("#929292"), right = hex("#717171"), edge = hex("#cacaca"), base = hex("#454545"), corner = hex("#b6b6b6")}
+local STRUT, STRUT_DARK, ARM = hex("#717171"), hex("#2d2d2d"), hex("#929292")
+local AMBER_LIT, AMBER = hex("#ffdf7d"), hex("#ffbe00")
 
 local function line(img, x0, y0, x1, y1, colr, shade)
   local n = math.max(math.abs(x1 - x0), math.abs(y1 - y0))
@@ -27,7 +27,7 @@ local rig = Image(W, H, ColorMode.RGB)
 line(rig, 56, 40, 50, 49, STRUT, STRUT_DARK)            -- struts down to the rock
 line(rig, 64, 41, 54, 53, STRUT, STRUT_DARK)
 line(rig, 52, 34, 44, 40, ARM, STRUT_DARK)              -- the drill arm into the dig site
-line(rig, 44, 40, 42, 43, hex("#aaffff"))
+line(rig, 44, 40, 42, 43, hex("#cacaca"))
 line(rig, 30, 22, 30, 28, STRUT, STRUT_DARK)            -- the small module's leg
 local m1 = iso.new(rig, 60, 30)
 iso.box(m1, 0, 12, 0, 10, 0, 9, MODULE)
@@ -38,10 +38,10 @@ iso.box(m2, 0, 7, 0, 7, 0, 6, MODULE)
 iso.faceRect(m2, "left", 7, 1, 6, 2.5, 4.5, AMBER)
 -- A beacon mast on the large module.
 local bx, by = 60, 21
-rig:drawPixel(bx, by, hex("#000055"))
-for i = 1, 6 do rig:drawPixel(bx, by - i, hex("#555555")) end
-rig:drawPixel(bx, by - 7, hex("#ff5555"))
-rig:drawPixel(bx - 1, by - 7, hex("#ff0000")); rig:drawPixel(bx + 1, by - 7, hex("#ff0000")); rig:drawPixel(bx, by - 8, hex("#ff0000"))
+rig:drawPixel(bx, by, hex("#2d2d2d"))
+for i = 1, 6 do rig:drawPixel(bx, by - i, hex("#717171")) end
+rig:drawPixel(bx, by - 7, hex("#ff0000"))
+rig:drawPixel(bx - 1, by - 7, hex("#aa0000")); rig:drawPixel(bx + 1, by - 7, hex("#aa0000")); rig:drawPixel(bx, by - 8, hex("#aa0000"))
 
 -- Four frames of rock, the dig site's glow breathing in and out.
 local radii = {0.30, 0.35, 0.40, 0.35}

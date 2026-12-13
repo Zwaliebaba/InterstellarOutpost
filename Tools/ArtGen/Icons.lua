@@ -4,7 +4,7 @@
 local HERE = debug.getinfo(1, "S").source:match("^@(.*[/\\])") or ""
 local iso = dofile(HERE .. "Iso.lua")
 local hex = iso.hex
-local FILL, SHADE, OUTLINE = hex("#aaffff"), hex("#55aaaa"), hex("#000000")
+local FILL, SHADE, OUTLINE = hex("#cacaca"), hex("#929292"), hex("#202020")
 local GLYPHS = {
   {"Fighter", {"..x..", ".xxx.", "xx.xx", "x...x"}},
   {"Probe", {"..x..", ".xox.", "xooox", ".xox.", "..x.."}},
@@ -52,7 +52,7 @@ spr:saveAs(app.params["icons"])
 -- The spark: a pulsing white-hot core, an orange glow round it, sparks thrown off and rock chips.
 local W, N, C = 24, 8, 12
 local spr2, l2 = iso.sprite(W, W, {"Effect"})
-local RING = {hex("#ffffff"), hex("#ffaa55"), hex("#ffaa00"), hex("#ff5555"), hex("#ff0000")}
+local RING = {hex("#e3e3e3"), hex("#ffdf7d"), hex("#ffbe00"), hex("#ff0000"), hex("#aa0000")}
 local function hash(x, y, s)
   local n = (x * 374761393 + y * 668265263 + s * 2147483647) % 4294967296
   n = ((n ~ (n >> 13)) * 1274126177) % 4294967296
@@ -84,7 +84,7 @@ for f = 1, N do
       local ang = hash(burst, 1, 29) * 6.283
       local dist = R + 2 + t * 1.2
       local x, y = math.floor(C + math.cos(ang) * dist), math.floor(C + math.sin(ang) * dist * 0.7)
-      if x >= 0 and x < W - 1 and y >= 0 and y < W then img:drawPixel(x, y, hex("#555555")); img:drawPixel(x + 1, y, hex("#555555")) end
+      if x >= 0 and x < W - 1 and y >= 0 and y < W then img:drawPixel(x, y, hex("#717171")); img:drawPixel(x + 1, y, hex("#454545")) end
     end
   end
   spr2:newCel(l2["Effect"], f, img, Point(0, 0))
