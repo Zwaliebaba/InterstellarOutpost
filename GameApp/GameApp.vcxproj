@@ -101,6 +101,8 @@
     <ClInclude Include="SimulatedSession.h" />
     <ClInclude Include="SnapshotTimeline.h" />
     <ClInclude Include="Starfield.h" />
+    <ClInclude Include="StoryTeller.h" />
+    <ClInclude Include="StoryText.h" />
     <ClInclude Include="ViewZoom.h" />
     <ClInclude Include="pch.h" />
   </ItemGroup>
@@ -128,6 +130,8 @@
     <ClCompile Include="SimulatedSession.cpp" />
     <ClCompile Include="SnapshotTimeline.cpp" />
     <ClCompile Include="Starfield.cpp" />
+    <ClCompile Include="StoryTeller.cpp" />
+    <ClCompile Include="StoryText.cpp" />
     <ClCompile Include="ViewZoom.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>

@@ -23,6 +23,7 @@
 #include "Starfield.h"
 #include "StationField.h"
 #include "StationState.h"
+#include "StoryTeller.h"
 #include "ViewLayout.h"
 
 #include <algorithm>
@@ -69,6 +70,12 @@ public:
   /// The player's ore as the server last said (FlightClient::StockpileOre), for the HUD's top bar; nothing before it has.
   void SetStockpileOre(std::optional<std::uint32_t> _ore) noexcept;
 
+  /// The story's step as the server last said (FlightClient::Story), for the objectives and comms panels; nothing before it has.
+  void SetStory(std::optional<StoryStep> _step);
+
+  /// The answer to the skip offer that a click on its buttons gave since the last call, for the client to send; nothing if none.
+  [[nodiscard]] std::optional<StoryRequest> TakeStoryRequest() noexcept;
+
   /// One client tick: flies the own ship by _command, the command just sent, with its sequence, and fires a predicted shot
   /// if the gun fires. The delayed clock moves on a tick too.
   void Tick(const ShipCommand& _command);
@@ -97,7 +104,7 @@ public:
   }
 
   /// A click of _button at _cursorWindowPixels, with Shift held or not, on what the last frame drew. The HUD has first claim on
-  /// it; otherwise a left-click selects (Selection::Click) and a right-click orders the selected Miners onto the rock or the
+  /// it (a Miner's row selects, the skip offer's buttons answer it); otherwise a left-click selects (Selection::Click) and a right-click orders the selected Miners onto the rock or the
   /// Starbase under the cursor, and flashes the order's marker there. Returns the orders, for the client to send.
   [[nodiscard]] std::vector<OrderRequest> Click(Neuron::MouseButton _button, Neuron::PixelPoint _cursorWindowPixels, bool _shift);
 
@@ -184,7 +191,8 @@ private:
   [[nodiscard]] const SizedEffects& EffectsFor(ShipClass _shipClass) const noexcept;
 
   /// Whether the HUD takes a click at _cursorWindowPixels: a click on a HUD panel is the HUD's, and the world under it is not
-  /// picked. The one place the HUD is asked; step 5's Miners panel answers here and selects through m_selection.
+  /// picked. The one place the HUD is asked: the Miners panel selects through m_selection, and the skip offer's buttons answer
+  /// through m_story.
   [[nodiscard]] bool HudClaimsClick(Neuron::PixelPoint _cursorWindowPixels, Neuron::MouseButton _button, bool _shift);
 
   /// The class of _shipId, for an event: the own ship's, or the delayed timeline's word, or a Frigate if neither knows.
@@ -288,6 +296,8 @@ private:
   std::optional<OrderMarker> m_orderMarker;
   std::optional<std::uint32_t> m_stockpileOre;
   std::vector<MinerRow> m_minerRows; // the Miners panel's, from the newest snapshot
+  StoryTeller m_story;               // what the objectives and comms panels show
+  std::optional<StoryRequest> m_storyRequest;
 #if defined(_DEBUG)
   ShotDiagnostics m_shotDiagnostics; // F9's, in a Debug build only
 #endif

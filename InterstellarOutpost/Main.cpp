@@ -483,6 +483,10 @@ int Run(HINSTANCE _instance)
         }
       }
     }
+    if (const std::optional<Game::StoryRequest> storyRequest = scene.TakeStoryRequest())
+    {
+      static_cast<void>(client.SendStoryRequest(*storyRequest));
+    }
     mouse.EndFrame();
 
     // Each tick in the order a remote server would see it: the command goes out and the client flies it at once, the
@@ -543,6 +547,7 @@ int Run(HINSTANCE _instance)
     zoom.Update(static_cast<float>(deltaMs) / 1000.0f);
     renderer.SetZoom(zoom.Current());
     scene.SetStockpileOre(client.StockpileOre());
+    scene.SetStory(client.Story());
     scene.Render(renderer, clock.TickFraction(), deltaMs);
     if (!renderer.RenderFrame(swapChain, error))
     {
