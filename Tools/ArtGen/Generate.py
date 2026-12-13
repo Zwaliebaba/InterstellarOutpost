@@ -102,7 +102,7 @@ STATIONS = [
   ("Greenhouse", "Orbitals/Orbital-Greenhouse.aseprite", 2, 14, 5),
   ("Habitat", "Orbitals/Orbital-Habitat.aseprite", 2, 20, 5),
   ("Module", "Orbitals/Orbital-Module.aseprite", 1, 22, 4),
-  ("PowerStation", "Structures/Structure-PowerStation.aseprite", 5, 40, 9),
+  ("PowerStation", "Structures/Structure-PowerStation.aseprite", 5, None, None),  # floats, with no deck
   ("PowerPlant", "Structures/Structure-PowerPlant.aseprite", 2, 24, 5),
   ("Fusionreactor", "Structures/Structure-Fusionreactor.aseprite", 2, 10, 5),
 ]
@@ -117,19 +117,17 @@ def ships(job: Job) -> None:
 
 def stations(job: Job) -> None:
   for model, relative, size, top, depth in STATIONS:
+    if top is None:
+      job.aseprite("RenderModels.lua", model=model, out=job.out(relative).as_posix())
+      continue
     raw = job.work / f"{model}-raw.aseprite"
     job.aseprite("RenderModels.lua", model=model, out=raw.as_posix())
     job.deck(raw, job.out(relative), size, 0, top, depth)
 
 
 def starbase(job: Job) -> None:
-  raw = job.work / "Starbase-raw.aseprite"
-  job.aseprite("Starbase.lua", out=raw.as_posix())
-  decked = job.work / "accents" / "Orbital-Starbase.aseprite"
-  decked.parent.mkdir(parents=True, exist_ok=True)
-  job.deck(raw, decked, 6, 0, 44, 9)
-  job.aseprite("Accents.lua", dir=decked.parent.as_posix())
-  shutil.copyfile(decked, job.out("Orbitals/Orbital-Starbase.aseprite"))
+  # A ring station with no deck, after the owner's picture of 2026-12-13.
+  job.aseprite("RenderModels.lua", model="Starbase", out=job.out("Orbitals/Orbital-Starbase.aseprite").as_posix())
 
 
 def environment(job: Job) -> None:
@@ -211,7 +209,7 @@ def orbitals(job: Job) -> None:
 RECIPES = [
   Recipe("ships", list(SHIPS.values()), ships, "the twelve ship models (RenderModels.lua)"),
   Recipe("stations", [s[1] for s in STATIONS], stations, "the seven station models on decks (RenderModels.lua, Deck.lua)"),
-  Recipe("starbase", ["Orbitals/Orbital-Starbase.aseprite"], starbase, "the HQ (Starbase.lua, Deck.lua, Accents.lua)"),
+  Recipe("starbase", ["Orbitals/Orbital-Starbase.aseprite"], starbase, "the HQ, a ring station (Models/Starbase.lua)"),
   Recipe("environment", ["Orbitals/Orbital-MiningRig.aseprite", "Orbitals/Orbital-Solarfield.aseprite"]
          + [f"Environment/{n}.aseprite" for n in ("Asteroid-Large", "Asteroid-Medium", "Asteroid-Small", "Planet")],
          environment, "the mining rig, the solar field, asteroids and planet (MiningRig.lua, Solarfield.lua, Environment.lua)"),

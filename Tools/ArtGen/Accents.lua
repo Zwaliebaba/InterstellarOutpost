@@ -11,7 +11,6 @@ local MAST, MAST_FOOT, RED, RED_HALO = hex("#717171"), hex("#2d2d2d"), hex("#ff0
 local SPECS = {
   ["Orbital-Spacestation"] = { beacons = {{5, 38, 9, "back"}} },
   ["Orbital-Shipyard1"] = { beacons = {{80, 66, 9, "back"}} },
-  ["Orbital-Starbase"] = { beacons = {{6, 92, 16, "back"}, {186, 92, 16, "back"}} },
   ["Orbital-Biosphere"] = { beacons = {{5, 45, 9, "back"}} },
   ["Orbital-City"] = { beacons = {{58, 54, 9, "back"}} },
   ["Orbital-Depot"] = { beacons = {{5, 40, 9, "back"}} },
