@@ -57,6 +57,9 @@
     <ClInclude Include="LaserArt.h">
       <Filter>Presentation</Filter>
     </ClInclude>
+    <ClInclude Include="MinerPanel.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
     <ClInclude Include="Minimap.h">
       <Filter>Interface</Filter>
     </ClInclude>
@@ -127,6 +130,9 @@
     </ClCompile>
     <ClCompile Include="LaserArt.cpp">
       <Filter>Presentation</Filter>
+    </ClCompile>
+    <ClCompile Include="MinerPanel.cpp">
+      <Filter>Interface</Filter>
     </ClCompile>
     <ClCompile Include="Minimap.cpp">
       <Filter>Interface</Filter>

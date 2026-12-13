@@ -1,6 +1,6 @@
 # MVP 4 — Mine a belt, and keep it
 
-**Status: drafted 2026-12-13 from the owner's answers (§0). The build is planned in five steps (§9), each merged on its own. Step 1 is built: identity and the world store ([ADR-022](ADR/ADR-022-world-store.md)). Step 2 is built: the belt ([ADR-023](ADR/ADR-023-asteroid-belt.md)). The two are merged: the world store keeps the belt. Step 3 is built: the Miners, their orders and the stockpile ([ADR-024](ADR/ADR-024-miners-and-mining.md)). Step 4 is built: the mouse, selection and `OrderRequest` ([ADR-026](ADR/ADR-026-mouse-selection-and-orders.md)).**
+**Status: drafted 2026-12-13 from the owner's answers (§0). The build is planned in five steps (§9), each merged on its own. Step 1 is built: identity and the world store ([ADR-022](ADR/ADR-022-world-store.md)). Step 2 is built: the belt ([ADR-023](ADR/ADR-023-asteroid-belt.md)). The two are merged: the world store keeps the belt. Step 3 is built: the Miners, their orders and the stockpile ([ADR-024](ADR/ADR-024-miners-and-mining.md)). Step 4 is built: the mouse, selection and `OrderRequest` ([ADR-026](ADR/ADR-026-mouse-selection-and-orders.md)). Step 5 is built: the HUD's ore readout, Miners panel and minimap additions ([ADR-027](ADR/ADR-027-hud-mining.md)).**
 
 The fourth playable build, and the first slice of the outpost game `Design.md` settles as the core of play. The first three MVPs built the pilot's half: flying, fighting, and a server that carries a crowd. This one builds the first piece of the other half. **An asteroid belt drifts past the field. The player orders two Miners to it with the mouse. They cut ore, haul it to the Starbase and add it to a stockpile the HUD shows. The drones can kill them on the way.** And from this build on, **the world is kept**: the stockpile, the ships, the drones and the rocks are as they were when the game last closed.
 
@@ -161,27 +161,28 @@ A selected Miner is drawn with a **selection bracket**, four corners round the o
 
 ---
 
-## 6. The HUD — *proposed*
+## 6. The HUD — *built; [ADR-027](ADR/ADR-027-hud-mining.md)*
 
-As far as the mockup goes ([`HUD.md`](HUD.md)):
+As far as the sample screen goes ([`HUD.md`](HUD.md) §10):
 
-- **Top bar**: an ore readout, `Ore 1 240`, with an ore icon drawn to the UI art rules.
-- **Miners panel**, beside the ship panel: one row per Miner, showing its state (`Docked`, `To rock`, `Mining`, `Hauling`, `Destroyed 12 s`), its hull bar and its hold as a bar out of `MINER_CAPACITY`. A selected Miner's row is highlighted. Clicking a row selects as clicking the ship does (§5).
-- **Minimap**: the belt's rocks as dots, the Miners in the faction colour, and the selection.
+- **Top bar**: after the sector label, an ore icon and the readout `Ore 1 240`, thousands set apart with a plain space. It appears with the first `Stockpile`.
+- **Miners panel**, bottom right, left of the ship panel: one row per Miner in berth order, showing its state (`Docked`, `To rock`, `Mining`, `Hauling`, `Destroyed 12 s`, the seconds rounded up), its hull bar and its hold as a bar out of `MINER_CAPACITY`. A selected Miner's row is highlighted. `Hud::MinerShipAt` gives the row under a click, so clicking a row selects as clicking the ship does (§5), and `Hud::HitTest` keeps a click on any panel from reaching the world.
+- **Minimap**: the belt's rocks as grey dots 3, 2 or 1 cells across by size, the own Miners as blips in the faction colour, and a ring round each selected one.
 
-The text is DirectWrite, as ADR-021 settles. The new panel and icon are nine-slice and plain slices in `Art/UI/UI-Hud.aseprite`.
+The text is DirectWrite, as ADR-021 settles. The new pieces are nine-slice and plain slices in `Art/UI/UI-Hud.aseprite`, drawn by `Tools/ArtGen/Hud.py`.
 
 ---
 
-## 7. What the protocol gains — *built; [ADR-022](ADR/ADR-022-world-store.md), [ADR-023](ADR/ADR-023-asteroid-belt.md), [ADR-024](ADR/ADR-024-miners-and-mining.md), [ADR-026](ADR/ADR-026-mouse-selection-and-orders.md)*
+## 7. What the protocol gains — *built; [ADR-022](ADR/ADR-022-world-store.md), [ADR-023](ADR/ADR-023-asteroid-belt.md), [ADR-024](ADR/ADR-024-miners-and-mining.md), [ADR-026](ADR/ADR-026-mouse-selection-and-orders.md), [ADR-027](ADR/ADR-027-hud-mining.md)*
 
-`FLIGHT_PROTOCOL_VERSION` is introduced in step 1, at 1 (there was none before). **It stays 1 through the merge of steps 1 and 2**: both were built in this unreleased MVP, so the rock records are part of version 1. **It stays 1 through step 3 as well**, built in the same unreleased MVP: the Miner's fields in `SensedShip` and the `Stockpile` message are part of version 1. **And through step 4**: `OrderRequest` is part of version 1.
+`FLIGHT_PROTOCOL_VERSION` is introduced in step 1, at 1 (there was none before). **It stays 1 through the merge of steps 1 and 2**: both were built in this unreleased MVP, so the rock records are part of version 1. **It stays 1 through step 3 as well**, built in the same unreleased MVP: the Miner's fields in `SensedShip` and the `Stockpile` message are part of version 1. **And through step 4**: `OrderRequest` is part of version 1. **And through step 5**: the snapshot's Miner slots are part of version 1 too.
 
 - **`Hello{protocolVersion, playerId}`**, client to server, first. *Built in step 1 ([ADR-022](ADR/ADR-022-world-store.md)).*
 - **`OrderRequest{shipId, order}`**, client to server: ten bytes, the kind (5), the ship id, the order's kind (`Mine` or `Dock`) and the rock id (0 for `Dock`). *Built in step 4 ([ADR-026](ADR/ADR-026-mouse-selection-and-orders.md)).*
 - **`SensedShip`** gains a flag `ownedByYou`, set for each player on the ships that are theirs (the owner's id itself is never sent), `mining`, and for own Miners their `cargo` and `phase`. A ship record is 30 bytes. *Built in step 3 ([ADR-024](ADR/ADR-024-miners-and-mining.md)).*
 - **Rocks** (built in step 2, ADR-023): `RockEntered{id, size, ore, entryTick, entryWorld}`, `RockChanged{id, size, ore}`, `RockGone{id}`, and the whole belt in the first snapshot a player gets after their `Hello`, and again in the next one after a restore. `ShotEndReason` gains `Rock`.
 - **`Stockpile{ore}`** for the player: a message of its own, sent after the snapshot of the tick it rose in, and once after their `Hello`. *Built in step 3 ([ADR-024](ADR/ADR-024-miners-and-mining.md)).*
+- **`MinerSlot{shipId, respawnTicks}`**, one for each of the player's Miners in every snapshot, in berth order: the Miner's ship, or 0 and the ticks until it is back while it is destroyed. A slot is 6 bytes. *Built in step 5 ([ADR-027](ADR/ADR-027-hud-mining.md)).*
 
 ---
 
@@ -226,6 +227,6 @@ Each step is a PR of its own, merged before the next starts, with its ADR in the
 | 2 — *built; [ADR-023](ADR/ADR-023-asteroid-belt.md)* | The belt: rocks, drift, refill, circle blocking on server and client, shrinking, drawing, the placement tests. Rocks persist (the `BeltState` and its encoding, written as `World.dat`'s `BELT` section since the merge of steps 1 and 2). | Server and client, and needs no Miner. Mining can be tested once this exists. |
 | 3 — *built; [ADR-024](ADR/ADR-024-miners-and-mining.md)* | Miners, ownership, `MineOrder` and `DockOrder`, cargo, the stockpile, destruction and return. Tested through the server with orders given in code. | Needs the belt. The mouse is not needed to prove it works. |
 | 4 — *built; [ADR-026](ADR/ADR-026-mouse-selection-and-orders.md)* | The mouse: screen to world, picking, selection, the bracket, `OrderRequest` and its validation. | Needs Miners to order. |
-| 5 | The HUD: ore, the Miners panel, the minimap's rocks and Miners. | Client only. Needs step 3's records; can go beside step 4. |
+| 5 — *built; [ADR-027](ADR/ADR-027-hud-mining.md)* | The HUD: ore, the Miners panel, the minimap's rocks and Miners. | Client only. Needs step 3's records; can go beside step 4. |
 
 Each step leaves the game playable: after step 2 the Frigate flies among drifting rocks, and after step 3 the Miners can be watched working, ordered by a test key in Debug builds only, which step 4 removed: after step 4 they are ordered with the mouse.

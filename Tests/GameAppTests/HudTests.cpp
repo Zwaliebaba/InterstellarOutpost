@@ -1,12 +1,18 @@
 #include "pch.h"
 
 #include "CombatTuning.h"
+#include "FactionColors.h"
 #include "Hud.h"
+#include "MiningTuning.h"
 #include "Minimap.h"
 #include "StationField.h"
 
 #include <algorithm>
+#include <array>
+#include <iterator>
+#include <optional>
 #include <utility>
+#include <vector>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
@@ -19,12 +25,12 @@ namespace
 constexpr std::uint32_t HUD_SLOT = 5;
 constexpr std::uint32_t FONT_SLOT = 6;
 
-// The HUD art's sidecar as the bake writes it for UI-Hud, cut down: the frame trimmed to 46 x 23 at the canvas's corner,
+// The HUD art's sidecar as the bake writes it for UI-Hud, cut down: the frame trimmed to 48 x 23 at the canvas's corner,
 // and every piece the HUD reads.
 constexpr std::string_view HUD_SIDECAR = R"({
   "version": 1, "source": "UI/UI-Hud.aseprite", "texture": "UI-Hud.dds", "textureFormat": "B8G8R8A8_UNORM",
-  "textureWidth": 46, "textureHeight": 23, "canvasWidth": 48, "canvasHeight": 32,
-  "cells": [{"x": 0, "y": 0, "width": 46, "height": 23}],
+  "textureWidth": 48, "textureHeight": 23, "canvasWidth": 48, "canvasHeight": 32,
+  "cells": [{"x": 0, "y": 0, "width": 48, "height": 23}],
   "frames": [{"cell": 0, "offsetX": 0, "offsetY": 0, "durationMs": 100}],
   "tags": [],
   "slices": [
@@ -39,7 +45,12 @@ constexpr std::string_view HUD_SIDECAR = R"({
     {"name": "BlipOwn", "keys": [{"frame": 0, "x": 37, "y": 0, "width": 3, "height": 3}]},
     {"name": "BlipAlly", "keys": [{"frame": 0, "x": 41, "y": 0, "width": 2, "height": 2}]},
     {"name": "BlipOther", "keys": [{"frame": 0, "x": 44, "y": 0, "width": 2, "height": 2}]},
-    {"name": "Emblem", "keys": [{"frame": 0, "x": 22, "y": 12, "width": 13, "height": 11}]}
+    {"name": "Emblem", "keys": [{"frame": 0, "x": 22, "y": 12, "width": 13, "height": 11}]},
+    {"name": "OreIcon", "keys": [{"frame": 0, "x": 37, "y": 5, "width": 7, "height": 6}]},
+    {"name": "HoldFill", "keys": [{"frame": 0, "x": 45, "y": 5, "width": 1, "height": 3}]},
+    {"name": "Highlight", "keys": [{"frame": 0, "x": 37, "y": 13, "width": 3, "height": 3, "center": {"x": 1, "y": 1, "width": 1, "height": 1}}]},
+    {"name": "BlipMiner", "keys": [{"frame": 0, "x": 41, "y": 13, "width": 2, "height": 2}]},
+    {"name": "BlipSelected", "keys": [{"frame": 0, "x": 44, "y": 13, "width": 4, "height": 4}]}
   ]
 })";
 
@@ -51,6 +62,45 @@ Game::HudArt ReadTestArt()
   Game::HudArt art;
   Assert::IsTrue(Game::ReadHudArt(sheet, HUD_SLOT, art, error));
   return art;
+}
+
+/// An own Miner, sensed at _world.
+Game::SensedShip OwnMiner(Game::EntityId _id, Neuron::WorldVector _world)
+{
+  Game::SensedShip miner;
+  miner.id = _id;
+  miner.shipClass = Game::ShipClass::Miner;
+  miner.ownedByYou = true;
+  miner.positionWorld = _world;
+  return miner;
+}
+
+/// Two rows: Miner 31 mining with half a hold, and a destroyed Miner 12 s from coming back.
+std::vector<Game::MinerRow> TwoMinerRows()
+{
+  return {{31u, Game::MinerActivity::Mining, std::uint8_t{80}, 50, 0}, {0u, Game::MinerActivity::Destroyed, std::uint8_t{0}, 0, 720}};
+}
+
+/// A rock of _size whose center is at _world.
+Game::DrawnRock RockAt(Neuron::WorldVector _world, Game::RockSize _size)
+{
+  Game::DrawnRock rock;
+  rock.size = _size;
+  rock.positionWorld = _world;
+  return rock;
+}
+
+/// The instances of _batch drawn from _piece's texels.
+std::vector<Neuron::OverlayInstance> InstancesOf(const Neuron::OverlayBatch& _batch, const Neuron::OverlayArt& _piece)
+{
+  std::vector<Neuron::OverlayInstance> found;
+  std::ranges::copy_if(_batch.Instances(), std::back_inserter(found),
+                       [&_piece](const Neuron::OverlayInstance& _instance)
+                       {
+                         return _instance.textureSlot == _piece.textureSlot && static_cast<int>(_instance.texelX) == _piece.texelRect.x &&
+                                static_cast<int>(_instance.texelY) == _piece.texelRect.y;
+                       });
+  return found;
 }
 
 /// A font with a 4 x 6 box for every HUD character, advancing 5 pixels.
@@ -114,6 +164,27 @@ public:
     Assert::AreEqual(std::string("20 / 40"), Game::FormatPoints(50, Game::FullShieldPoints(Game::ShipClass::Frigate)));
     Assert::AreEqual(std::string("35 / 60"), Game::FormatPoints(59, Game::FullHullPoints(Game::ShipClass::Destroyer)));
     Assert::AreEqual(std::string("0 / 0"), Game::FormatPoints(100, Game::FullShieldPoints(Game::ShipClass::Destroyer)));
+  }
+
+  TEST_METHOD(AMinerHasItsOwnFullValuesAndName)
+  {
+    Assert::AreEqual(Game::MINER_HULL, Game::FullHullPoints(Game::ShipClass::Miner));
+    Assert::AreEqual(Game::MINER_SHIELD, Game::FullShieldPoints(Game::ShipClass::Miner));
+    Assert::AreEqual(std::string("30 / 60"), Game::FormatPoints(50, Game::FullHullPoints(Game::ShipClass::Miner)));
+    Assert::IsTrue(Game::ShipClassName(Game::ShipClass::Miner) == "Miner");
+    Assert::IsTrue(Game::ShipClassName(Game::ShipClass::Destroyer) == "Destroyer");
+    Assert::IsTrue(Game::ShipClassName(Game::ShipClass::Frigate) == "Frigate");
+  }
+
+  TEST_METHOD(TheOreReadoutSetsThousandsApartWithASpace)
+  {
+    Assert::AreEqual(std::string("Ore 0"), Game::FormatOre(0));
+    Assert::AreEqual(std::string("Ore 999"), Game::FormatOre(999));
+    Assert::AreEqual(std::string("Ore 1 000"), Game::FormatOre(1000));
+    Assert::AreEqual(std::string("Ore 1 240"), Game::FormatOre(1240));
+    Assert::AreEqual(std::string("Ore 123 456"), Game::FormatOre(123456));
+    Assert::AreEqual(std::string("Ore 1 234 567"), Game::FormatOre(1234567));
+    Assert::AreEqual(std::string("Ore 4 294 967 295"), Game::FormatOre(0xFFFFFFFFu));
   }
 
   TEST_METHOD(OnlyAnEmptyBarIsEmptyAndOnlyAFullBarIsFull)
@@ -209,6 +280,24 @@ public:
     Assert::AreEqual(Game::MINIMAP_WIDTH_CELLS * Game::MINIMAP_HEIGHT_CELLS, cells);
   }
 
+  TEST_METHOD(ARocksDotIsItsSpritesSizeInCells)
+  {
+    // Asteroid-Large is 57 x 54 pixels, Medium 39 x 33 and Small 18 x 17, at 16 projected pixels a cell.
+    Assert::AreEqual(57 / Game::MINIMAP_PIXELS_PER_CELL, Game::RockDotCells(Game::RockSize::Large));
+    Assert::AreEqual(39 / Game::MINIMAP_PIXELS_PER_CELL, Game::RockDotCells(Game::RockSize::Medium));
+    Assert::AreEqual(18 / Game::MINIMAP_PIXELS_PER_CELL, Game::RockDotCells(Game::RockSize::Small));
+  }
+
+  TEST_METHOD(ARectangleOfCellsIsCutOffAtTheMapsEdge)
+  {
+    const Neuron::PixelRect inside = Game::ClipToMinimap({10, 10, 3, 3});
+    Assert::IsTrue(inside.x == 10 && inside.y == 10 && inside.width == 3 && inside.height == 3);
+    const Neuron::PixelRect corner = Game::ClipToMinimap({-1, Game::MINIMAP_HEIGHT_CELLS - 2, 3, 3});
+    Assert::IsTrue(corner.x == 0 && corner.y == Game::MINIMAP_HEIGHT_CELLS - 2 && corner.width == 2 && corner.height == 2);
+    Assert::AreEqual(0, Game::ClipToMinimap({Game::MINIMAP_WIDTH_CELLS, 0, 3, 3}).width);
+    Assert::AreEqual(0, Game::ClipToMinimap({-3, -3, 3, 3}).width);
+  }
+
   TEST_METHOD(AZoneIsAFootprintGrownWithRoundedCorners)
   {
     const Game::ZoneOutline zone{{0.0f, 0.0f, 6.0f, 6.0f}, 12.0f};
@@ -232,6 +321,12 @@ public:
     Assert::AreEqual(4, art.minimapFrame.stretchRect.x);
     Assert::AreEqual(22, art.emblem.texelRect.x);
     Assert::AreEqual(12, art.emblem.texelRect.y);
+    Assert::AreEqual(7, art.oreIcon.texelRect.width);
+    Assert::AreEqual(6, art.oreIcon.texelRect.height);
+    Assert::AreEqual(45, art.holdFill.texelRect.x);
+    Assert::AreEqual(1, art.highlight.stretchRect.width);
+    Assert::AreEqual(41, art.blipMiner.texelRect.x);
+    Assert::AreEqual(4, art.blipSelected.texelRect.width);
   }
 
   TEST_METHOD(AMissingOrMisplacedPieceIsRefused)
@@ -263,6 +358,11 @@ public:
     others[0].positionWorld = {40.0f, 6.0f};
     others[1].faction = Game::PLAYER_FACTION;
     others[1].positionWorld = {50.0f, 30.0f};
+    others.push_back(OwnMiner(31, {50.0f, 25.0f}));
+    const std::vector<Game::MinerRow> rows = TwoMinerRows();
+    const std::vector<Game::DrawnRock> rocks = {RockAt({46.0f, -3.0f}, Game::RockSize::Large),
+                                                RockAt({40.0f, 0.0f}, Game::RockSize::Small)};
+    const std::array<Game::EntityId, 1> selected{31};
     Game::HudFrame frame;
     frame.sessionTicks = 3600;
     frame.delayMs = 100;
@@ -270,6 +370,10 @@ public:
     frame.ownShipWorld = Game::SHIP_START_WORLD;
     frame.otherShips = others;
     frame.viewPixels = {256, 400, 640, 360};
+    frame.stockpileOre = 1240u;
+    frame.minerRows = rows;
+    frame.rocks = rocks;
+    frame.selectedShipIds = selected;
 
     for (const auto& [window, scale] : {std::pair{Neuron::PixelSize{1920, 1080}, 3}, std::pair{Neuron::PixelSize{1366, 768}, 2}})
     {
@@ -338,6 +442,122 @@ public:
     Neuron::OverlayBatch batch(3);
     hud.Build(Game::HudFrame{}, {1920, 1080}, batch);
     Assert::IsTrue(batch.Instances().empty());
+    Assert::IsFalse(hud.HitTest({10, 10}));
+  }
+
+  TEST_METHOD(TheOreReadoutShowsOnceTheServerHasSaid)
+  {
+    const Game::HudArt art = ReadTestArt();
+    Game::Hud hud;
+    hud.SetArt(art);
+    Game::HudFrame frame;
+    Neuron::OverlayBatch before(3);
+    hud.Build(frame, {1920, 1080}, before);
+    Assert::IsTrue(InstancesOf(before, art.oreIcon).empty());
+
+    frame.stockpileOre = 1240u;
+    Neuron::OverlayBatch after(3);
+    hud.Build(frame, {1920, 1080}, after);
+    const std::vector<Neuron::OverlayInstance> icons = InstancesOf(after, art.oreIcon);
+    Assert::AreEqual(std::size_t{1}, icons.size());
+    // In the top bar, ORE_ICON_TOP 3 art pixels down, after the sector: right of the second separator.
+    Assert::AreEqual(9, icons[0].yPixels);
+    const std::vector<Neuron::OverlayInstance> separators = InstancesOf(after, art.separator);
+    Assert::AreEqual(std::size_t{3}, separators.size());
+    Assert::IsTrue(std::ranges::count_if(separators, [&icons](const Neuron::OverlayInstance& _separator)
+                                         { return _separator.xPixels + 6 * 3 == icons[0].xPixels; }) == 1);
+  }
+
+  TEST_METHOD(TheMinimapShowsTheRocksAndTheOwnMinersInTheirRamp)
+  {
+    const Game::HudArt art = ReadTestArt();
+    Game::Hud hud;
+    hud.SetArt(art);
+    const std::vector<Game::SensedShip> others = {OwnMiner(31, {50.0f, 25.0f}), OwnMiner(32, {52.0f, 25.0f})};
+    const std::vector<Game::DrawnRock> rocks = {RockAt(Game::SHIP_START_WORLD, Game::RockSize::Large)};
+    const std::array<Game::EntityId, 1> selected{32};
+    Game::HudFrame frame;
+    frame.ownShipWorld = Game::SHIP_START_WORLD;
+    frame.ownRampIndex = Game::RampIndexFor(Game::PLAYER_FACTION);
+    frame.otherShips = others;
+    frame.rocks = rocks;
+    frame.selectedShipIds = selected;
+    Neuron::OverlayBatch batch(3);
+    hud.Build(frame, {1920, 1080}, batch);
+
+    // The rock under the ship: a 3 x 3 dot round the map's middle cell, in the rocks' grey.
+    const auto dots = std::ranges::count_if(batch.Instances(),
+                                            [](const Neuron::OverlayInstance& _instance)
+                                            {
+                                              return _instance.textureSlot == Neuron::SOLID_COLOR_SLOT &&
+                                                     _instance.colorBgra == 0xFFA8B5B2u && _instance.widthPixels == 9 &&
+                                                     _instance.heightPixels == 9;
+                                            });
+    Assert::AreEqual(1, static_cast<int>(dots));
+    // Both Miners in the player's ramp, not as allies, and a ring round the selected one only.
+    const std::vector<Neuron::OverlayInstance> miners = InstancesOf(batch, art.blipMiner);
+    Assert::AreEqual(std::size_t{2}, miners.size());
+    for (const Neuron::OverlayInstance& miner : miners)
+    {
+      Assert::AreEqual(static_cast<std::uint32_t>(frame.ownRampIndex), miner.rampIndex);
+    }
+    Assert::IsTrue(InstancesOf(batch, art.blipAlly).empty());
+    const std::vector<Neuron::OverlayInstance> rings = InstancesOf(batch, art.blipSelected);
+    Assert::AreEqual(std::size_t{1}, rings.size());
+    Assert::AreEqual(miners[1].xPixels - 3, rings[0].xPixels);
+    Assert::AreEqual(miners[1].yPixels - 3, rings[0].yPixels);
+  }
+
+  TEST_METHOD(TheMinersPanelHighlightsTheSelectedRowAndAnswersClicks)
+  {
+    const Game::HudArt art = ReadTestArt();
+    const Neuron::GlyphAtlas font = TestFont();
+    Game::Hud hud;
+    hud.SetArt(art);
+    hud.SetFonts({&font, FONT_SLOT}, {&font, FONT_SLOT});
+    const std::vector<Game::MinerRow> rows = TwoMinerRows();
+    const std::array<Game::EntityId, 1> selected{31};
+    Game::HudFrame frame;
+    frame.minerRows = rows;
+    frame.selectedShipIds = selected;
+    const Neuron::PixelSize window{1920, 1080};
+    Neuron::OverlayBatch batch(3);
+    hud.Build(frame, window, batch);
+
+    const Game::MinerPanelLayout layout = Game::LayoutMinerPanel(window, 3, rows.size());
+    // The highlight fills the selected row's band, and the destroyed Miner's row has none.
+    const std::vector<Neuron::OverlayInstance> highlight = InstancesOf(batch, art.highlight);
+    Assert::IsFalse(highlight.empty());
+    for (const Neuron::OverlayInstance& piece : highlight)
+    {
+      Assert::IsTrue(Game::RectContains(layout.rowsPixels[0], {piece.xPixels, piece.yPixels}));
+    }
+    // Two hull bars and two holds: the mining Miner's hold half full inside its 28-pixel well, the destroyed one's empty.
+    const std::vector<Neuron::OverlayInstance> holds = InstancesOf(batch, art.holdFill);
+    Assert::AreEqual(std::size_t{1}, holds.size());
+    Assert::AreEqual(14u * 3u, holds[0].widthPixels);
+    Assert::AreEqual(std::size_t{2}, InstancesOf(batch, art.hullFill).size()); // the ship panel's hull bar, and the mining Miner's
+
+    // A click on the first row is the Miner's; on the destroyed one's, on the title and on the minimap it is the HUD's alone.
+    const Neuron::PixelRect first = layout.rowsPixels[0];
+    const Neuron::PixelRect second = layout.rowsPixels[1];
+    Assert::AreEqual(Game::EntityId{31}, hud.MinerShipAt({first.x + 1, first.y + 1}).value_or(0));
+    Assert::IsFalse(hud.MinerShipAt({second.x + 1, second.y + 1}).has_value());
+    Assert::IsTrue(hud.HitTest({second.x + 1, second.y + 1}));
+    Assert::IsFalse(hud.MinerShipAt({layout.panelPixels.x + 20, layout.panelPixels.y + 20}).has_value());
+    Assert::IsTrue(hud.HitTest({layout.panelPixels.x + 20, layout.panelPixels.y + 20}));
+    Assert::IsTrue(hud.HitTest({5, 5}));                                                 // the top bar
+    Assert::IsTrue(hud.HitTest({20, window.heightPixels - 20}));                         // the minimap
+    Assert::IsTrue(hud.HitTest({window.widthPixels - 20, window.heightPixels - 20}));    // the ship panel
+    Assert::IsFalse(hud.HitTest({window.widthPixels / 2, window.heightPixels / 2}));     // the world
+    Assert::IsFalse(hud.HitTest({layout.panelPixels.x - 6, layout.panelPixels.y + 20})); // left of the Miners panel
+
+    // With no Miners there is no panel, and nothing there to click.
+    frame.minerRows = {};
+    Neuron::OverlayBatch empty(3);
+    hud.Build(frame, window, empty);
+    Assert::IsFalse(hud.HitTest({first.x + 1, first.y + 1}));
+    Assert::IsFalse(hud.MinerShipAt({first.x + 1, first.y + 1}).has_value());
   }
 };
 

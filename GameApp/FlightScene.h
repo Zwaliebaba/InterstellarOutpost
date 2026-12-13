@@ -63,6 +63,9 @@ public:
   /// The debug delay F8 set, each way, and its jitter, for the HUD to show.
   void SetDebugDelay(std::uint64_t _delayMs, std::uint64_t _jitterMs) noexcept;
 
+  /// The player's ore as the server last said (FlightClient::StockpileOre), for the HUD's top bar; nothing before it has.
+  void SetStockpileOre(std::optional<std::uint32_t> _ore) noexcept;
+
   /// One client tick: flies the own ship by _command, the command just sent, with its sequence, and fires a predicted shot
   /// if the gun fires. The delayed clock moves on a tick too.
   void Tick(const ShipCommand& _command);
@@ -234,6 +237,8 @@ private:
   Neuron::SpriteAsset m_selectionAsset;
   SelectionArt m_selectionArt;
   std::optional<OrderMarker> m_orderMarker;
+  std::optional<std::uint32_t> m_stockpileOre;
+  std::vector<MinerRow> m_minerRows; // the Miners panel's, from the newest snapshot
 };
 
 } // namespace Game

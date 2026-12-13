@@ -666,6 +666,42 @@ public:
     TickUntil(server, pilot, 2, [&] { return InPhase(server, pilot, 0, Game::MinerPhase::ToRock); });
   }
 
+  TEST_METHOD(TheOwnerIsToldEachMinersShipAndHowLongADestroyedOneHasLeft)
+  {
+    // As above: no safe zone, the player's Frigate far away, and a drone whose patrol runs at the first Miner's berth.
+    const Neuron::WorldVector berthWorld = Game::MinerDockWorld(0);
+    const std::array<Neuron::WorldVector, 2> patrolWorld = {{{berthWorld.x, berthWorld.y + 8.0f}, {berthWorld.x, berthWorld.y + 9.0f}}};
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones());
+    static_cast<void>(server.AddDrone(patrolWorld));
+    MiningPilot pilot(server, MiningPlayerId(23), {-40.0f, -40.0f});
+    server.Tick();
+    pilot.Drain();
+    const std::vector<Game::EntityId> ships = server.MinerShips(pilot.playerId);
+    Assert::AreEqual(static_cast<std::size_t>(Game::MINERS_PER_PLAYER), pilot.latest.minerSlots.size());
+    for (std::size_t index = 0; index < ships.size(); ++index)
+    {
+      Assert::AreEqual(ships[index], pilot.latest.minerSlots[index].shipId);
+      Assert::AreEqual(0, static_cast<int>(pilot.latest.minerSlots[index].respawnTicks));
+    }
+
+    TickUntil(server, pilot, 60 * Game::TICKS_PER_SECOND, [&] { return KeptMiner(server, pilot.playerId, 0).ship.destroyed; });
+    const std::uint32_t lostTick = server.CurrentTick();
+    TickUntil(server, pilot, Game::SNAPSHOT_INTERVAL_TICKS + 1, [&] { return pilot.latest.tick >= lostTick; });
+    const Game::MinerSlot lost = pilot.latest.minerSlots[0];
+    Assert::AreEqual(Game::EntityId{0}, lost.shipId);
+    Assert::AreEqual(lostTick + static_cast<std::uint32_t>(Game::MINER_RESPAWN_TICKS) - pilot.latest.tick,
+                     static_cast<std::uint32_t>(lost.respawnTicks));
+    Assert::AreEqual(ships[1], pilot.latest.minerSlots[1].shipId);
+    Assert::IsNull(SensedShip(pilot.latest, ships[0]));
+
+    // Back at its berth as a new ship, in the same slot.
+    TickUntil(server, pilot, Game::MINER_RESPAWN_TICKS + Game::SNAPSHOT_INTERVAL_TICKS,
+              [&] { return pilot.latest.minerSlots[0].shipId != 0; });
+    Assert::AreEqual(server.MinerShips(pilot.playerId).front(), pilot.latest.minerSlots[0].shipId);
+    Assert::AreEqual(0, static_cast<int>(pilot.latest.minerSlots[0].respawnTicks));
+    Assert::IsTrue(pilot.latest.minerSlots[0].shipId != ships[0]);
+  }
+
   TEST_METHOD(APlayerWhoLeavesTakesTheirMinersAndFindsThemAsTheyWere)
   {
     Game::FlightServer server(1);

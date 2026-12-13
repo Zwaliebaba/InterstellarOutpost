@@ -1030,6 +1030,15 @@ void FlightServer::SendSnapshots()
       snapshot.rocksGone = std::move(pilot.beltEvents.gone);
     }
     pilot.beltEvents = {};
+    // The player's own Miners in their order, each one's ship or, while it is destroyed, how long until it is back.
+    snapshot.minerSlots.reserve(pilot.miners.size());
+    for (const Miner& miner : pilot.miners)
+    {
+      const std::uint32_t waitTicks = miner.shipId == 0 && miner.returnTick > m_tick
+                                        ? std::min(miner.returnTick - m_tick, static_cast<std::uint32_t>(MINER_RESPAWN_TICKS))
+                                        : 0;
+      snapshot.minerSlots.push_back({miner.shipId, static_cast<std::uint16_t>(waitTicks)});
+    }
     // A send that fails is a connection that closed this tick; the next tick removes its pilot.
     static_cast<void>(m_connections.Send(pilot.connection, Encode(snapshot, ships)));
     // The stockpile follows the snapshot of the tick it rose in, and the first after the player's Hello.

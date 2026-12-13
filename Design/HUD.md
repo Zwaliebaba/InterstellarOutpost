@@ -208,3 +208,29 @@ On the owner's machine, built through the solution and run:
 4. The minimap shows the stations and the safe zone with its green edge round the Starbase. The Frigate's plus moves across it, the drones show as red blips when sensed, and the view's outline grows as the player zooms out.
 5. The hull and shield bars fall as the Frigate takes hits, show 0 while it is lost, and fill again on respawn.
 6. The checkers pass, and every test suite runs and passes.
+
+---
+
+## 10. Mining: the ore, the Miners panel and the belt on the map — *proposed; built in [ADR-027](ADR/ADR-027-hud-mining.md)*
+
+MVP 4 ([`MVP-Mining.md`](MVP-Mining.md) §6) gives the HUD three more things the sample screen has a place for.
+
+**The ore readout.** In the top bar after the sector label, behind a separator: an ore icon and **`Ore 1 240`**, the stockpile with its thousands set apart by a space. It appears with the first stockpile the server sends.
+
+**The Miners panel.** Bottom right, 4 art pixels left of the ship panel and as tall as it with two Miners: a `Miners` heading with `HULL` and `HOLD` over the columns, and **one row a Miner**, in the order of their berths. A row shows the Miner's state (`Docked`, `To rock`, `Mining`, `Hauling`, or `Destroyed 12 s` counting down to its return), a hull bar, and its hold as a gold bar out of `MINER_CAPACITY`. A working Miner's state is in the brightest text, a docked one's in the softer, a destroyed one's muted. **A selected Miner's row is highlighted** with a cyan-rimmed band, as the sample screen marks its selected fleet card, and clicking a row selects that Miner as clicking the ship does.
+
+**The minimap** adds the belt's rocks as grey dots, 3, 2 or 1 cells across for a Large, Medium or Small rock; the player's own Miners as small blips in their faction's colour; and a light ring round each selected one.
+
+**A click on any panel stays on the HUD**: it is not passed to the world behind it.
+
+New slices in `Art/UI/UI-Hud.aseprite`, drawn by `Tools/ArtGen/Hud.py`:
+
+| Slice | Size | Drawn |
+|---|---|---|
+| `OreIcon` | 7 × 6 | As drawn: a rock with an ore vein |
+| `HoldFill` | 1 × 3 | One column, stretched to the fill's length |
+| `Highlight` | 3 × 3 | Nine-slice, over the selected row |
+| `BlipMiner` | 2 × 2 | As drawn, in the faction's ramp |
+| `BlipSelected` | 4 × 4 | As drawn, round a selected Miner's blip |
+
+With the belt, two Miners, a stockpile and one Miner selected, a frame's HUD at the start position on a 1920 × 1080 window is **436 rectangles**, up from §8's 327. ADR-027 says how that was measured.

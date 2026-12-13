@@ -8,6 +8,9 @@
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <cstdint>
+#include <utility>
+#include <vector>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
@@ -66,6 +69,7 @@ Game::WorldSnapshot FullSnapshot()
   snapshot.collisions = {{123453u, 7u, 9u, {30.5f, 31.25f}, Game::HitKind::Shield, Game::HitKind::Hull}};
   snapshot.destroyed = {{123454u, 9u, {-3.5f, 1.0e9f}, {2.0f, -4.0f}}};
   snapshot.arrived = {{123455u, 11u, {24.0f, 24.0f}}};
+  snapshot.minerSlots = {{8u, std::uint16_t{0}}, {0u, static_cast<std::uint16_t>(Game::MINER_RESPAWN_TICKS)}};
   return snapshot;
 }
 
@@ -172,6 +176,13 @@ public:
     Assert::AreEqual(sent.arrived[0].tick, received.arrived[0].tick);
     Assert::AreEqual(sent.arrived[0].shipId, received.arrived[0].shipId);
     AssertSameBits(sent.arrived[0].positionWorld, received.arrived[0].positionWorld);
+
+    Assert::AreEqual(std::size_t{2}, received.minerSlots.size());
+    for (std::size_t index = 0; index < sent.minerSlots.size(); ++index)
+    {
+      Assert::AreEqual(sent.minerSlots[index].shipId, received.minerSlots[index].shipId);
+      Assert::AreEqual(sent.minerSlots[index].respawnTicks, received.minerSlots[index].respawnTicks);
+    }
   }
 
   TEST_METHOD(AnEmptySnapshotRoundTrips)
@@ -203,8 +214,10 @@ public:
     one.ships.push_back(snapshot.ships[0]);
     const std::vector<std::byte> message = Game::Encode(one);
     const Game::EncodedShip ship = Game::EncodeShip(snapshot.ships[0]);
-    // After it come the counts of the five other kinds of event and of the belt's three kinds of record, all empty.
-    Assert::IsTrue(std::equal(ship.begin(), ship.end(), message.end() - static_cast<std::ptrdiff_t>(Game::SENSED_SHIP_BYTES) - 20 - 12));
+    // After it come the counts of the five other kinds of event, of the belt's three kinds of record and of the Miner slots,
+    // all empty.
+    Assert::IsTrue(
+      std::equal(ship.begin(), ship.end(), message.end() - static_cast<std::ptrdiff_t>(Game::SENSED_SHIP_BYTES) - 20 - 12 - 4));
   }
 
   TEST_METHOD(EveryRecordHasTheSizeTheDecoderExpects)
@@ -264,9 +277,10 @@ public:
     Assert::IsTrue(rejectedWith(firstShip + 27, 2));                                                   // nor mining
     Assert::IsTrue(rejectedWith(firstShip + 28, static_cast<std::uint8_t>(Game::MINER_CAPACITY + 1))); // a hold fuller than full
     Assert::IsTrue(rejectedWith(firstShip + 29, 4));                                                   // a fifth Miner phase
-    // From the end: the belt's three empty counts, one arrival (16), its count, one destruction (24), its count, one
-    // collision (22), its count, and the last ShotEnded, whose reason sits before its four-byte target.
-    const std::size_t collisionEnd = whole.size() - 12 - 16 - 4 - 24 - 4;
+    // From the end: two Miner slots (6 each) and their count, the belt's three empty counts, one arrival (16), its count,
+    // one destruction (24), its count, one collision (22), its count, and the last ShotEnded, whose reason sits before its
+    // four-byte target.
+    const std::size_t collisionEnd = whole.size() - (2 * 6 + 4) - 12 - 16 - 4 - 24 - 4;
     const std::size_t shotsEndedEnd = collisionEnd - 22 - 4;
     Assert::IsTrue(rejectedWith(shotsEndedEnd - 5, 5)); // a sixth reason for a shot to end
     Assert::IsTrue(rejectedWith(collisionEnd - 2, 3));  // a fourth kind of hit
@@ -474,16 +488,44 @@ public:
     Assert::IsFalse(accepted(Game::RockSize::Large, 150));                      // too little for its size
     Assert::IsFalse(accepted(Game::RockSize::Small, 150));                      // too much for its size
 
-    // A fourth size, written over a rock entered's size byte: counted back from the end, the two empty counts, the entry
+    // A fourth size, written over a rock entered's size byte: counted back from the end, the three empty counts, the entry
     // position, the entry tick, the ore and the size itself.
     Game::WorldSnapshot one;
     one.rocksEntered = {{{1u, Game::RockSize::Small, 50, 0u, {}}}};
     std::vector<std::byte> bytes = Game::Encode(one);
-    const std::size_t sizeOffset = bytes.size() - 4 - 4 - 8 - 4 - 4 - 1;
+    const std::size_t sizeOffset = bytes.size() - 4 - 4 - 4 - 8 - 4 - 4 - 1;
     Game::WorldSnapshot received;
     Assert::IsTrue(Game::Decode(bytes, received));
     bytes[sizeOffset] = std::byte{3};
     Assert::IsFalse(Game::Decode(bytes, received));
+  }
+
+  TEST_METHOD(MinerSlotsAreSixBytesEachAndStrict)
+  {
+    const auto withSlots = [](std::vector<Game::MinerSlot> _slots)
+    {
+      Game::WorldSnapshot snapshot;
+      snapshot.minerSlots = std::move(_slots);
+      return Game::Encode(snapshot);
+    };
+    const auto accepted = [&withSlots](std::vector<Game::MinerSlot> _slots)
+    {
+      Game::WorldSnapshot received;
+      return Game::Decode(withSlots(std::move(_slots)), received);
+    };
+    // The count, then a ship id and a two-byte countdown for each: two slots are 12 bytes.
+    Assert::AreEqual(Game::Encode(Game::WorldSnapshot{}).size() + std::size_t{12}, withSlots({{1u, 0}, {0u, 900}}).size());
+    Assert::IsTrue(accepted({}));
+    Assert::IsTrue(accepted({{1u, 0}, {2u, 0}}));
+    Assert::IsTrue(accepted({{0u, 0}, {0u, static_cast<std::uint16_t>(Game::MINER_RESPAWN_TICKS)}}));
+    Assert::IsFalse(accepted({{1u, 0}, {2u, 0}, {3u, 0}}));                                       // more than a player owns
+    Assert::IsFalse(accepted({{0u, static_cast<std::uint16_t>(Game::MINER_RESPAWN_TICKS + 1)}})); // longer than any wait
+    Assert::IsFalse(accepted({{5u, 1}}));                                                         // a ship that is waiting to come back
+
+    // The countdown's two bytes are low first.
+    const std::vector<std::byte> bytes = withSlots({{0u, 0x0102}});
+    Assert::AreEqual(0x02, static_cast<int>(bytes[bytes.size() - 2]));
+    Assert::AreEqual(0x01, static_cast<int>(bytes[bytes.size() - 1]));
   }
 
   TEST_METHOD(RockRecordsAreAppliedToTheBeltTheClientKeeps)

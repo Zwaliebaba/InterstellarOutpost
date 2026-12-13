@@ -291,6 +291,11 @@ void FlightScene::SetDebugDelay(std::uint64_t _delayMs, std::uint64_t _jitterMs)
   m_jitterMs = _jitterMs;
 }
 
+void FlightScene::SetStockpileOre(std::optional<std::uint32_t> _ore) noexcept
+{
+  m_stockpileOre = _ore;
+}
+
 void FlightScene::Tick(const ShipCommand& _command)
 {
   ++m_clientTick;
@@ -324,6 +329,7 @@ void FlightScene::ApplySnapshot(const WorldSnapshot& _snapshot, std::span<const 
   {
     StartEffect(m_rockPuffAsset, ROCK_PUFF_TAG, puffWorld);
   }
+  m_minerRows = MinerRows(_snapshot.minerSlots, _snapshot.ships);
 
   // The own ship's shots, which the client fired already: the server's is matched to the prediction by the command that
   // fired it. The ship may have been lost since, so the one it was counts too.
@@ -779,6 +785,11 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
   hud.viewPixels = {cameraPixels.x, cameraPixels.y, viewPixels.widthPixels, viewPixels.heightPixels};
   hud.ownShipSheet = &ownAsset.Sheet();
   hud.ownShipTextureSlot = ownAsset.TextureSlot();
+  hud.stockpileOre = m_stockpileOre;
+  hud.minerRows = m_minerRows;
+  hud.selectedShipIds = m_selection.Selected();
+  const std::vector<DrawnRock> hudRocks = m_rocks.RocksAt(rockTick);
+  hud.rocks = hudRocks;
   Neuron::OverlayBatch overlay(_renderer.Layout().standardScale);
   m_hud.Build(hud, _renderer.Layout().windowPixels, overlay);
   _renderer.DrawOverlays(overlay.Instances());
@@ -802,9 +813,21 @@ std::vector<OrderRequest> FlightScene::Click(Neuron::MouseButton _button, Neuron
 }
 
 // Until the Miners panel lands (MVP-Mining.md §9, step 5), nothing of the HUD takes a click: every click reaches the world.
-bool FlightScene::HudClaimsClick(Neuron::PixelPoint /*_cursorWindowPixels*/, Neuron::MouseButton /*_button*/, bool /*_shift*/)
+bool FlightScene::HudClaimsClick(Neuron::PixelPoint _cursorWindowPixels, Neuron::MouseButton _button, bool _shift)
 {
-  return false;
+  if (!m_hud.HitTest(_cursorWindowPixels))
+  {
+    return false;
+  }
+  // A left-click on a Miner's row selects it as a click on its sprite would; anything else on a panel is swallowed.
+  if (_button == Neuron::MouseButton::Left)
+  {
+    if (const std::optional<EntityId> shipId = m_hud.MinerShipAt(_cursorWindowPixels))
+    {
+      m_selection.Click(*shipId, _shift);
+    }
+  }
+  return true;
 }
 
 const Neuron::SpriteAsset& FlightScene::AssetFor(ShipClass _shipClass) const noexcept

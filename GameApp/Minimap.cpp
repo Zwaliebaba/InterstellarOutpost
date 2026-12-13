@@ -93,6 +93,33 @@ std::vector<MinimapGround> ComputeMinimapGround(Neuron::PixelPoint _originPixels
   return ground;
 }
 
+int RockDotCells(RockSize _size) noexcept
+{
+  switch (_size)
+  {
+  case RockSize::Medium:
+    return 2;
+  case RockSize::Small:
+    return 1;
+  case RockSize::Large:
+    break;
+  }
+  return 3;
+}
+
+Neuron::PixelRect ClipToMinimap(const Neuron::PixelRect& _cells) noexcept
+{
+  const int left = std::max(_cells.x, 0);
+  const int top = std::max(_cells.y, 0);
+  const int right = std::min(_cells.x + _cells.width, MINIMAP_WIDTH_CELLS);
+  const int bottom = std::min(_cells.y + _cells.height, MINIMAP_HEIGHT_CELLS);
+  if (left >= right || top >= bottom)
+  {
+    return {};
+  }
+  return {left, top, right - left, bottom - top};
+}
+
 std::vector<MinimapRun> MinimapRuns(std::span<const MinimapGround> _ground)
 {
   std::vector<MinimapRun> runs;

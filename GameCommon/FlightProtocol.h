@@ -222,6 +222,15 @@ struct Stockpile
   std::uint32_t ore = 0;
 };
 
+/// One of the player's own Miners as the snapshot tells its owner, in the order the server made them, so each keeps its place in
+/// the HUD's Miners panel when it is destroyed and comes back as a new ship (Design/MVP-Mining.md §6).
+struct MinerSlot
+{
+  EntityId shipId = 0;            // the ship it flies as, in `ships`; 0 while it is destroyed and waiting to come back
+  std::uint16_t respawnTicks = 0; // while destroyed, the ticks from the snapshot's until it is back at its berth; 0 otherwise
+};
+static_assert(MINER_RESPAWN_TICKS <= 0xFFFF, "a Miner's respawn countdown is sent in two bytes");
+
 /// Server to client, every SNAPSHOT_INTERVAL_TICKS: the player's own ship in full, every ship their side's sensors reach,
 /// and what happened within that reach since the last snapshot. The player's own ship is in `ships` too.
 struct WorldSnapshot
@@ -242,6 +251,8 @@ struct WorldSnapshot
   std::vector<RockEntered> rocksEntered;
   std::vector<RockChanged> rocksChanged;
   std::vector<RockGone> rocksGone;
+  // The player's own Miners, at most MINERS_PER_PLAYER, in every snapshot: a destroyed one is not among `ships`.
+  std::vector<MinerSlot> minerSlots;
 };
 
 /// Where _shot is _ticksInFlight after the tick it was fired in, had nothing stopped it: the same straight line the server
@@ -274,7 +285,8 @@ using EncodedShip = std::array<std::byte, SENSED_SHIP_BYTES>;
 
 /// False, with the output untouched, for anything but a whole, well-formed message of that kind: the wrong kind, a
 /// direction, input, class, reason, hit, rock size or Miner phase out of range, a percentage over 100, a cargo over
-/// MINER_CAPACITY, a rock's ore out of range or not matching its size, a short message or one with bytes left over.
+/// MINER_CAPACITY, a rock's ore out of range or not matching its size, more Miner slots than MINERS_PER_PLAYER, a slot counting
+/// down past MINER_RESPAWN_TICKS or counting down with a ship, a short message or one with bytes left over.
 [[nodiscard]] bool Decode(std::span<const std::byte> _message, ShipCommand& _outCommand) noexcept;
 /// Any version and any id decode: what they must be is the server's to check.
 [[nodiscard]] bool Decode(std::span<const std::byte> _message, Hello& _outHello) noexcept;

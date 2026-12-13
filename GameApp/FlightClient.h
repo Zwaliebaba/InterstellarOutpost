@@ -68,6 +68,13 @@ public:
     return m_ownMiners;
   }
 
+  /// Every one of the player's own Miners, as the last snapshot received has them, in the order the server made them: the
+  /// ship each flies as, or how long a destroyed one has until it is back. Nothing before the first snapshot.
+  [[nodiscard]] std::span<const MinerSlot> MinerSlots() const noexcept
+  {
+    return m_minerSlots;
+  }
+
   /// The sequence of the last command sent; 0 before the first.
   [[nodiscard]] std::uint32_t LastSequence() const noexcept
   {
@@ -84,6 +91,7 @@ private:
   std::vector<ShipCommand> m_unapplied;
   std::vector<Rock> m_rocks;
   std::vector<SensedShip> m_ownMiners;
+  std::vector<MinerSlot> m_minerSlots;
   std::optional<std::uint32_t> m_stockpileOre;
   std::uint32_t m_lastSequence = 0;
 };

@@ -4,6 +4,7 @@
 
 #include "CombatTuning.h"
 #include "FlightTuning.h"
+#include "MiningTuning.h"
 #include "StationField.h"
 
 #include <algorithm>
@@ -24,6 +25,8 @@ constexpr int SEPARATOR_TOP_ART = 2;
 constexpr int SEPARATOR_GAP_ART = 6; // between a text's end and a separator, and a separator and what follows it
 constexpr int MARKER_TOP_ART = 4;
 constexpr int MARKER_GAP_ART = 3; // between the sector marker and its label
+constexpr int ORE_ICON_TOP_ART = 3;
+constexpr int ORE_ICON_GAP_ART = 3; // between the ore icon and its readout
 constexpr int CLOCK_RIGHT_ART = 6;
 constexpr std::string_view GAME_TITLE = "INTERSTELLAR OUTPOST";
 constexpr std::string_view SECTOR_LABEL = "Sector A-17"; // the sample screen's; sectors have no names yet (Design.md §2)
@@ -33,7 +36,7 @@ constexpr int MINIMAP_FRAME_ART = 2;
 constexpr Neuron::PixelSize MINIMAP_SIZE_ART{MINIMAP_WIDTH_CELLS + 2 * MINIMAP_FRAME_ART, MINIMAP_HEIGHT_CELLS + 2 * MINIMAP_FRAME_ART};
 
 // The ship panel, from the bottom-right corner, and what is in it, from the panel's top-left.
-constexpr Neuron::PixelSize SHIP_PANEL_SIZE_ART{160, 52};
+constexpr Neuron::PixelSize SHIP_PANEL_SIZE_ART = SHIP_PANEL_SIZE_ART_PIXELS;
 constexpr Neuron::PixelRect PORTRAIT_ART{4, 4, 52, 44};
 constexpr Neuron::PixelPoint PORTRAIT_PIVOT_ART{30, 26}; // where the ship's Pivot sits in the panel
 constexpr std::string_view PORTRAIT_TAG = "Idle_D13";
@@ -57,6 +60,12 @@ constexpr std::uint32_t MINIMAP_ZONE_BGRA = 0xFF10141Fu;
 constexpr std::uint32_t MINIMAP_ZONE_EDGE_BGRA = 0xFF468232u;
 constexpr std::uint32_t MINIMAP_STATION_BGRA = 0xFF577277u;
 constexpr std::uint32_t MINIMAP_VIEW_BGRA = 0xFF819796u;
+constexpr std::uint32_t MINIMAP_ROCK_BGRA = 0xFFA8B5B2u; // the rocks' lit grey, apart from every other colour on the map
+
+// The Miners panel's words (Design/MVP-Mining.md §6).
+constexpr std::string_view MINER_PANEL_TITLE = "Miners";
+constexpr std::string_view MINER_HULL_LABEL = "HULL";
+constexpr std::string_view MINER_HOLD_LABEL = "HOLD";
 
 constexpr wchar_t HUD_FONT_FAMILY[] = L"Segoe UI";
 constexpr int HEADING_WEIGHT = 700; // bold
@@ -76,6 +85,23 @@ std::uint32_t GroundBgra(MinimapGround _ground) noexcept
     break;
   }
   return MINIMAP_SPACE_BGRA;
+}
+
+/// A Miner at work reads brightest, one waiting at its berth softer, a destroyed one muted.
+std::uint32_t ActivityBgra(MinerActivity _activity) noexcept
+{
+  switch (_activity)
+  {
+  case MinerActivity::Docked:
+    return TEXT_SOFT_BGRA;
+  case MinerActivity::Destroyed:
+    return TEXT_MUTED_BGRA;
+  case MinerActivity::ToRock:
+  case MinerActivity::Mining:
+  case MinerActivity::Hauling:
+    break;
+  }
+  return TEXT_BRIGHT_BGRA;
 }
 
 /// _artPixels from _originPixels, at _scale.
@@ -152,7 +178,12 @@ bool ReadHudArt(const Neuron::SpriteSheet& _sheet, std::uint32_t _textureSlot, H
                 {"BlipOwn", &art.blipOwn, false},
                 {"BlipAlly", &art.blipAlly, false},
                 {"BlipOther", &art.blipOther, false},
-                {"Emblem", &art.emblem, false}};
+                {"Emblem", &art.emblem, false},
+                {"OreIcon", &art.oreIcon, false},
+                {"HoldFill", &art.holdFill, false},
+                {"Highlight", &art.highlight, true},
+                {"BlipMiner", &art.blipMiner, false},
+                {"BlipSelected", &art.blipSelected, false}};
   for (const auto& piece : pieces)
   {
     if (!ReadPiece(_sheet, _textureSlot, piece.name, piece.needsCenter, *piece.piece, _outError))
@@ -224,12 +255,30 @@ std::string FormatDelay(std::uint64_t _delayMs, std::uint64_t _jitterMs)
 
 float FullHullPoints(ShipClass _shipClass) noexcept
 {
-  return _shipClass == ShipClass::Destroyer ? DRONE_HULL : FRIGATE_HULL;
+  switch (_shipClass)
+  {
+  case ShipClass::Destroyer:
+    return DRONE_HULL;
+  case ShipClass::Miner:
+    return MINER_HULL;
+  case ShipClass::Frigate:
+    break;
+  }
+  return FRIGATE_HULL;
 }
 
 float FullShieldPoints(ShipClass _shipClass) noexcept
 {
-  return _shipClass == ShipClass::Destroyer ? DRONE_SHIELD : FRIGATE_SHIELD;
+  switch (_shipClass)
+  {
+  case ShipClass::Destroyer:
+    return DRONE_SHIELD;
+  case ShipClass::Miner:
+    return MINER_SHIELD;
+  case ShipClass::Frigate:
+    break;
+  }
+  return FRIGATE_SHIELD;
 }
 
 std::string FormatPoints(std::uint8_t _percent, float _fullPoints)
@@ -247,7 +296,26 @@ int BarFillArtPixels(std::uint8_t _percent, int _lengthArtPixels) noexcept
 
 std::string_view ShipClassName(ShipClass _shipClass) noexcept
 {
-  return _shipClass == ShipClass::Destroyer ? "Destroyer" : "Frigate";
+  switch (_shipClass)
+  {
+  case ShipClass::Destroyer:
+    return "Destroyer";
+  case ShipClass::Miner:
+    return "Miner";
+  case ShipClass::Frigate:
+    break;
+  }
+  return "Frigate";
+}
+
+std::string FormatOre(std::uint32_t _ore)
+{
+  std::string digits = std::to_string(_ore);
+  for (std::size_t groupStart = digits.size(); groupStart > 3; groupStart -= 3)
+  {
+    digits.insert(groupStart - 3, 1, ' ');
+  }
+  return "Ore " + digits;
 }
 
 Hud::Hud()
@@ -283,6 +351,36 @@ void Hud::Build(const HudFrame& _frame, Neuron::PixelSize _windowPixels, Neuron:
   BuildTopBar(_frame, _windowPixels, _batch);
   BuildMinimap(_frame, _windowPixels, _batch);
   BuildShipPanel(_frame, _windowPixels, _batch);
+  BuildMinerPanel(_frame, _windowPixels, _batch);
+
+  // What a click lands on: the top bar and every panel.
+  const int scale = _batch.Scale();
+  const auto cornerPixels = [&_windowPixels, scale](HudAnchor _anchor, Neuron::PixelSize _sizeArt)
+  {
+    const Neuron::PixelPoint topLeft =
+      AnchorPixels(_anchor, _windowPixels, scale, {HUD_MARGIN_ART_PIXELS, HUD_MARGIN_ART_PIXELS}, _sizeArt);
+    return Neuron::PixelRect{topLeft.x, topLeft.y, _sizeArt.widthPixels * scale, _sizeArt.heightPixels * scale};
+  };
+  m_coveredPixels = {{0, 0, _windowPixels.widthPixels, m_art.topBar.texelRect.height * scale},
+                     cornerPixels(HudAnchor::BottomLeft, MINIMAP_SIZE_ART),
+                     cornerPixels(HudAnchor::BottomRight, SHIP_PANEL_SIZE_ART),
+                     m_minerPanel.panelPixels};
+}
+
+bool Hud::HitTest(Neuron::PixelPoint _windowPixels) const noexcept
+{
+  return std::ranges::any_of(m_coveredPixels,
+                             [_windowPixels](const Neuron::PixelRect& _rect) { return RectContains(_rect, _windowPixels); });
+}
+
+std::optional<EntityId> Hud::MinerShipAt(Neuron::PixelPoint _windowPixels) const noexcept
+{
+  const std::optional<std::size_t> row = MinerRowAt(m_minerPanel, _windowPixels);
+  if (!row.has_value() || *row >= m_minerRowShips.size() || m_minerRowShips[*row] == 0)
+  {
+    return std::nullopt;
+  }
+  return m_minerRowShips[*row];
 }
 
 int Hud::AddText(const HudFont& _font, std::string_view _text, Neuron::PixelPoint _baselinePixels, std::uint32_t _colorBgra,
@@ -314,7 +412,19 @@ void Hud::BuildTopBar(const HudFrame& _frame, Neuron::PixelSize _windowPixels, N
   _batch.AddArt(m_art.separator, {separatorArt * scale, SEPARATOR_TOP_ART * scale});
   const int markerArt = separatorArt + SEPARATOR_GAP_ART;
   _batch.AddArt(m_art.marker, {markerArt * scale, MARKER_TOP_ART * scale});
-  AddText(m_body, SECTOR_LABEL, {(markerArt + m_art.marker.texelRect.width + MARKER_GAP_ART) * scale, baseline}, TEXT_SOFT_BGRA, _batch);
+  const int sectorLeft = (markerArt + m_art.marker.texelRect.width + MARKER_GAP_ART) * scale;
+  const int sectorEnd = sectorLeft + AddText(m_body, SECTOR_LABEL, {sectorLeft, baseline}, TEXT_SOFT_BGRA, _batch);
+
+  // Then the ore, behind a separator of its own, once the server has said how much there is (Design/MVP-Mining.md §6).
+  if (_frame.stockpileOre.has_value())
+  {
+    const int oreSeparatorArt = (sectorEnd + scale - 1) / scale + SEPARATOR_GAP_ART;
+    _batch.AddArt(m_art.separator, {oreSeparatorArt * scale, SEPARATOR_TOP_ART * scale});
+    const int iconArt = oreSeparatorArt + SEPARATOR_GAP_ART;
+    _batch.AddArt(m_art.oreIcon, {iconArt * scale, ORE_ICON_TOP_ART * scale});
+    AddText(m_body, FormatOre(*_frame.stockpileOre), {(iconArt + m_art.oreIcon.texelRect.width + ORE_ICON_GAP_ART) * scale, baseline},
+            TEXT_BRIGHT_BGRA, _batch);
+  }
 
   // Right: the session clock against the edge, a separator, and the debug delay before it, counted from the right edge.
   const std::string clock = FormatSessionClock(_frame.sessionTicks);
@@ -350,6 +460,18 @@ void Hud::BuildMinimap(const HudFrame& _frame, Neuron::PixelSize _windowPixels, 
     _batch.AddSolid(cellRect(run.firstColumnCells, run.rowCells, run.lengthCells, 1), GroundBgra(run.ground));
   }
 
+  // The belt's rocks, each a square dot about its sprite's size, cut off at the map's edge as the ground is.
+  for (const DrawnRock& rock : _frame.rocks)
+  {
+    const Neuron::PixelPoint cell = MinimapCell(Neuron::Project(rock.positionWorld), origin);
+    const int sideCells = RockDotCells(rock.size);
+    const Neuron::PixelRect dot = ClipToMinimap({cell.x - sideCells / 2, cell.y - sideCells / 2, sideCells, sideCells});
+    if (dot.width > 0)
+    {
+      _batch.AddSolid(cellRect(dot.x, dot.y, dot.width, dot.height), MINIMAP_ROCK_BGRA);
+    }
+  }
+
   // The view's outline, as much of it as is on the map.
   const Neuron::PixelRect view = MinimapRect(_frame.viewPixels, origin);
   const int firstColumn = std::max(view.x, 0);
@@ -374,19 +496,30 @@ void Hud::BuildMinimap(const HudFrame& _frame, Neuron::PixelSize _windowPixels, 
     }
   }
 
-  // The ships: the others, by side, then the own ship over them. A blip that would cross the map's edge is left out.
-  const auto addBlip = [&_batch, mapTopLeft, origin, scale](const Neuron::OverlayArt& _blip, Neuron::WorldVector _positionWorld)
+  // The ships: the others, by side, the own Miners in their faction's ramp with a ring round each selected one, then the own
+  // ship over them. A blip that would cross the map's edge is left out.
+  const auto addBlip =
+    [&_batch, mapTopLeft, origin, scale](const Neuron::OverlayArt& _blip, Neuron::WorldVector _positionWorld, std::uint8_t _rampIndex = 0)
   {
     const Neuron::PixelPoint cell = MinimapCell(Neuron::Project(_positionWorld), origin);
     const Neuron::PixelPoint topLeft{cell.x - _blip.texelRect.width / 2, cell.y - _blip.texelRect.height / 2};
     if (topLeft.x >= 0 && topLeft.y >= 0 && topLeft.x + _blip.texelRect.width <= MINIMAP_WIDTH_CELLS &&
         topLeft.y + _blip.texelRect.height <= MINIMAP_HEIGHT_CELLS)
     {
-      _batch.AddArt(_blip, At(mapTopLeft, topLeft, scale));
+      _batch.AddArt(_blip, At(mapTopLeft, topLeft, scale), _rampIndex);
     }
   };
   for (const SensedShip& ship : _frame.otherShips)
   {
+    if (ship.ownedByYou && ship.shipClass == ShipClass::Miner)
+    {
+      addBlip(m_art.blipMiner, ship.positionWorld, _frame.ownRampIndex);
+      if (std::ranges::find(_frame.selectedShipIds, ship.id) != _frame.selectedShipIds.end())
+      {
+        addBlip(m_art.blipSelected, ship.positionWorld);
+      }
+      continue;
+    }
     addBlip(ship.faction == _frame.ownFaction ? m_art.blipAlly : m_art.blipOther, ship.positionWorld);
   }
   if (_frame.ownShipPresent)
@@ -443,6 +576,46 @@ void Hud::BuildShipPanel(const HudFrame& _frame, Neuron::PixelSize _windowPixels
   const std::uint8_t shield = _frame.ownShipPresent ? _frame.shieldPercent : std::uint8_t{0};
   addBar(HULL_BAR_TOP_ART, "HULL", m_art.hullFill, hull, FullHullPoints(_frame.ownShipClass));
   addBar(SHIELD_BAR_TOP_ART, "SHIELD", m_art.shieldFill, shield, FullShieldPoints(_frame.ownShipClass));
+}
+
+void Hud::BuildMinerPanel(const HudFrame& _frame, Neuron::PixelSize _windowPixels, Neuron::OverlayBatch& _batch)
+{
+  const int scale = _batch.Scale();
+  m_minerPanel = LayoutMinerPanel(_windowPixels, scale, _frame.minerRows.size());
+  m_minerRowShips.clear();
+  if (_frame.minerRows.empty())
+  {
+    return;
+  }
+  const Neuron::PixelRect& panelRect = m_minerPanel.panelPixels;
+  const Neuron::PixelPoint panel{panelRect.x, panelRect.y};
+  _batch.AddNineSlice(m_art.panel, panelRect);
+  AddText(m_heading, MINER_PANEL_TITLE, At(panel, MINER_PANEL_TITLE_BASELINE_ART, scale), TEXT_BRIGHT_BGRA, _batch);
+  AddText(m_body, MINER_HULL_LABEL, At(panel, {MINER_HULL_TRACK_LEFT_ART, MINER_PANEL_TITLE_BASELINE_ART.y}, scale), TEXT_MUTED_BGRA,
+          _batch);
+  AddText(m_body, MINER_HOLD_LABEL, At(panel, {MINER_HOLD_TRACK_LEFT_ART, MINER_PANEL_TITLE_BASELINE_ART.y}, scale), TEXT_MUTED_BGRA,
+          _batch);
+
+  // A bar: its well, and the fill inside the well's one-pixel rim.
+  const auto addBar = [this, &_batch, panel, scale](int _leftArt, int _topArt, const Neuron::OverlayArt& _fill, int _filledArt)
+  {
+    _batch.AddNineSlice(m_art.well, AtRect(panel, {_leftArt, _topArt, MINER_TRACK_LENGTH_ART, MINER_TRACK_HEIGHT_ART}, scale));
+    _batch.AddStretched(_fill, AtRect(panel, {_leftArt + 1, _topArt + 1, _filledArt, MINER_TRACK_HEIGHT_ART - 2}, scale));
+  };
+  for (std::size_t index = 0; index < _frame.minerRows.size(); ++index)
+  {
+    const MinerRow& row = _frame.minerRows[index];
+    m_minerRowShips.push_back(row.shipId);
+    if (row.shipId != 0 && std::ranges::find(_frame.selectedShipIds, row.shipId) != _frame.selectedShipIds.end())
+    {
+      _batch.AddNineSlice(m_art.highlight, m_minerPanel.rowsPixels[index]);
+    }
+    const int trackTopArt = MINER_FIRST_TRACK_TOP_ART + static_cast<int>(index) * MINER_ROW_PITCH_ART_PIXELS;
+    AddText(m_body, FormatMinerActivity(row), At(panel, {MINER_ACTIVITY_LEFT_ART, trackTopArt + MINER_ROW_BASELINE_BELOW_TRACK_ART}, scale),
+            ActivityBgra(row.activity), _batch);
+    addBar(MINER_HULL_TRACK_LEFT_ART, trackTopArt, m_art.hullFill, BarFillArtPixels(row.hullPercent, MINER_TRACK_LENGTH_ART - 2));
+    addBar(MINER_HOLD_TRACK_LEFT_ART, trackTopArt, m_art.holdFill, HoldFillArtPixels(row.cargoOre, MINER_TRACK_LENGTH_ART - 2));
+  }
 }
 
 } // namespace Game

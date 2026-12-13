@@ -479,6 +479,7 @@ int Run(HINSTANCE _instance)
     zoom.Scroll(window.ConsumeWheelNotches());
     zoom.Update(static_cast<float>(deltaMs) / 1000.0f);
     renderer.SetZoom(zoom.Current());
+    scene.SetStockpileOre(client.StockpileOre());
     scene.Render(renderer, clock.TickFraction(), deltaMs);
     if (!renderer.RenderFrame(swapChain, error))
     {

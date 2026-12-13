@@ -2,6 +2,7 @@
 // number, so the view's rectangle is a rectangle on it too.
 #pragma once
 
+#include "AsteroidBelt.h"
 #include "IsoProjection.h"
 
 #include <cstdint>
@@ -66,5 +67,12 @@ struct MinimapRun
 
 /// _ground, as ComputeMinimapGround lays it out, in runs.
 [[nodiscard]] std::vector<MinimapRun> MinimapRuns(std::span<const MinimapGround> _ground);
+
+/// The side of a rock's square dot on the map, in cells: its sprite's size at MINIMAP_PIXELS_PER_CELL, rounded down. Asteroid-Large
+/// is 57 x 54 pixels, Medium 39 x 33 and Small 18 x 17, so 3, 2 and 1.
+[[nodiscard]] int RockDotCells(RockSize _size) noexcept;
+
+/// The part of _cells, a rectangle of cells, that is on the map; zero-sized when none of it is.
+[[nodiscard]] Neuron::PixelRect ClipToMinimap(const Neuron::PixelRect& _cells) noexcept;
 
 } // namespace Game

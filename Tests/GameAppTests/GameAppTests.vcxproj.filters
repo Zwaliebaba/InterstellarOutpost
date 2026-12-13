@@ -50,6 +50,9 @@
     <ClCompile Include="HudTests.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
+    <ClCompile Include="MinerPanelTests.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
     <ClCompile Include="PickingTests.cpp">
       <Filter>Selection</Filter>
     </ClCompile>

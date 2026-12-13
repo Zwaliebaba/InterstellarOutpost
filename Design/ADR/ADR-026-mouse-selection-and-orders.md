@@ -64,7 +64,7 @@ Other players' ships, drones, the own Frigate and every other station are `None`
 
 ### The HUD claims first
 
-`FlightScene::Click` asks `HudClaimsClick(cursor, button, shift)` before the world. **Today it always answers no**: the HUD has nothing to click until step 5's Miners panel. Step 5 fills it in, and a click it claims never reaches picking.
+`FlightScene::Click` asks `HudClaimsClick(cursor, button, shift)` before the world. It answers yes on any HUD panel (`Hud::HitTest`, ADR-027), and a click it claims never reaches picking. A left-click on a Miner's row in the Miners panel goes to `Selection::Click` with that Miner's id, exactly as a click on its sprite would, so Shift toggles there too; any other click on a panel is swallowed.
 
 ### The bracket and the marker
 
@@ -118,7 +118,6 @@ The Miner's 208 frames share 141 cells after the bake's deduplication, and the m
 ## Left open
 
 - **No drag-box selection and no double-click.** §5 asks for neither.
-- **The HUD's Miner rows** call `Selection::Select` and `Toggle` and fill in `HudClaimsClick`: step 5.
 - **`DroppedOrders` is counted, not reported.** It is in no log and no `--measure` column yet.
 - **An order is not echoed.** The marker shows the click, not the server's acceptance; a refused order still shows its marker.
 - **`MineOrder` on a rock another player's Miners are cutting** is accepted, as ADR-024 left it; whether Miners should share a rock is for the owner.
