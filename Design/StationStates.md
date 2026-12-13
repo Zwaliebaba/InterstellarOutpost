@@ -1,0 +1,170 @@
+# Station states
+
+**Status: drafted 2026-12-13 from the owner's request (§0). Nothing here is built.** It designs how every building looks when it is switched off, working, damaged in five stages and destroyed: the art, the sprite format, how `Tools/ArtGen` makes it, and what the game needs in order to show it. It replaces the damage half of `Design.md`'s *Station states* (two shared overlays and a generic wreck deck) once the owner accepts it. The scaffold for a station under construction is unchanged.
+
+The markers are those of [`Story.md`](Story.md): **settled** parts carry the owner's date. **Proposed** parts are Claude's design, and the owner can change any of them.
+
+A **building** here is every sprite in `Art/Orbitals` and `Art/Structures` except the `Structure-Wreck-*` and `Structure-Scaffold-*` decks: 28 today, 13 of them in the field around the Starbase (`STATION_PLACEMENTS`).
+
+---
+
+## 0. Owner's decisions — *settled 2026-12-13*
+
+1. **Every building gets eight states:** **Dark** (switched off), **On** (working, as drawn today), **Damaged 1 to 5**, and **Destroyed**.
+2. The reason is the tutorial ([`Story.md`](Story.md) §3): the claim's ruins start dark, and the Starbase starts dark and lights up.
+
+---
+
+## 1. The states — *proposed*
+
+Two things vary, and they are kept apart:
+
+- **power**: on or dark, meaning the lights, the glows and the animation;
+- **integrity**: intact, damaged in five stages, or destroyed, meaning the structure itself.
+
+The eight states are the combinations the game needs today: **On** and **Dark** are the intact building with power on and off; the five **Damaged** stages are drawn with power on, failing as the damage grows; **Destroyed** has no power. A dark building that is also damaged is not drawn yet (§8, 2).
+
+**Each stage has one new cue that reads at the standard zoom** (640 × 360), so the player can tell the stages apart at a glance, not only from close up:
+
+| State | The structure | The lights | Effects (shared overlays, §3) |
+|---|---|---|---|
+| **On** | As drawn today. | All lit, animated as today: the Starbase's dish turns, the PowerStation's dome pulses. | None |
+| **Dark** | As drawn today. | All off: windows unlit, beacons dark, glows cold (domes, hangar doors, the dig site), screens black. **No animation**: a dead station doesn't turn its dish. One exception: the dark Starbase keeps one beacon blinking slowly, because its Steward is awake (`Story.md` §3). | None |
+| **Damaged 1** | Scorch marks round one point of impact. The silhouette is whole. | All lit. | None. The new cue is the scorch. |
+| **Damaged 2** | More scorch. One breach: a hole in the plating with dark interior behind it. | One window strip out. | **Light** at breach 1: sparks and a thin smoke trail. |
+| **Damaged 3** | A second breach. Plating stripped from one module down to its girders. A mast or a dish bent. | Half the lights out; the rest flicker (two frames). | **Light** at breaches 1 and 2. |
+| **Damaged 4** | **The silhouette changes**: one module or arm partly torn away, its edges jagged. | Most lights out. The animation stops: the dish halts and the dome goes cold. | **Heavy** at breach 1 (fire and a thick smoke column), **Light** at 2 and 3. |
+| **Damaged 5** | A corner down to bare frame. Antennas and panels gone. Only the core stands whole. | Off, except red emergency lights. | **Heavy** at breaches 1 to 3, **Light** at 4 and 5. |
+| **Destroyed** | A burnt-out hulk of **this** building: about a third of its structure, all scorched, still recognisable by its silhouette (the Starbase's ring broken in two places, the PowerStation's dome caved in). A decked building keeps its deck, torn at the front corner as the wreck decks are today. | None. | **Embers and smoke** at breaches 1 to 3 while the wreck is fresh (`WRECK_SMOULDER_SECONDS`, proposed 60), then **none**: a cold wreck. |
+
+**What changes against `Design.md` today:**
+
+- **Damage in five stages, not two.** The two shared overlays, **Light** and **Heavy**, stay, and the five stages are built from where and how many of them are placed, together with the building's own art.
+- **A wreck of its own for every building.** The generic `Structure-Wreck-<a>x<b>` decks become the fallback for a building whose states aren't drawn yet.
+- **Floating stations leave a hulk.** `Design.md` says a floating station leaves no wreck. The Starbase and the PowerStation now float, and a claim whose Starbase vanished without trace would read wrongly.
+- **Cold wrecks need no art of their own.** `Story.md` §3 asks for wrecks without embers or smoke. Under this design a wreck is cold art with the heat in an overlay that times out, so a ruin thirty-one years old is simply a wreck whose smoulder ended long ago. The story's two wrecks (the Spacestation and the Depot) can then be **their own Destroyed state** rather than a generic deck, which keeps them recognisable (§8, 3).
+
+---
+
+## 2. Thresholds and changes of state — *proposed*
+
+A station has an **integrity** from 0 to 100 percent, held by the server like a ship's hull. Its stage follows in fifths:
+
+| Integrity | Stage |
+|---|---|
+| 100 | Intact (On or Dark) |
+| 80–99 | Damaged 1 |
+| 60–79 | Damaged 2 |
+| 40–59 | Damaged 3 |
+| 20–39 | Damaged 4 |
+| 1–19 | Damaged 5 |
+| 0 | Destroyed |
+
+- **Entering a worse stage** plays `Effect-Explosion-Small` at the newest breach, so the change is seen when it happens, not only noticed afterwards.
+- **Destruction** plays `Effect-Explosion-Large` and `Effect-Debris` (as `Design.md` settles), then shows Destroyed.
+- **Repair** walks the stages back up, with no effect.
+- **Power on** plays a **`PowerUp`** sequence once, then On. The story needs it for the Starbase: the beacons first, then the windows deck by deck, then the hangar glow, over about two seconds (`Story.md` §3). For other buildings it is optional, and without one the change is a cut.
+- **Power off** is a cut. A `PowerDown` sequence can be added the same way later.
+
+---
+
+## 3. The sprite format — *proposed*
+
+**One file per building**, as now. The states are **tags** (`Story.md` §3 asks for "a layer or a tag, not a second file per station"):
+
+| Tag | Frames | Plays |
+|---|---|---|
+| `On` | As many as the building's animation has today | Loops |
+| `Dark` | 1 (the Starbase: 2, for its slow beacon) | Loops |
+| `Damaged1` … `Damaged5` | 1, or 2 where lights flicker (stages 3–5) | Loops |
+| `Destroyed` | 1 | Loops |
+| `PowerUp` | Optional, any length | Once, then `On` |
+
+**Rules:**
+
+- **All or nothing.** A building sprite either has **no tags**, meaning it is On only and states fall back as below, or it has **all eight** state tags. `Tools/BakeSprites.py --check` enforces this, as it enforces the footprint today, so a half-converted building fails CI rather than drawing nothing in a stage.
+- **The footprint does not change.** The `Footprint_<a>x<b>` slice is the same in every state, so blocking, draw order and drone routes never depend on damage.
+- **Breach points.** A building with states carries five 1 × 1 slices, `Breach_1` to `Breach_5`, where the overlays sit (the overlay's own breach point, (24, 56) in `Effect-StationDamage`, is placed on them). Their order is the order damage spreads in, and the art of each stage puts its holes at the same points. A 1 × 1 building may put several breaches at one point.
+- **Fire, smoke and sparks are never in the building's own frames.** They come only from the shared overlays. That keeps the damaged states static and cheap, and makes fire look the same on every building.
+- **The fallback** for a building without states: On and Dark both show its one animation; the Damaged stages show it with the overlays at its footprint's centre; Destroyed shows the generic wreck deck of its size. The game can therefore use states before every building has its art.
+
+**What it costs**, estimated and not measured:
+- Seven extra static frames on all 28 buildings come to about **2.3 MB** of texture, trimmed as the bake trims (an upper bound of 4.6 MB untrimmed), on top of the 3.9 MB the buildings use today. Ships use about 50 MB.
+- The estimate is one composited frame of each building, trimmed by the bake's own `_trim` and multiplied by seven. Identical frames share a cell in the bake.
+
+---
+
+## 4. How the art is made — *proposed*
+
+All states are **generated** by `Tools/ArtGen`, from fixed seeds, so `Generate.py --verify` keeps reproducing them byte for byte. The owner retouches as wanted, as with all generated art. There are three kinds of building, and each needs its own route.
+
+### The 3D models (8)
+
+These are the Starbase, the PowerStation, the PowerPlant, the Fusionreactor, the Radar, the Greenhouse, the Habitat and the Module. A model's `parts(frame)` becomes `parts(frame, state)`, and the renderer gains three things:
+
+- **A lights-off material map.** In Dark, and for the lights a stage has lost: amber, glint and redlamp become an unlit glass and a dark grey, glass and energy domes go to their cold end, and screens go black. A model marks which of its parts are lights, so a stage can switch off "half the lights" deterministically.
+- **Scorch.** A seeded noise darkens the hull ramp round each breach, wider at each stage.
+- **Cuts.** A new shape, `cut`, is subtracted from the others: a ray passes through what it removes and finds the dark interior and the girders behind. Holes, torn modules and the bare frame of stage 5 are cuts at the breach points. Parts a stage loses (antennas, panels, the dish) are dropped from the list, and bent masts are rods at a new angle.
+
+Destroyed is the same model with deep cuts, no lights and full scorch. Rendering every state takes about seven extra frames per building, a minute or two each at today's render speed.
+
+### The 2D-generated buildings (2)
+
+The MiningRig and the Solarfield are drawn by `MiningRig.lua` and `Solarfield.lua`. Each script takes a state parameter and draws the same changes in 2D.
+
+### The owner's hand-drawn buildings (18)
+
+The other 18 have no model to cut. There are two routes, and choosing between them is **the owner's** (§8, 1).
+
+- **(a) Convert them to models,** as the PowerStation and the Starbase were.
+  - Every state then comes for free, and damage looks the same on every building.
+  - It replaces the owner's drawing, as the two conversions did, though the drawing lives on in git history. It is also the larger job: about the effort of the PowerStation for each building.
+- **(b) A 2D state pass,** `States.lua`, over the composited sprite.
+  - **Dark:** hide the `Lights` and `Beacons` layers, and recolour the light colours to unlit ones.
+  - **Damage:** scorch noise, holes as dark polygons with girder lines at the breach points, and, from stage 4, chunks of the silhouette cut away along jagged edges.
+  - **Destroyed:** the heaviest pass, on the torn deck.
+  - The owner's drawing stays the base of every state. Damage drawn in 2D can't show what lies behind a hole, so it looks flatter than on a model.
+
+**Recommended:** (a) for the field's hand-drawn buildings, because they are the ones the story shows dark and the player will see damaged first. (b) for the rest until they matter. The field's hand-drawn buildings are the PlasmaAccelerator, the Biosphere, the City, the Depot, the Defenseplatform1, the Spacestation, the Satellite and the Tradeport. The MiningRig is a 2D script.
+
+---
+
+## 5. What the game needs — *proposed, built later*
+
+None of this is needed for the art, and each piece is an engineering decision with its ADR when it is built.
+
+- **State.** A station gets `power` (on or dark) and `integrityPercent` on the server, persisted per claim in the universe store ([ADR-022](ADR/ADR-022-universe-store.md)). The Starbase's lit state is already planned there (`Story.md` §3).
+- **The wire.** One byte per station in the sector snapshot: the stage (0 intact, 1 to 5, 6 destroyed) and a power bit. That raises the protocol version.
+- **Drawing.** `FlightScene` plays the state's tag instead of the whole sheet, places the overlays at the `Breach_<n>` slices, and plays the change-of-state effects of §2. Picking already reads the frame being drawn, so the Starbase stays clickable in every state.
+- **What damages a station** is not designed. Today the laser stops on a station and does no damage ([ADR-007](ADR/ADR-007-server-laser.md)). Until something does, the game shows only On, Dark, `PowerUp` and, for the story's ruins, Destroyed.
+
+---
+
+## 6. Build order — *proposed*
+
+1. **The format:** state tags and breach slices, the all-or-nothing check in `BakeSprites.py --check`, and the fallback.
+2. **The Starbase:** all eight states and `PowerUp`. The story needs its Dark state and its light-up first.
+3. **The PowerStation**, then the other six models.
+4. **The field's hand-drawn buildings**, by the route the owner chooses (§8, 1).
+5. **The other buildings.**
+6. **The game** reads the states (`Story.md` §7, step 2), starting with the ruins drawn Dark and the Starbase's light-up.
+
+---
+
+## 7. What it forecloses
+
+- **A new building is not finished until it has all eight states.** That is 8 drawings instead of 1, and is cheap only for buildings that are models or generated, which pushes new buildings towards models.
+- **Fire and smoke never belong to one building.** A building whose damage should look special (a reactor leaking plasma, say) needs an overlay of its own, not frames of its own.
+- **A building's footprint is fixed across states.** A Destroyed hulk that should block less, or more, than the building did needs a change to this rule.
+
+---
+
+## 8. Open
+
+1. **The owner's hand-drawn buildings:** convert them to models (a), or apply the 2D state pass (b), or (a) for the field's and (b) for the rest, as recommended (§4).
+2. **Dark and damaged together.** A ruin that is also damaged, or a damaged station whose power is cut, would need five more `Damaged<n>_Dark` tags per building. They can be generated mechanically, but they cost frames. Proposed: not now; add them when station damage itself is designed.
+3. **The story's two wrecks:** the Spacestation's and the Depot's own Destroyed states (proposed), or the generic `Structure-Wreck-2x2` as `Story.md` §3 has it.
+4. **Floating stations' Destroyed:** a hulk (proposed), or nothing, as `Design.md` says today.
+5. **The thresholds** of §2, and `WRECK_SMOULDER_SECONDS`.
+6. **The overlays on 1 × 1 buildings.** `Effect-StationDamage` is 48 × 64, large against a 32-pixel footprint. A smaller version for 1 × 1 buildings is proposed when they get states.
+7. **What damages stations, and what repairs them** (§5). The second is chapter 4's question in `Story.md`: whether ruins can be restored.
