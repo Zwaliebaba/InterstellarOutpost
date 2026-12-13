@@ -84,7 +84,9 @@
     <ClInclude Include="FlightInput.h" />
     <ClInclude Include="FlightScene.h" />
     <ClInclude Include="FootprintSlice.h" />
+    <ClInclude Include="Hud.h" />
     <ClInclude Include="LaserArt.h" />
+    <ClInclude Include="Minimap.h" />
     <ClInclude Include="PredictedShot.h" />
     <ClInclude Include="ShipEffects.h" />
     <ClInclude Include="ShipEngineAnimation.h" />
@@ -103,7 +105,9 @@
     <ClCompile Include="FlightInput.cpp" />
     <ClCompile Include="FlightScene.cpp" />
     <ClCompile Include="FootprintSlice.cpp" />
+    <ClCompile Include="Hud.cpp" />
     <ClCompile Include="LaserArt.cpp" />
+    <ClCompile Include="Minimap.cpp" />
     <ClCompile Include="PredictedShot.cpp" />
     <ClCompile Include="ShipEffects.cpp" />
     <ClCompile Include="ShipEngineAnimation.cpp" />

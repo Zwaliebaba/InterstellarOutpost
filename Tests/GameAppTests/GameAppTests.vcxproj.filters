@@ -19,6 +19,9 @@
     <Filter Include="Measurement">
       <UniqueIdentifier>{98fcfb64-d508-5219-a1f0-bf46c2fa0c13}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Interface">
+      <UniqueIdentifier>{c5550376-e305-54c2-b7fb-421795989175}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -34,6 +37,9 @@
     </ClCompile>
     <ClCompile Include="FlightInputTests.cpp">
       <Filter>Input</Filter>
+    </ClCompile>
+    <ClCompile Include="HudTests.cpp">
+      <Filter>Interface</Filter>
     </ClCompile>
     <ClCompile Include="PredictedShotTests.cpp">
       <Filter>Prediction</Filter>

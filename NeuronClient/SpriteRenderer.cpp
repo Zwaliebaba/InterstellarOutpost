@@ -6,6 +6,8 @@
 #include "GraphicsDevice.h"
 #include "SwapChain.h"
 
+#include "CompiledShader/OverlayPS.h"
+#include "CompiledShader/OverlayVS.h"
 #include "CompiledShader/SpritesPS.h"
 #include "CompiledShader/SpritesVS.h"
 #include "CompiledShader/UpscalePS.h"
@@ -25,7 +27,7 @@ namespace
 
 // Root parameters, in the order CreateRootSignature declares them.
 constexpr UINT ROOT_CONSTANTS = 0;        // b0: five 32-bit values; each shader reads its own layout
-constexpr UINT ROOT_INSTANCES = 1;        // t0, space0: the frame's SpriteInstance structured buffer
+constexpr UINT ROOT_INSTANCES = 1;        // t0, space0: the frame's SpriteInstance, then OverlayInstance, structured buffer
 constexpr UINT ROOT_TEXTURE_TABLE = 2;    // t0..t127, space1: the texture table
 constexpr UINT ROOT_RAMPS = 3;            // b1: the colour ramps, read by the sprite pixel shader
 constexpr UINT64 RAMP_BUFFER_BYTES = 256; // a constant buffer's size is a multiple of 256
@@ -96,19 +98,21 @@ template <std::size_t Size> D3D12_SHADER_BYTECODE Bytecode(const unsigned char (
 }
 
 D3D12_GRAPHICS_PIPELINE_STATE_DESC PipelineDesc(ID3D12RootSignature* _rootSignature, D3D12_SHADER_BYTECODE _vertexShader,
-                                                D3D12_SHADER_BYTECODE _pixelShader) noexcept
+                                                D3D12_SHADER_BYTECODE _pixelShader, bool _blendByAlpha = false) noexcept
 {
   D3D12_GRAPHICS_PIPELINE_STATE_DESC desc{};
   desc.pRootSignature = _rootSignature;
   desc.VS = _vertexShader;
   desc.PS = _pixelShader;
 
-  // No blending: every texel is fully opaque or fully transparent (ADR-001), and transparent ones are discarded.
+  // No blending for the art: every texel is fully opaque or fully transparent (ADR-001), and transparent ones are
+  // discarded. The overlay blends by alpha, for the coverage at the edges of its text (ADR-021); its art, opaque, comes
+  // out exactly as drawn.
   D3D12_RENDER_TARGET_BLEND_DESC& blend = desc.BlendState.RenderTarget[0];
-  blend.BlendEnable = FALSE;
+  blend.BlendEnable = _blendByAlpha ? TRUE : FALSE;
   blend.LogicOpEnable = FALSE;
-  blend.SrcBlend = D3D12_BLEND_ONE;
-  blend.DestBlend = D3D12_BLEND_ZERO;
+  blend.SrcBlend = _blendByAlpha ? D3D12_BLEND_SRC_ALPHA : D3D12_BLEND_ONE;
+  blend.DestBlend = _blendByAlpha ? D3D12_BLEND_INV_SRC_ALPHA : D3D12_BLEND_ZERO;
   blend.BlendOp = D3D12_BLEND_OP_ADD;
   blend.SrcBlendAlpha = D3D12_BLEND_ONE;
   blend.DestBlendAlpha = D3D12_BLEND_ZERO;
@@ -185,6 +189,7 @@ bool SpriteRenderer::Create(GraphicsDevice& _device, std::uint32_t _clearColorBg
 
   const D3D12_HEAP_PROPERTIES uploadHeap = HeapProperties(D3D12_HEAP_TYPE_UPLOAD);
   const D3D12_RESOURCE_DESC instanceDesc = BufferDesc(static_cast<UINT64>(MAX_SPRITES_PER_FRAME) * sizeof(SpriteInstance));
+  const D3D12_RESOURCE_DESC overlayDesc = BufferDesc(static_cast<UINT64>(MAX_OVERLAYS_PER_FRAME) * sizeof(OverlayInstance));
   for (FrameResources& frame : m_frames)
   {
     result = device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&frame.allocator));
@@ -209,6 +214,21 @@ bool SpriteRenderer::Create(GraphicsDevice& _device, std::uint32_t _clearColorBg
       return false;
     }
     frame.mappedInstances = static_cast<SpriteInstance*>(mapped);
+
+    result = device->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &overlayDesc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
+                                             IID_PPV_ARGS(&frame.overlayBuffer));
+    if (FAILED(result))
+    {
+      _outError = "CreateCommittedResource (overlays) failed: " + HresultText(result);
+      return false;
+    }
+    result = frame.overlayBuffer->Map(0, &nothingRead, &mapped);
+    if (FAILED(result))
+    {
+      _outError = "Map (overlays) failed: " + HresultText(result);
+      return false;
+    }
+    frame.mappedOverlays = static_cast<OverlayInstance*>(mapped);
 
     const D3D12_RESOURCE_DESC rampDesc = BufferDesc(RAMP_BUFFER_BYTES);
     result = device->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &rampDesc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
@@ -235,6 +255,7 @@ bool SpriteRenderer::Create(GraphicsDevice& _device, std::uint32_t _clearColorBg
   }
   m_commandList->Close();
   m_queued.reserve(1024);
+  m_queuedOverlays.reserve(1024);
   return true;
 }
 
@@ -328,6 +349,14 @@ bool SpriteRenderer::CreatePipelines(std::string& _outError)
     _outError = "CreateGraphicsPipelineState (upscale) failed: " + HresultText(result);
     return false;
   }
+  const D3D12_GRAPHICS_PIPELINE_STATE_DESC overlayDesc =
+    PipelineDesc(m_rootSignature.Get(), Bytecode(g_OverlayVS), Bytecode(g_OverlayPS), true);
+  result = m_device->Device()->CreateGraphicsPipelineState(&overlayDesc, IID_PPV_ARGS(&m_overlayPipeline));
+  if (FAILED(result))
+  {
+    _outError = "CreateGraphicsPipelineState (overlay) failed: " + HresultText(result);
+    return false;
+  }
   return true;
 }
 
@@ -401,15 +430,57 @@ D3D12_CPU_DESCRIPTOR_HANDLE SpriteRenderer::TableSlot(std::uint32_t _slot) const
 
 bool SpriteRenderer::LoadTexture(const DdsTexture& _texture, std::uint32_t& _outSlot, std::string& _outError)
 {
+  return LoadTexture(_texture.WidthPixels(), _texture.HeightPixels(), _texture.Pixels(), _outSlot, _outError);
+}
+
+bool SpriteRenderer::LoadTexture(std::uint32_t _widthPixels, std::uint32_t _heightPixels, std::span<const std::byte> _bgraPixels,
+                                 std::uint32_t& _outSlot, std::string& _outError)
+{
   if (m_nextSlot >= TEXTURE_TABLE_SIZE)
   {
     _outError = "the texture table is full";
     return false;
   }
-  ID3D12Device* device = m_device->Device();
+  ComPtr<ID3D12Resource> texture;
+  if (!UploadTexture(_widthPixels, _heightPixels, _bgraPixels, m_nextSlot, texture, _outError))
+  {
+    return false;
+  }
+  m_textures.push_back(texture);
+  _outSlot = m_nextSlot++;
+  return true;
+}
 
+bool SpriteRenderer::ReplaceTexture(std::uint32_t _slot, std::uint32_t _widthPixels, std::uint32_t _heightPixels,
+                                    std::span<const std::byte> _bgraPixels, std::string& _outError)
+{
+  if (_slot == INTERNAL_IMAGE_SLOT || _slot >= m_nextSlot)
+  {
+    _outError = "ReplaceTexture: slot " + std::to_string(_slot) + " holds no loaded texture";
+    return false;
+  }
+  m_device->WaitForIdle(); // a frame in flight may still read the old texels
+  ComPtr<ID3D12Resource> texture;
+  if (!UploadTexture(_widthPixels, _heightPixels, _bgraPixels, _slot, texture, _outError))
+  {
+    return false;
+  }
+  m_textures[_slot - 1] = texture;
+  return true;
+}
+
+bool SpriteRenderer::UploadTexture(std::uint32_t _widthPixels, std::uint32_t _heightPixels, std::span<const std::byte> _bgraPixels,
+                                   std::uint32_t _slot, ComPtr<ID3D12Resource>& _outTexture, std::string& _outError)
+{
+  const std::size_t rowPitchBytes = static_cast<std::size_t>(_widthPixels) * 4;
+  if (_widthPixels == 0 || _heightPixels == 0 || _bgraPixels.size() != rowPitchBytes * _heightPixels)
+  {
+    _outError = "the texels do not fill a " + std::to_string(_widthPixels) + "x" + std::to_string(_heightPixels) + " texture";
+    return false;
+  }
+  ID3D12Device* device = m_device->Device();
   const D3D12_HEAP_PROPERTIES defaultHeap = HeapProperties(D3D12_HEAP_TYPE_DEFAULT);
-  const D3D12_RESOURCE_DESC desc = TextureDesc(_texture.WidthPixels(), _texture.HeightPixels(), D3D12_RESOURCE_FLAG_NONE);
+  const D3D12_RESOURCE_DESC desc = TextureDesc(_widthPixels, _heightPixels, D3D12_RESOURCE_FLAG_NONE);
   ComPtr<ID3D12Resource> texture;
   HRESULT result = device->CreateCommittedResource(&defaultHeap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COPY_DEST, nullptr,
                                                    IID_PPV_ARGS(&texture));
@@ -444,12 +515,11 @@ bool SpriteRenderer::LoadTexture(const DdsTexture& _texture, std::uint32_t& _out
     _outError = "Map (upload) failed: " + HresultText(result);
     return false;
   }
-  const std::span<const std::byte> pixels = _texture.Pixels();
   auto* destination = static_cast<std::byte*>(mapped) + footprint.Offset;
   for (UINT row = 0; row < rowCount; ++row)
   {
     std::memcpy(destination + static_cast<std::size_t>(row) * footprint.Footprint.RowPitch,
-                pixels.data() + static_cast<std::size_t>(row) * _texture.RowPitchBytes(), _texture.RowPitchBytes());
+                _bgraPixels.data() + static_cast<std::size_t>(row) * rowPitchBytes, rowPitchBytes);
   }
   upload->Unmap(0, nullptr);
 
@@ -484,9 +554,8 @@ bool SpriteRenderer::LoadTexture(const DdsTexture& _texture, std::uint32_t& _out
   m_device->WaitForIdle(); // load time only; the upload buffer can go once this returns
 
   const D3D12_SHADER_RESOURCE_VIEW_DESC view = TextureViewDesc();
-  device->CreateShaderResourceView(texture.Get(), &view, TableSlot(m_nextSlot));
-  m_textures.push_back(texture);
-  _outSlot = m_nextSlot++;
+  device->CreateShaderResourceView(texture.Get(), &view, TableSlot(_slot));
+  _outTexture = texture;
   return true;
 }
 
@@ -498,6 +567,20 @@ void SpriteRenderer::SetColorRamps(const ColorRamp& _source, std::span<const Col
   for (std::uint32_t index = 0; index < m_replacementCount; ++index)
   {
     std::ranges::copy(_replacements[index].stepsRgb, m_rampConstants.begin() + static_cast<std::ptrdiff_t>(RAMP_STEPS * (1 + index)));
+  }
+}
+
+void SpriteRenderer::DrawOverlays(std::span<const OverlayInstance> _overlays)
+{
+  const std::size_t room = MAX_OVERLAYS_PER_FRAME - m_queuedOverlays.size();
+  const std::size_t count = std::min(_overlays.size(), room);
+  m_queuedOverlays.insert(m_queuedOverlays.end(), _overlays.begin(), _overlays.begin() + static_cast<std::ptrdiff_t>(count));
+  for (OverlayInstance& overlay : std::span(m_queuedOverlays).last(count))
+  {
+    if (overlay.rampIndex > m_replacementCount)
+    {
+      overlay.rampIndex = 0; // no such ramp: as baked
+    }
   }
 }
 
@@ -530,6 +613,9 @@ bool SpriteRenderer::RenderFrame(SwapChain& _swapChain, std::string& _outError)
   const auto spriteCount = static_cast<UINT>(m_queued.size());
   std::memcpy(frame.mappedInstances, m_queued.data(), m_queued.size() * sizeof(SpriteInstance));
   m_queued.clear();
+  const auto overlayCount = static_cast<UINT>(m_queuedOverlays.size());
+  std::memcpy(frame.mappedOverlays, m_queuedOverlays.data(), m_queuedOverlays.size() * sizeof(OverlayInstance));
+  m_queuedOverlays.clear();
   std::memcpy(frame.mappedRamps, m_rampConstants.data(), sizeof(m_rampConstants));
 
   frame.allocator->Reset();
@@ -588,6 +674,19 @@ bool SpriteRenderer::RenderFrame(SwapChain& _swapChain, std::string& _outError)
   list->SetGraphicsRoot32BitConstants(ROOT_CONSTANTS, ROOT_CONSTANT_COUNT, upscaleConstants.data(), 0);
   list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
   list->DrawInstanced(3, 1, 0, 0);
+
+  // Pass 3: the overlay, in window pixels over the scaled view, blended by alpha (ADR-021).
+  if (overlayCount > 0)
+  {
+    const std::array<std::uint32_t, ROOT_CONSTANT_COUNT> overlayConstants{std::bit_cast<std::uint32_t>(static_cast<float>(windowWidth)),
+                                                                          std::bit_cast<std::uint32_t>(static_cast<float>(windowHeight)), 0,
+                                                                          0, 0};
+    list->SetPipelineState(m_overlayPipeline.Get());
+    list->SetGraphicsRoot32BitConstants(ROOT_CONSTANTS, ROOT_CONSTANT_COUNT, overlayConstants.data(), 0);
+    list->SetGraphicsRootShaderResourceView(ROOT_INSTANCES, frame.overlayBuffer->GetGPUVirtualAddress());
+    list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
+    list->DrawInstanced(4, overlayCount, 0, 0);
+  }
   const D3D12_RESOURCE_BARRIER toPresent = Transition(backBuffer, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
   list->ResourceBarrier(1, &toPresent);
 

@@ -1,6 +1,6 @@
 # MVP 3 — One sector, many pilots, over QUIC
 
-**Status: drafted 2026-12-13 from the owner's answers (§0). Steps 1, 3, 4 and 5 are built: the measurement run ([ADR-016](ADR/ADR-016-measurement-run.md)), the scale fixes ([ADR-020](ADR/ADR-020-sensor-and-ram-grid.md)), the safe zone ([ADR-017](ADR/ADR-017-safe-zone.md)) and faction colours ([ADR-018](ADR/ADR-018-faction-colors.md)). Step 2 (MsQuic) is not yet. The build is planned in five steps (§8), each merged on its own.**
+**Status: drafted 2026-12-13 from the owner's answers (§0). Steps 1, 3, 4 and 5 are built: the measurement run ([ADR-016](ADR/ADR-016-measurement-run.md)), the scale fixes ([ADR-020](ADR/ADR-020-sensor-and-ram-grid.md)), the safe zone ([ADR-017](ADR/ADR-017-safe-zone.md)) and faction colours ([ADR-018](ADR/ADR-018-faction-colors.md)). Step 2 (MsQuic) is not yet. The build is planned in five steps (§8), each merged on its own. The HUD, added at the owner's request on 2026-12-13, is built too ([`HUD.md`](HUD.md), [ADR-021](ADR/ADR-021-hud-and-directwrite-text.md)).**
 
 The third playable build. MVP 2 made the sector a shared sky, but it was tested only with one pilot over an in-memory link. This slice puts load and a real network stack under that sky. **The server still runs inside the executable and the owner plays with one client.** But the client reaches the server through **MsQuic on localhost**, and a separate headless run fills the sector with **simulated players**, so what one server can carry is **measured** rather than assumed. The play build gains the two settled rules that a crowd needs: **a safe zone round the Starbase with open PvP everywhere else**, and **factions drawn in their own colours**.
 
@@ -45,9 +45,9 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 - persistence and accounts;
 - datagrams and loss handling;
 - delta-compressed snapshots, unless §6's measurement asks for them;
-- a drawn boundary of the safe zone (see §4);
+- a drawn boundary of the safe zone in the world (see §4);
 - fleet command;
-- HUD and UI;
+- HUD and UI; *the owner brought the HUD in on 2026-12-13: [`HUD.md`](HUD.md), step 6;*
 - sectors and FTL travel between them;
 - alliances beyond "same faction".
 
@@ -140,7 +140,7 @@ Outside every safe zone the PvP rule applies: anyone but your own ships. Drones 
 - **The start point moves inside the zone.** `SHIP_START_WORLD` was (24, 24), just outside it. It is now (47, 25): four tiles east of the Starbase's deck, inside the zone, and 11 or more tiles from every other footprint, so the player arrives and comes back in safety.
 - **Two drone routes move out.** Routes B (37–45, 6–18) and C (36–44, 32–42) passed 4 tiles from the deck, inside the zone. They are now 10 × 5 loops at x 35–45, y 3–8 and y 42–47: 14 tiles from the deck, two beyond the zone's edge, and still inside the field. They keep `DroneRoutes.h`'s rules: 3 tiles off every footprint, and more than `DRONE_AGGRO_TILES` from the start point. ADR-017 records the measured clearances.
 
-**Nothing marks the edge on screen.** HUD and UI are out of this slice, so the player learns where the edge is when the drones stop shooting. That is the known cost. A drawn edge is the owner's call when the interface is designed.
+**Nothing marks the edge on screen.** HUD and UI are out of this slice, so the player learns where the edge is when the drones stop shooting. That is the known cost. A drawn edge is the owner's call when the interface is designed. *Since the HUD (step 6), the minimap draws the zone with its edge ([`HUD.md`](HUD.md) §4); nothing marks it in the world itself.*
 
 | Constant | Start | Intent |
 |---|---|---|
@@ -220,5 +220,6 @@ Each step is a PR of its own, merged before the next starts, with its ADR in the
 | 3 | Scale fixes (§6), measured before and after over both transports. *Built over loopback ([ADR-020](ADR/ADR-020-sensor-and-ram-grid.md)); the QUIC column waits for step 2.* | It needs step 1's baseline and step 2's stack cost. |
 | 4 | The safe zone, the moved start point and drone routes (§4). *Built.* | Server rules only. Independent of 2 and 3. |
 | 5 | Faction colours (§5). *Built.* | Renderer only. Independent of all of the above. |
+| 6 | The HUD, added at the owner's request on 2026-12-13: top bar, minimap and ship panel, with DirectWrite text. *Built; [`HUD.md`](HUD.md), [ADR-021](ADR/ADR-021-hud-and-directwrite-text.md).* | Client only. Independent of all of the above. |
 
 Steps 4 and 5 are small and can go before 3 if the measurement asks for a pause to decide the target.

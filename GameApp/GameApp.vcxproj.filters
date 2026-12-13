@@ -19,6 +19,9 @@
     <Filter Include="Measurement">
       <UniqueIdentifier>{98fcfb64-d508-5219-a1f0-bf46c2fa0c13}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Interface">
+      <UniqueIdentifier>{c5550376-e305-54c2-b7fb-421795989175}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Camera.h">
@@ -39,8 +42,14 @@
     <ClInclude Include="FootprintSlice.h">
       <Filter>Presentation</Filter>
     </ClInclude>
+    <ClInclude Include="Hud.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
     <ClInclude Include="LaserArt.h">
       <Filter>Presentation</Filter>
+    </ClInclude>
+    <ClInclude Include="Minimap.h">
+      <Filter>Interface</Filter>
     </ClInclude>
     <ClInclude Include="PredictedShot.h">
       <Filter>Prediction</Filter>
@@ -92,8 +101,14 @@
     <ClCompile Include="FootprintSlice.cpp">
       <Filter>Presentation</Filter>
     </ClCompile>
+    <ClCompile Include="Hud.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
     <ClCompile Include="LaserArt.cpp">
       <Filter>Presentation</Filter>
+    </ClCompile>
+    <ClCompile Include="Minimap.cpp">
+      <Filter>Interface</Filter>
     </ClCompile>
     <ClCompile Include="PredictedShot.cpp">
       <Filter>Prediction</Filter>

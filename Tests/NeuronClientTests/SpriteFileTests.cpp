@@ -171,6 +171,34 @@ public:
     std::string error;
     Assert::IsFalse(Neuron::SpriteSheet::Parse(json, sheet, error));
   }
+
+  TEST_METHOD(ReadsANinePatchCenter)
+  {
+    std::string json(SIDECAR);
+    json.replace(json.find("\"slices\": ["), 11,
+                 R"("slices": [{"name": "Panel", "keys": [{"frame": 0, "x": 2, "y": 3, "width": 7, "height": 7,
+                                "center": {"x": 3, "y": 3, "width": 1, "height": 1}}]}, )");
+    Neuron::SpriteSheet sheet;
+    std::string error;
+    Assert::IsTrue(Neuron::SpriteSheet::Parse(json, sheet, error));
+    const Neuron::SpriteSlice* panel = sheet.FindSlice("Panel");
+    Assert::IsNotNull(panel);
+    Assert::IsTrue(panel->centerPixels.has_value());
+    Assert::AreEqual(3, panel->centerPixels.value_or(Neuron::PixelRect{}).x);
+    Assert::AreEqual(1, panel->centerPixels.value_or(Neuron::PixelRect{}).width);
+    Assert::IsFalse(sheet.FindSliceByPrefix("Footprint_")->centerPixels.has_value());
+  }
+
+  TEST_METHOD(RejectsACenterOutsideItsSlice)
+  {
+    std::string json(SIDECAR);
+    json.replace(json.find("\"slices\": ["), 11,
+                 R"("slices": [{"name": "Panel", "keys": [{"frame": 0, "x": 2, "y": 3, "width": 7, "height": 7,
+                                "center": {"x": 3, "y": 3, "width": 5, "height": 1}}]}, )");
+    Neuron::SpriteSheet sheet;
+    std::string error;
+    Assert::IsFalse(Neuron::SpriteSheet::Parse(json, sheet, error));
+  }
 };
 
 TEST_CLASS(SpriteAnimatorTests)

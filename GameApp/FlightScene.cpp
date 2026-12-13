@@ -5,12 +5,14 @@
 #include "DrawOrder.h"
 #include "FactionColors.h"
 #include "FlightTuning.h"
+#include "GlyphRasterizer.h"
 #include "LaserArt.h"
 #include "ShipEffects.h"
 #include "ShipFlight.h"
 #include "SpriteAnimator.h"
 #include "SpriteRenderer.h"
 
+#include <iterator>
 #include <tuple>
 
 namespace Game
@@ -196,7 +198,61 @@ bool FlightScene::Load(Neuron::SpriteRenderer& _renderer, const std::filesystem:
     station.topCornerPixels = footprint->topCornerPixels;
     m_stations.push_back(std::move(station));
   }
+
+  HudArt hudArt;
+  if (!Neuron::SpriteAsset::Load(_renderer, SidecarPath(_spritesFolder, HUD_SPRITE), m_hudAsset, _outError) ||
+      !ReadHudArt(m_hudAsset.Sheet(), m_hudAsset.TextureSlot(), hudArt, _outError))
+  {
+    return false;
+  }
+  m_hud.SetArt(hudArt);
+  return ResizeHud(_renderer, _outError);
+}
+
+bool FlightScene::ResizeHud(Neuron::SpriteRenderer& _renderer, std::string& _outError)
+{
+  // Text is drawn at the window's own resolution, its size a whole number of art pixels (ADR-021): a new scale needs new glyphs.
+  const int scale = _renderer.Layout().standardScale;
+  if (scale == m_hudScale)
+  {
+    return true;
+  }
+  Neuron::GlyphRasterizer rasterizer;
+  if (!rasterizer.Create(_outError))
+  {
+    return false;
+  }
+  for (const auto& [request, atlas, slot] : {std::tuple{HeadingFontRequest(scale), &m_headingAtlas, &m_headingSlot},
+                                             std::tuple{BodyFontRequest(scale), &m_bodyAtlas, &m_bodySlot}})
+  {
+    std::wstring familyUsed;
+    if (!rasterizer.Rasterize(request, *atlas, familyUsed, _outError))
+    {
+      _outError = "The HUD's font could not be drawn: " + _outError;
+      return false;
+    }
+    if (familyUsed != request.familyName)
+    {
+      OutputDebugStringW((L"HUD: " + request.familyName + L" is not installed; drawing with " + familyUsed + L".\n").c_str());
+    }
+    const auto width = static_cast<std::uint32_t>(atlas->WidthPixels());
+    const auto height = static_cast<std::uint32_t>(atlas->HeightPixels());
+    const bool uploaded = *slot == 0 ? _renderer.LoadTexture(width, height, atlas->Pixels(), *slot, _outError)
+                                     : _renderer.ReplaceTexture(*slot, width, height, atlas->Pixels(), _outError);
+    if (!uploaded)
+    {
+      return false;
+    }
+  }
+  m_hud.SetFonts({&m_headingAtlas, m_headingSlot}, {&m_bodyAtlas, m_bodySlot});
+  m_hudScale = scale;
   return true;
+}
+
+void FlightScene::SetDebugDelay(std::uint64_t _delayMs, std::uint64_t _jitterMs) noexcept
+{
+  m_delayMs = _delayMs;
+  m_jitterMs = _jitterMs;
 }
 
 void FlightScene::Tick(const ShipCommand& _command)
@@ -264,6 +320,7 @@ void FlightScene::ApplySnapshot(const WorldSnapshot& _snapshot, std::span<const 
   if (ownSensed != _snapshot.ships.end())
   {
     m_ownHullPercent = ownSensed->hullPercent;
+    m_ownShieldPercent = ownSensed->shieldPercent;
     m_ownShipClass = ownSensed->shipClass;
     m_ownFaction = ownSensed->faction;
   }
@@ -541,6 +598,30 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
       }
     }
   }
+
+  // The HUD over everything, at the standard level's whole-number scale whatever the zoom (Design/HUD.md, ADR-021).
+  std::vector<SensedShip> otherShips;
+  otherShips.reserve(m_others.size());
+  std::ranges::transform(m_others, std::back_inserter(otherShips), &OtherShip::ship);
+  const Neuron::SpriteAsset& ownAsset = AssetFor(m_ownShipClass);
+  HudFrame hud;
+  hud.sessionTicks = m_clientTick;
+  hud.delayMs = m_delayMs;
+  hud.jitterMs = m_jitterMs;
+  hud.ownShipPresent = m_ownShipPresent;
+  hud.ownShipClass = m_ownShipClass;
+  hud.ownFaction = m_ownFaction;
+  hud.ownRampIndex = RampIndexFor(m_ownFaction);
+  hud.hullPercent = m_ownHullPercent;
+  hud.shieldPercent = m_ownShieldPercent;
+  hud.ownShipWorld = shipWorld;
+  hud.otherShips = otherShips;
+  hud.viewPixels = {cameraPixels.x, cameraPixels.y, viewPixels.widthPixels, viewPixels.heightPixels};
+  hud.ownShipSheet = &ownAsset.Sheet();
+  hud.ownShipTextureSlot = ownAsset.TextureSlot();
+  Neuron::OverlayBatch overlay(_renderer.Layout().standardScale);
+  m_hud.Build(hud, _renderer.Layout().windowPixels, overlay);
+  _renderer.DrawOverlays(overlay.Instances());
 }
 
 const Neuron::SpriteAsset& FlightScene::AssetFor(ShipClass _shipClass) const noexcept

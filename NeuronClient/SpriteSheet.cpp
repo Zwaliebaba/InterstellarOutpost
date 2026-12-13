@@ -136,6 +136,18 @@ bool SpriteSheet::Parse(std::string_view _json, SpriteSheet& _outSheet, std::str
     {
       return Fail(_outError, "slice " + std::to_string(sheet.m_slices.size()) + " is malformed");
     }
+    // Aseprite's nine-patch centre is relative to the slice, and lies inside it.
+    if (const JsonValue* center = keys->Items().front().Find("center"); center != nullptr)
+    {
+      PixelRect centerPixels;
+      if (!ReadRect(*center, centerPixels) || centerPixels.x < 0 || centerPixels.y < 0 ||
+          centerPixels.x + centerPixels.width > parsed.boundsPixels.width ||
+          centerPixels.y + centerPixels.height > parsed.boundsPixels.height)
+      {
+        return Fail(_outError, "slice " + parsed.name + " has a malformed centre");
+      }
+      parsed.centerPixels = centerPixels;
+    }
     sheet.m_slices.push_back(std::move(parsed));
   }
 

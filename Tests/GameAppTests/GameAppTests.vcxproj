@@ -107,6 +107,7 @@
     <ClCompile Include="FactionColorsTests.cpp" />
     <ClCompile Include="FlightClientTests.cpp" />
     <ClCompile Include="FlightInputTests.cpp" />
+    <ClCompile Include="HudTests.cpp" />
     <ClCompile Include="PredictedShotTests.cpp" />
     <ClCompile Include="PresentationTests.cpp" />
     <ClCompile Include="ShipEffectsTests.cpp" />

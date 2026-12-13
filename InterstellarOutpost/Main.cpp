@@ -265,7 +265,7 @@ int Run(HINSTANCE _instance)
       device.WaitForIdle();
       if (!swapChain.Resize(static_cast<std::uint32_t>(window.ClientWidthPixels()), static_cast<std::uint32_t>(window.ClientHeightPixels()),
                             error) ||
-          !resizeView(renderer, error))
+          !resizeView(renderer, error) || !scene.ResizeHud(renderer, error))
       {
         return Fail(error);
       }
@@ -279,6 +279,7 @@ int Run(HINSTANCE _instance)
       serverEnd.SetDelay(delayMs, delayMs / DEBUG_JITTER_DIVISOR);
       clientEnd.SetDelay(delayMs, delayMs / DEBUG_JITTER_DIVISOR);
       window.SetTitle(TitleWithDelay(delayMs).c_str());
+      scene.SetDebugDelay(delayMs, delayMs / DEBUG_JITTER_DIVISOR);
     }
     delayKeyWasDown = delayKeyDown;
 
