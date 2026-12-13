@@ -29,6 +29,7 @@ constexpr std::uint32_t MAGIC = Tag("IOWD");
 constexpr std::uint32_t TICK_SECTION = Tag("TICK");
 constexpr std::uint32_t PLAYERS_SECTION = Tag("PLYR");
 constexpr std::uint32_t DRONES_SECTION = Tag("DRON");
+constexpr std::uint32_t BELT_SECTION = Tag("BELT");
 
 constexpr std::size_t HEADER_BYTES = 12;      // magic, version, payload length
 constexpr std::size_t CHECKSUM_BYTES = 4;     // after the payload
@@ -178,7 +179,7 @@ template <typename T, typename Fn>
 std::vector<std::byte> EncodeWorld(const WorldRecord& _world)
 {
   Neuron::ByteWriter payload;
-  payload.Reserve(3 * SECTION_HEAD_BYTES + 4 + 4 + _world.players.size() * PLAYER_RECORD_BYTES + 4 +
+  payload.Reserve(4 * SECTION_HEAD_BYTES + 4 + 4 + _world.players.size() * PLAYER_RECORD_BYTES + 4 +
                   _world.drones.size() * DRONE_RECORD_BYTES);
   WriteSection(payload, TICK_SECTION, [&](Neuron::ByteWriter& _body) { _body.WriteUint32(_world.tick); });
   WriteSection(payload, PLAYERS_SECTION,
@@ -202,6 +203,7 @@ std::vector<std::byte> EncodeWorld(const WorldRecord& _world)
                    WriteShip(_body, drone.ship);
                  }
                });
+  WriteSection(payload, BELT_SECTION, [&](Neuron::ByteWriter& _body) { EncodeBelt(_body, _world.belt); });
 
   Neuron::ByteWriter file;
   file.Reserve(HEADER_BYTES + payload.Bytes().size() + CHECKSUM_BYTES);
@@ -263,13 +265,21 @@ bool DecodeWorld(std::span<const std::byte> _bytes, WorldRecord& _outWorld, std:
         [&](Neuron::ByteReader& _body) { return ReadRecords(_body, PLAYER_RECORD_BYTES, world.players, ReadPlayer); }, _outReason) ||
       !ReadSection(
         payload, offset, DRONES_SECTION,
-        [&](Neuron::ByteReader& _body) { return ReadRecords(_body, DRONE_RECORD_BYTES, world.drones, ReadDrone); }, _outReason))
+        [&](Neuron::ByteReader& _body) { return ReadRecords(_body, DRONE_RECORD_BYTES, world.drones, ReadDrone); }, _outReason) ||
+      !ReadSection(payload, offset, BELT_SECTION, [&](Neuron::ByteReader& _body) { return DecodeBelt(_body, world.belt); }, _outReason))
   {
     return false;
   }
   if (offset != payload.size())
   {
     _outReason = "it has bytes after its last section";
+    return false;
+  }
+
+  // The belt runs on the world's tick: every rock in it entered by then. One from later would be out of step with the ships.
+  if (std::ranges::any_of(world.belt.rocks, [&world](const Rock& _rock) { return _rock.entryTick > world.tick; }))
+  {
+    _outReason = "its belt holds a rock that enters after the world's tick";
     return false;
   }
 

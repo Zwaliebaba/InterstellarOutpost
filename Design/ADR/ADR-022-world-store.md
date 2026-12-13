@@ -1,6 +1,6 @@
 # ADR-022 — The world store: one file the server writes itself, a profile id, and `Hello`
 
-**Status:** accepted, 2026-12-13. Step 1 of MVP 4 ([`MVP-Mining.md`](../MVP-Mining.md) §2, §2.1, §9), on the owner's decisions of that day (§0: 10 to 15). Settles §2.1's choice of engine. Changes the wire: a connection's first message is now `Hello`, and `FLIGHT_PROTOCOL_VERSION` exists, at 1. Answers ADR-006's "There is no protocol version, login or session yet".
+**Status:** accepted, 2026-12-13. Step 1 of MVP 4 ([`MVP-Mining.md`](../MVP-Mining.md) §2, §2.1, §9), on the owner's decisions of that day (§0: 10 to 15). Settles §2.1's choice of engine. Changes the wire: a connection's first message is now `Hello`, and `FLIGHT_PROTOCOL_VERSION` exists, at 1. Answers ADR-006's "There is no protocol version, login or session yet". Amended the same day by the merge with step 2 ("The merge with step 2", below): the belt is kept, and every exit writes the last checkpoint.
 
 ## Context
 
@@ -48,7 +48,7 @@ This step keeps what exists today, the Frigate and the drones. The stockpile, th
 
 ### The game's files
 
-`Main.cpp` keeps both files in **`%LOCALAPPDATA%\InterstellarOutpost\`** (`SHGetKnownFolderPath(FOLDERID_LocalAppData, KF_FLAG_CREATE)`, the folder made if missing). **On start, before the window**: the folder, the random bytes, `Profile.dat` (read or made), then `World.dat` (read if there). A failure at any of these stops the game with a message box. For a save it cannot use, the box names the full path, says it has been left as it is, and says that deleting it starts fresh. **Then** the window, the device and the server as before; the drones are added and, if there was a world, `server.Restore`; the client connects and sends its `Hello` before anything else. **While running**, `checkpointer.Tick` follows every `server.Tick()`. **On a clean exit** (the window closed), `Flush(server.Capture())`; a failure there is a message box naming the file.
+`Main.cpp` keeps both files in **`%LOCALAPPDATA%\InterstellarOutpost\`** (`SHGetKnownFolderPath(FOLDERID_LocalAppData, KF_FLAG_CREATE)`, the folder made if missing). **On start, before the window**: the folder, the random bytes, `Profile.dat` (read or made), then `World.dat` (read if there). A failure at any of these stops the game with a message box. For a save it cannot use, the box names the full path, says it has been left as it is, and says that deleting it starts fresh. **Then** the window, the device and the server as before; the drones are added and, if there was a world, `server.Restore`; the client connects and sends its `Hello` before anything else. **While running**, `checkpointer.Tick` follows every `server.Tick()`. **On a clean exit** (the window closed), `Flush(server.Capture())`; a failure there is a message box naming the file. *(Since the merge with step 2, on every exit after the server has started; see below.)*
 
 ## Measurements
 
@@ -108,11 +108,24 @@ Existing tests changed only where they had to: `CombatTests` and `LaserShotsTest
 ## What this forecloses
 
 - **Every checkpoint rewrites the whole world.** Fine at this size (above); the decision to revisit at the scale above.
-- **A crash loses up to 5 s**, and so does any exit that is not the window closing: a failed resize, a failed frame or a dropped connection end the game without the last checkpoint.
-- **No migration.** A file of another version is refused and the player deletes it (§0, 14). Each step that adds a section raises `WORLD_FORMAT_VERSION`, so every save made before that step stops loading after it.
+- **A crash loses up to 5 s.** As first built, so did any exit that was not the window closing; since the merge with step 2 every exit after the server has started writes the last checkpoint (below).
+- **No migration.** A file of another version is refused and the player deletes it (§0, 14). Each step that adds a section raises `WORLD_FORMAT_VERSION`, so every save made before that step stops loading after it. That holds from the first save that ships; the belt's section came in at version 1 (below).
 - **The id is a claim, not a proof.** Anyone who knows a player's id can be that player. That is §0, 13's local profile, and accounts are the decision that changes it.
 - **`--measure`'s CSV has seven new columns** (`checkpoint_tick_p50_us`, `checkpoint_tick_p99_us`, `checkpoint_encode_p50_ms`, `checkpoint_write_p50_ms`, `checkpoint_write_p99_ms`, `checkpoint_bytes`, `checkpoints_skipped`). An older `measure.csv` beside the executable keeps its old header; delete it before comparing.
 - **A drone's order, a gun's cooldown and entity ids are not kept**, so a restart is visible to a sharp eye: a drone turns to its nearest patrol point, and every ship has a new id.
+
+## The merge with step 2 — 2026-12-13
+
+Step 2 ([ADR-023](ADR-023-asteroid-belt.md)) was built beside this one and merged onto it. What the merge changed here:
+
+- **`World.dat` gains a `BELT` section**, after `DRON`: ADR-023's `EncodeBelt` bytes (the generator's state, the next rock id, the next refill tick, a count, and 21 bytes a rock), read back with `DecodeBelt`. The section is 8 + 20 + 21 a rock bytes, which `WorldRecordTests::TheLayoutIsTheOneTheHeaderDescribes` holds: 343 bytes with the belt's 15 start rocks, 448 at its most, 20. The measurements above were taken before the merge, without it; they were not run again.
+- **The belt is read as untrusted, like the rest.** `DecodeBelt` already refused a size out of range, ore that is out of range or does not match the size, ids out of order or past the next one, and a count the bytes left cannot hold, before allocating. It now also refuses an entry point that is not finite, as `ReadFinite` does for every other float. `DecodeWorld` also refuses a rock that enters after the world's tick.
+- **`WORLD_FORMAT_VERSION` stays 1.** No `World.dat` has shipped: step 1 was never released without step 2. A file written by a build of step 1 alone has no `BELT` section and is refused, naming the section ("the world ends where its BELT section should start"); deleting it starts fresh, as §0, 14 settles.
+- **`Capture()` includes the belt and `Restore()` restores it.** The tick is kept and restored too, so the rocks' entry ticks and the next refill tick are on the restored server's clock and need no rebasing. `FlightServerTests::ARestoredBeltGoesOnAsTheOriginalWouldOnTheSameTicks` saves a server's world past a refill and a mined rock, through `EncodeWorld` and `DecodeWorld`, restores it into a second server, and ticks the two side by side for 2,500 ticks through two more refills and rocks drifting out: every tick, the same rocks, bit for bit in the same places, and the same next refill tick.
+- **After a restore every player is sent the whole belt again**: `Restore` clears each connected player's "belt sent" flag and their pending belt records. A connection waiting for its `Hello` is sent nothing, as before, and its first snapshot after the `Hello` carries the whole belt. One test for each.
+- **Every exit writes the last checkpoint.** `Main.cpp` sends every exit after the server has started through one function, `finish`: the window closing, a failed connection to the server, a failed resize, a failed frame and a dropped connection. It flushes `Capture()` and then shows the error, if there was one, with a failed save added to it. Those failures are the client's, so the server's world is intact when it is written. A crash or a kill still loses up to 5 s.
+- **`bcrypt.lib`**, which `BCryptGenRandom` needs, is linked into the executable in both configurations. Step 1 as first committed named it here but did not add it to the project; it went in when step 1 was put onto step 2.
+- **Verified** on Linux after the merge: `410 tests, 0 failed` with g++, with clang++, and with g++ under AddressSanitizer and UndefinedBehaviorSanitizer; clang-tidy clean over the changed files; `Main.cpp`, `MeasureRun.cpp` and `FlightScene.cpp` pass a MinGW syntax check. Not built with MSVC and not run on Windows.
 
 ## Left open
 

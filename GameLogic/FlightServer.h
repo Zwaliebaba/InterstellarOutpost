@@ -89,14 +89,16 @@ public:
   }
 
   /// What a checkpoint keeps, between ticks: the tick, every player who has said Hello (connected or not, ordered by id) with
-  /// their Frigate, and every drone in the order it was added. Shots in flight, sensor state and entity ids are not kept.
+  /// their Frigate, every drone in the order it was added, and the belt. Shots in flight, sensor state and entity ids are not
+  /// kept.
   [[nodiscard]] WorldRecord Capture() const;
 
   /// Takes up a world Capture made, on a server that has its drones and no connection yet. The tick goes on from the
   /// world's. Every player in it is known and absent until their Hello. The first drones get the first records, as many as
   /// both have: each is back where it was, as it was, on its patrol from the point nearest it (its order is not kept), or
   /// waiting to come back. A drone with no record keeps its fresh start, and a record with no drone is dropped. A countdown
-  /// is held to the respawn time it counts down from.
+  /// is held to the respawn time it counts down from. The belt is the world's, on the world's tick: its rocks are where they
+  /// were and it refills on the same schedule, and a player connected now is sent the whole of it in their next snapshot.
   void Restore(const WorldRecord& _world);
 
 private:

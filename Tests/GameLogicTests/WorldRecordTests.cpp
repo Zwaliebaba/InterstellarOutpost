@@ -60,6 +60,12 @@ namespace
   wreck.ship.respawnTicks = 17;
   wreck.ship.flight.facing = Neuron::Direction::D3;
   world.drones.push_back(wreck);
+
+  world.belt.randomState = 0x0123'4567'89AB'CDEFULL;
+  world.belt.nextRockId = 9;
+  world.belt.nextRefillTick = world.tick + 7;
+  world.belt.rocks.push_back({3, Game::RockSize::Medium, 150, world.tick - 2000, {40.125f, -2.5f}});
+  world.belt.rocks.push_back({8, Game::RockSize::Small, 1, world.tick, {34.0f, -5.75f}});
   return world;
 }
 
@@ -116,6 +122,7 @@ void SetUint32(std::vector<std::byte>& _file, std::size_t _offset, std::uint32_t
 constexpr std::size_t HEADER_BYTES = 12;
 constexpr std::size_t TICK_SECTION_BYTES = 8 + 4;
 constexpr std::size_t PLAYERS_COUNT_OFFSET = HEADER_BYTES + TICK_SECTION_BYTES + 8; // the players' count, after their head
+constexpr std::size_t FULL_BELT_SECTION_BYTES = 8 + 20 + 2 * 21;                    // FullWorld's BELT: head, belt header, two rocks
 
 } // namespace
 
@@ -144,18 +151,34 @@ public:
     {
       AssertSameShip(world.drones[index].ship, read.drones[index].ship);
     }
+    Assert::AreEqual(world.belt.randomState, read.belt.randomState);
+    Assert::AreEqual(world.belt.nextRockId, read.belt.nextRockId);
+    Assert::AreEqual(world.belt.nextRefillTick, read.belt.nextRefillTick);
+    Assert::AreEqual(world.belt.rocks.size(), read.belt.rocks.size());
+    for (std::size_t index = 0; index < world.belt.rocks.size(); ++index)
+    {
+      const Game::Rock& expected = world.belt.rocks[index];
+      const Game::Rock& actual = read.belt.rocks[index];
+      Assert::AreEqual(expected.id, actual.id);
+      Assert::IsTrue(expected.size == actual.size);
+      Assert::AreEqual(expected.oreLeft, actual.oreLeft);
+      Assert::AreEqual(expected.entryTick, actual.entryTick);
+      AssertSameBits(expected.entryWorld.x, actual.entryWorld.x);
+      AssertSameBits(expected.entryWorld.y, actual.entryWorld.y);
+    }
   }
 
   TEST_METHOD(TheLayoutIsTheOneTheHeaderDescribes)
   {
-    // Header 12, TICK 8 + 4, PLYR 8 + 4 + 63 a player, DRON 8 + 4 + 38 a drone, checksum 4.
+    // Header 12, TICK 8 + 4, PLYR 8 + 4 + 63 a player, DRON 8 + 4 + 38 a drone, BELT 8 + 20 + 21 a rock, checksum 4.
     const std::vector<std::byte> file = Game::EncodeWorld(FullWorld());
-    Assert::AreEqual(std::size_t{12 + 12 + (12 + 2 * 63) + (12 + 2 * 38) + 4}, file.size());
+    Assert::AreEqual(std::size_t{12 + 12 + (12 + 2 * 63) + (12 + 2 * 38) + (28 + 2 * 21) + 4}, file.size());
+    Assert::IsTrue(file[file.size() - 4 - FULL_BELT_SECTION_BYTES] == std::byte{'B'});
     Assert::IsTrue(file[0] == std::byte{'I'} && file[1] == std::byte{'O'} && file[2] == std::byte{'W'} && file[3] == std::byte{'D'});
     Assert::IsTrue(file[4] == std::byte{Game::WORLD_FORMAT_VERSION});
     Assert::IsTrue(file[HEADER_BYTES] == std::byte{'T'});
     const std::vector<std::byte> empty = Game::EncodeWorld(Game::WorldRecord{});
-    Assert::AreEqual(std::size_t{12 + 12 + 12 + 12 + 4}, empty.size());
+    Assert::AreEqual(std::size_t{12 + 12 + 12 + 12 + 28 + 4}, empty.size());
     Game::WorldRecord read;
     std::string reason;
     Assert::IsTrue(Game::DecodeWorld(empty, read, reason));
@@ -238,6 +261,10 @@ public:
     SetUint32(file, PLAYERS_COUNT_OFFSET, 0xFFFFFFFFu); // four billion players, in a file of two
     Reseal(file);
     Assert::IsTrue(Refusal(file).find("PLYR") != std::string::npos);
+    std::vector<std::byte> rocks = Game::EncodeWorld(FullWorld());
+    SetUint32(rocks, rocks.size() - 4 - FULL_BELT_SECTION_BYTES + 8 + 16, 0xFFFFFFFFu); // four billion rocks, in a belt of two
+    Reseal(rocks);
+    Assert::IsTrue(Refusal(rocks).find("BELT") != std::string::npos);
   }
 
   TEST_METHOD(ValuesOutOfRangeAreRefused)
@@ -275,6 +302,32 @@ public:
     Game::WorldRecord twice = FullWorld();
     twice.players.push_back(twice.players[0]);
     Assert::IsTrue(Refusal(Game::EncodeWorld(twice)).find(twice.players[0].id.Hex()) != std::string::npos);
+  }
+
+  TEST_METHOD(ABeltThatIsUnsoundOrAheadOfTheTickIsRefused)
+  {
+    // What DecodeBelt refuses is refused, named by its section.
+    Game::WorldRecord unsound = FullWorld();
+    unsound.belt.rocks[0].entryWorld.x = std::numeric_limits<float>::quiet_NaN();
+    Assert::IsTrue(Refusal(Game::EncodeWorld(unsound)).find("BELT") != std::string::npos);
+    Game::WorldRecord misnamed = FullWorld();
+    misnamed.belt.rocks[1].id = misnamed.belt.nextRockId;
+    Assert::IsTrue(Refusal(Game::EncodeWorld(misnamed)).find("BELT") != std::string::npos);
+
+    // The belt's ticks are the world's: a rock that enters after the tick is refused, and one that enters on it is not.
+    Game::WorldRecord early = FullWorld();
+    early.belt.rocks[1].entryTick = early.tick + 1;
+    Assert::IsTrue(Refusal(Game::EncodeWorld(early)).find("after the world's tick") != std::string::npos);
+    Game::WorldRecord read;
+    std::string reason;
+    Assert::IsTrue(Game::DecodeWorld(Game::EncodeWorld(FullWorld()), read, reason)); // its last rock enters on the tick
+
+    // A world with no belt, as the store wrote before the belt was kept, is refused, not read as an empty belt.
+    std::vector<std::byte> beltless = Game::EncodeWorld(FullWorld());
+    beltless.erase(beltless.end() - 4 - static_cast<std::ptrdiff_t>(FULL_BELT_SECTION_BYTES), beltless.end() - 4);
+    SetUint32(beltless, 8, static_cast<std::uint32_t>(beltless.size() - HEADER_BYTES - 4));
+    Reseal(beltless);
+    Assert::IsTrue(Refusal(beltless).find("where its BELT section should start") != std::string::npos);
   }
 };
 

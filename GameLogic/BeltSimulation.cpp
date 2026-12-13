@@ -5,6 +5,7 @@
 #include "MiningTuning.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace Game
 {
@@ -188,7 +189,8 @@ bool DecodeBelt(Neuron::ByteReader& _reader, BeltState& _outState)
       return false;
     }
     if (size >= ROCK_SIZE_COUNT || ore == 0 || ore > static_cast<std::uint32_t>(ROCK_ORE_LARGE) ||
-        RockSizeForOre(static_cast<int>(ore)) != static_cast<RockSize>(size) || rock.id <= previousId || rock.id >= state.nextRockId)
+        RockSizeForOre(static_cast<int>(ore)) != static_cast<RockSize>(size) || rock.id <= previousId || rock.id >= state.nextRockId ||
+        !std::isfinite(rock.entryWorld.x) || !std::isfinite(rock.entryWorld.y))
     {
       return false;
     }

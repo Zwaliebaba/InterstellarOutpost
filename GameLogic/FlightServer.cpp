@@ -941,6 +941,7 @@ WorldRecord FlightServer::Capture() const
       record.ship.respawnTicks = drone.returnTick > m_tick ? drone.returnTick - m_tick : 0;
     }
   }
+  world.belt = m_belt.Capture();
   return world;
 }
 
@@ -958,6 +959,15 @@ void FlightServer::Restore(const WorldRecord& _world)
   for (std::size_t index = 0; index < restored; ++index)
   {
     RestoreDrone(m_drones[index], _world.drones[index].ship);
+  }
+
+  // The belt's ticks are on the restored tick's clock, so it goes on from there. Whoever is connected is sent all of it again,
+  // since what they were sent belongs to another belt.
+  m_belt.Restore(_world.belt);
+  for (Pilot& pilot : m_pilots)
+  {
+    pilot.beltSent = false;
+    pilot.beltEvents = {};
   }
 }
 

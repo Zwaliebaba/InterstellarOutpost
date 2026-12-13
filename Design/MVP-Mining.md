@@ -1,6 +1,6 @@
 # MVP 4 — Mine a belt, and keep it
 
-**Status: drafted 2026-12-13 from the owner's answers (§0). The build is planned in five steps (§9), each merged on its own. Step 1 is built: identity and the world store ([ADR-022](ADR/ADR-022-world-store.md)). Step 2 is built: the belt ([ADR-023](ADR/ADR-023-asteroid-belt.md)).**
+**Status: drafted 2026-12-13 from the owner's answers (§0). The build is planned in five steps (§9), each merged on its own. Step 1 is built: identity and the world store ([ADR-022](ADR/ADR-022-world-store.md)). Step 2 is built: the belt ([ADR-023](ADR/ADR-023-asteroid-belt.md)). The two are merged: the world store keeps the belt.**
 
 The fourth playable build, and the first slice of the outpost game `Design.md` settles as the core of play. The first three MVPs built the pilot's half: flying, fighting, and a server that carries a crowd. This one builds the first piece of the other half. **An asteroid belt drifts past the field. The player orders two Miners to it with the mouse. They cut ore, haul it to the Starbase and add it to a stockpile the HUD shows. The drones can kill them on the way.** And from this build on, **the world is kept**: the stockpile, the ships, the drones and the rocks are as they were when the game last closed.
 
@@ -71,11 +71,11 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 | Each player, by id | Their faction and arrival point. The Frigate: position, velocity, facing, speed, turn timer, hull, shield, and whether it is waiting to respawn and for how long. | Step 1 |
 | | The ore stockpile. Each Miner: the same as the Frigate, plus its cargo, its order and the rock that order names. | Step 3 |
 | The world | The server's tick. Each drone: the same fields as the Frigate. **Not its order**: a restored drone resumes its patrol at the point of its route nearest to it. | Step 1 |
-| | Each rock: id, size, ore left, where and when it entered the belt. The belt's next refill tick and its random number generator's state. | Step 2 |
+| | Each rock: id, size, ore left, where and when it entered the belt. The belt's next refill tick and its random number generator's state. | Step 2, in the `BELT` section since the merge of steps 1 and 2 |
 
-Shots in flight, effects, sensor state, entity ids and lasers' cooldowns are not stored. They are gone after a restart, and nobody would notice. Each later step stores what it adds as a section of its own in `World.dat` and raises its format version.
+Shots in flight, effects, sensor state, entity ids and lasers' cooldowns are not stored. They are gone after a restart, and nobody would notice. Each later step stores what it adds as a section of its own in `World.dat`. Its format version stays 1 until a save has shipped: the belt's section came in at 1, because no `World.dat` had been released without it.
 
-**When.** The server checkpoints every **`CHECKPOINT_TICKS` (300, 5 s, in `GameLogic/Checkpointer.h`)** and on a clean exit. A checkpoint copies the model on the tick thread, which is the part the tick pays for, and ADR-022 measures it. A worker thread then encodes and writes the copy, so a slow disk never stalls a tick. If the previous write has not finished, the next one is skipped and counted, not queued. A player who disconnects is written at the next checkpoint. Their ships leave the sector on disconnect and return where they were on reconnect, with the FTL arrival; a destroyed player's countdown waits while they are away.
+**When.** The server checkpoints every **`CHECKPOINT_TICKS` (300, 5 s, in `GameLogic/Checkpointer.h`)** and on every exit once the server has started, clean or not: the window closing, and a failed resize, a failed frame or a dropped connection, which are the client's failures and leave the server's world intact. A checkpoint copies the model on the tick thread, which is the part the tick pays for, and ADR-022 measures it. A worker thread then encodes and writes the copy, so a slow disk never stalls a tick. If the previous write has not finished, the next one is skipped and counted, not queued. A player who disconnects is written at the next checkpoint. Their ships leave the sector on disconnect and return where they were on reconnect, with the FTL arrival; a destroyed player's countdown waits while they are away.
 
 **Durability.** A checkpoint replaces the previous one atomically: written to `World.dat.tmp`, flushed, and renamed over `World.dat` with `MoveFileExW(MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)` (§2.1). Killed mid-write, the game comes back with the last complete checkpoint, never with half of one.
 
@@ -93,7 +93,7 @@ ADR-022 compared the three candidates. **The server writes one versioned binary 
 
 ## 3. The belt — *built; [ADR-023](ADR/ADR-023-asteroid-belt.md)*
 
-**Built as ADR-023 describes.** The band runs from (34, −3), drifting along +x: x 34–58, y −6 to 0, its middle 25.2 tiles from the Starbase's deck, its near edge 3 tiles beyond route B. The rock radii measured from the art are 1.26, 0.86 and 0.40 tiles. A shot stops on a rock, which takes no damage (`ShotEndReason::Rock`); this section did not say. A rock that enters Medium or Small holds that size's most ore (199 or 99). The belt is kept in a `BeltState` with its own encoding, ready for step 1's world store, and is wired into it when the two steps merge. What follows is the plan as it was written; where the build differs, the ADR says so.
+**Built as ADR-023 describes.** The band runs from (34, −3), drifting along +x: x 34–58, y −6 to 0, its middle 25.2 tiles from the Starbase's deck, its near edge 3 tiles beyond route B. The rock radii measured from the art are 1.26, 0.86 and 0.40 tiles. A shot stops on a rock, which takes no damage (`ShotEndReason::Rock`); this section did not say. A rock that enters Medium or Small holds that size's most ore (199 or 99). The belt is kept in a `BeltState` with its own encoding, which the world store writes as its `BELT` section; a restored server's rocks are where the original's would be, and it refills on the same schedule (ADR-022's and ADR-023's notes on the merge). What follows is the plan as it was written; where the build differs, the ADR says so.
 
 **Rocks are world, like stations.** Every player is sent every rock, without sensor filtering, because `Design.md` §1 gives a player the whole sector's map. A rock has an **id**, a **size** (Large, Medium or Small), **ore left**, and an **entry**: the tick it entered the belt and the point where it did. **Its position at any tick is a function of its entry**: it moves along the belt's axis at `BELT_DRIFT_TILES_PER_SECOND` (0.1, a tile every 10 s, as `Design.md` settles). Client and server compute it with the same `GameCommon` function, so a drifting rock costs no bytes per snapshot. The client is sent a rock when it enters, when it changes size, and when it is gone, plus the whole belt when the player connects.
 
@@ -165,12 +165,12 @@ The text is DirectWrite, as ADR-021 settles. The new panel and icon are nine-sli
 
 ## 7. What the protocol gains — *proposed*
 
-`FLIGHT_PROTOCOL_VERSION` is introduced in step 1, at 1 (there was none before), and goes up in each step that changes a record.
+`FLIGHT_PROTOCOL_VERSION` is introduced in step 1, at 1 (there was none before). **It stays 1 through the merge of steps 1 and 2**: both were built in this unreleased MVP, so the rock records are part of version 1. From then on it goes up in each step that changes a record.
 
 - **`Hello{protocolVersion, playerId}`**, client to server, first. *Built in step 1 ([ADR-022](ADR/ADR-022-world-store.md)).*
 - **`OrderRequest{shipId, order}`**, client to server.
 - **`SensedShip`** gains `owner`, a flag `ownedByYou` (the id itself isn't sent to others), `mining`, and for own Miners their `cargo`.
-- **Rocks** (built in step 2, ADR-023): `RockEntered{id, size, ore, entryTick, entryWorld}`, `RockChanged{id, size, ore}`, `RockGone{id}`, and the whole belt in the first snapshot a connection gets (after `Hello` once step 1 is merged). `ShotEndReason` gains `Rock`.
+- **Rocks** (built in step 2, ADR-023): `RockEntered{id, size, ore, entryTick, entryWorld}`, `RockChanged{id, size, ore}`, `RockGone{id}`, and the whole belt in the first snapshot a player gets after their `Hello`, and again in the next one after a restore. `ShotEndReason` gains `Rock`.
 - **`Stockpile{ore}`** for the player, sent when it changes.
 
 ---
@@ -213,7 +213,7 @@ Each step is a PR of its own, merged before the next starts, with its ADR in the
 | Step | What | Why in this order |
 |---|---|---|
 | 1 — *built; [ADR-022](ADR/ADR-022-world-store.md)* | The profile and `Hello`, `WorldStore` with the engine chosen by measurement, checkpoints, and persisting what exists today (the Frigate, the drones). The refused save. | The riskiest decision and the one everything else writes into. Each later step then persists what it adds, in the same PR. |
-| 2 — *built; [ADR-023](ADR/ADR-023-asteroid-belt.md)* | The belt: rocks, drift, refill, circle blocking on server and client, shrinking, drawing, the placement tests. Rocks persist (the `BeltState` and its encoding are built; wiring them into the world store comes with the merge of steps 1 and 2). | Server and client, and needs no Miner. Mining can be tested once this exists. |
+| 2 — *built; [ADR-023](ADR/ADR-023-asteroid-belt.md)* | The belt: rocks, drift, refill, circle blocking on server and client, shrinking, drawing, the placement tests. Rocks persist (the `BeltState` and its encoding, written as `World.dat`'s `BELT` section since the merge of steps 1 and 2). | Server and client, and needs no Miner. Mining can be tested once this exists. |
 | 3 | Miners, ownership, `MineOrder` and `DockOrder`, cargo, the stockpile, destruction and return. Tested through the server with orders given in code. | Needs the belt. The mouse is not needed to prove it works. |
 | 4 | The mouse: screen to world, picking, selection, the bracket, `OrderRequest` and its validation. | Needs Miners to order. |
 | 5 | The HUD: ore, the Miners panel, the minimap's rocks and Miners. | Client only. Needs step 3's records; can go beside step 4. |

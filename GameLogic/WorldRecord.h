@@ -2,6 +2,7 @@
 // ADR-022).
 #pragma once
 
+#include "BeltSimulation.h"
 #include "FlightProtocol.h"
 #include "IsoProjection.h"
 #include "PlayerId.h"
@@ -57,19 +58,20 @@ struct WorldRecord
   std::uint32_t tick = 0;
   std::vector<PlayerRecord> players; // each id once, and never the nil id
   std::vector<DroneRecord> drones;
+  BeltState belt; // its ticks are on the same clock as tick, so the rocks go on from where they were
 };
 
 /// The world as a file: the magic "IOWD", WORLD_FORMAT_VERSION, the payload's length, the payload, and the CRC-32 of
-/// everything before it. The payload is sections, each a four-letter tag, a length and its body: TICK, PLYR and DRON, in
-/// that order, in this version. A later version adds a section of its own and raises the version. Little-endian; floats
-/// are their bits, so every value comes back exactly.
+/// everything before it. The payload is sections, each a four-letter tag, a length and its body: TICK, PLYR, DRON and BELT
+/// (EncodeBelt's bytes), in that order, in this version. A later version adds a section of its own and raises the version.
+/// Little-endian; floats are their bits, so every value comes back exactly.
 [[nodiscard]] std::vector<std::byte> EncodeWorld(const WorldRecord& _world);
 
 /// Reads what EncodeWorld wrote. The bytes are untrusted: every count and length is checked against what is left before
 /// anything is allocated. False, with _outWorld untouched and _outReason saying why in a sentence fit to show the player,
 /// for a wrong magic, a version this build does not read, a checksum that does not match, a file or a section shorter or
-/// longer than it says, a value out of range (a float that is not finite, a facing that is none, a negative hull) or a
-/// player id that is nil or appears twice.
+/// longer than it says, a value out of range (a float that is not finite, a facing that is none, a negative hull), a
+/// player id that is nil or appears twice, a belt DecodeBelt refuses, or a rock that enters after the world's tick.
 [[nodiscard]] bool DecodeWorld(std::span<const std::byte> _bytes, WorldRecord& _outWorld, std::string& _outReason);
 
 } // namespace Game

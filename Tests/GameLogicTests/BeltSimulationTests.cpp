@@ -320,6 +320,17 @@ public:
     std::vector<std::byte> noOre = whole;
     std::fill_n(noOre.begin() + static_cast<std::ptrdiff_t>(secondRock + 5), 4, std::byte{0});
     Assert::IsFalse(decodes(noOre)); // a rock with nothing left in it
+    const auto withFloat = [&whole](std::size_t _offset, std::uint32_t _bits)
+    {
+      std::vector<std::byte> bytes = whole;
+      for (std::size_t index = 0; index < 4; ++index)
+      {
+        bytes.at(_offset + index) = static_cast<std::byte>((_bits >> (index * 8)) & 0xFFu);
+      }
+      return bytes;
+    };
+    Assert::IsFalse(decodes(withFloat(secondRock + 13, 0x7FC00000u))); // an entry point that is not a number
+    Assert::IsFalse(decodes(withFloat(secondRock + 17, 0x7F800000u))); // or is infinitely far away
     const std::vector<std::byte> shorter(whole.begin(), whole.end() - 1);
     Assert::IsFalse(decodes(shorter));
   }

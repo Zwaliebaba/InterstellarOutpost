@@ -16,8 +16,10 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <memory>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -240,7 +242,29 @@ constexpr std::array<Neuron::WorldVector, 2> FAR_PATROL = {{{-80.0f, -60.0f}, {-
   return std::move(pair.client);
 }
 
+/// Fails unless the two rocks are the same, to the bit.
+void AssertSameRock(const Game::Rock& _expected, const Game::Rock& _actual)
+{
+  Assert::AreEqual(_expected.id, _actual.id);
+  Assert::IsTrue(_expected.size == _actual.size);
+  Assert::AreEqual(_expected.oreLeft, _actual.oreLeft);
+  Assert::AreEqual(_expected.entryTick, _actual.entryTick);
+  Assert::AreEqual(std::bit_cast<std::uint32_t>(_expected.entryWorld.x), std::bit_cast<std::uint32_t>(_actual.entryWorld.x));
+  Assert::AreEqual(std::bit_cast<std::uint32_t>(_expected.entryWorld.y), std::bit_cast<std::uint32_t>(_actual.entryWorld.y));
+}
+
+/// Fails unless _rocks are exactly the belt's, in its order.
+void AssertTheWholeBelt(const Game::BeltSimulation& _belt, const std::vector<Game::RockEntered>& _rocks)
+{
+  Assert::AreEqual(_belt.Rocks().size(), _rocks.size());
+  for (std::size_t index = 0; index < _rocks.size(); ++index)
+  {
+    AssertSameRock(_belt.Rocks()[index], _rocks[index].rock);
+  }
+}
+
 /// Fails unless the two snapshots are the same in everything but entity ids, which a restored server gives out afresh.
+/// Rock ids are kept with the belt, so the rocks must match exactly.
 void AssertSameButIds(const Game::WorldSnapshot& _expected, const Game::WorldSnapshot& _actual)
 {
   Assert::AreEqual(_expected.tick, _actual.tick);
@@ -279,6 +303,25 @@ void AssertSameButIds(const Game::WorldSnapshot& _expected, const Game::WorldSna
   Assert::AreEqual(_expected.shotsEnded.size(), _actual.shotsEnded.size());
   Assert::AreEqual(_expected.collisions.size(), _actual.collisions.size());
   Assert::AreEqual(_expected.destroyed.size(), _actual.destroyed.size());
+  Assert::AreEqual(_expected.rocksEntered.size(), _actual.rocksEntered.size());
+  for (std::size_t index = 0; index < _expected.rocksEntered.size(); ++index)
+  {
+    AssertSameRock(_expected.rocksEntered[index].rock, _actual.rocksEntered[index].rock);
+  }
+  Assert::AreEqual(_expected.rocksChanged.size(), _actual.rocksChanged.size());
+  Assert::AreEqual(_expected.rocksGone.size(), _actual.rocksGone.size());
+}
+
+/// A world whose belt is not the one a fresh server starts with: it has refilled once, and a rock in it has been mined.
+[[nodiscard]] Game::WorldRecord WorldWithAWornBelt()
+{
+  Game::FlightServer server(1);
+  TickTimes(server, Game::BELT_REFILL_TICKS + 100);
+  const Game::RockId minedId = server.Belt().Rocks().front().id;
+  Assert::IsTrue(server.Belt().Mine(minedId, 1) == 1);
+  server.Tick();
+  Assert::IsTrue(server.Belt().Capture().nextRockId > static_cast<Game::RockId>(Game::BELT_START_ROCKS + 1));
+  return server.Capture();
 }
 
 /// The player's record in _world, which must hold it.
@@ -1431,6 +1474,91 @@ public:
     waiting.Tick();
     Assert::AreEqual(std::size_t{1}, waiting.ShipCount());
     Assert::AreEqual(std::size_t{1}, waiting.Capture().drones.size());
+  }
+
+  TEST_METHOD(ARestoredBeltGoesOnAsTheOriginalWouldOnTheSameTicks)
+  {
+    // One server runs past a refill and has a rock mined; it is saved through the world file and restored into another.
+    Game::FlightServer original(1);
+    TickTimes(original, Game::BELT_REFILL_TICKS + 100);
+    Assert::IsTrue(original.Belt().Mine(original.Belt().Rocks()[3].id, Game::ROCK_ORE_LARGE / 2) > 0);
+    original.Tick();
+    Game::WorldRecord world;
+    std::string reason;
+    Assert::IsTrue(Game::DecodeWorld(Game::EncodeWorld(original.Capture()), world, reason));
+    const Game::BeltState captured = original.Belt().Capture();
+
+    Game::FlightServer restored(1);
+    restored.Restore(world);
+    Assert::AreEqual(original.CurrentTick(), restored.CurrentTick());
+    const Game::BeltState taken = restored.Belt().Capture();
+    Assert::AreEqual(captured.nextRefillTick, taken.nextRefillTick);
+    Assert::AreEqual(captured.randomState, taken.randomState);
+
+    // Tick by tick, through two more refills and rocks drifting out at the far end, the two belts are the same rocks in the
+    // same places.
+    bool refilled = false;
+    bool drifted = false;
+    for (int tick = 0; tick < 2 * Game::BELT_REFILL_TICKS + 100; ++tick)
+    {
+      original.Tick();
+      restored.Tick();
+      Assert::AreEqual(original.CurrentTick(), restored.CurrentTick());
+      const std::vector<Game::Rock>& expected = original.Belt().Rocks();
+      const std::vector<Game::Rock>& actual = restored.Belt().Rocks();
+      Assert::AreEqual(expected.size(), actual.size());
+      for (std::size_t index = 0; index < expected.size(); ++index)
+      {
+        AssertSameRock(expected[index], actual[index]);
+        const Neuron::WorldVector expectedWorld = Game::RockPositionWorld(expected[index], original.CurrentTick());
+        const Neuron::WorldVector actualWorld = Game::RockPositionWorld(actual[index], restored.CurrentTick());
+        Assert::AreEqual(std::bit_cast<std::uint32_t>(expectedWorld.x), std::bit_cast<std::uint32_t>(actualWorld.x));
+        Assert::AreEqual(std::bit_cast<std::uint32_t>(expectedWorld.y), std::bit_cast<std::uint32_t>(actualWorld.y));
+      }
+      Assert::AreEqual(original.Belt().Capture().nextRefillTick, restored.Belt().Capture().nextRefillTick);
+      refilled = refilled || std::ranges::any_of(actual, [&](const Game::Rock& _rock) { return _rock.id >= captured.nextRockId; });
+      drifted = drifted || std::ranges::any_of(captured.rocks, [&](const Game::Rock& _kept)
+                                               { return std::ranges::find(actual, _kept.id, &Game::Rock::id) == actual.end(); });
+    }
+    Assert::IsTrue(refilled);
+    Assert::IsTrue(drifted);
+  }
+
+  TEST_METHOD(AfterARestoreAConnectedPlayerIsSentTheWholeBeltAgain)
+  {
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
+    TestPilot pilot(server);
+    server.Tick();
+    Assert::AreEqual(static_cast<std::size_t>(Game::BELT_START_ROCKS), pilot.Latest().rocksEntered.size());
+    server.Tick();
+    Assert::IsTrue(pilot.Latest().rocksEntered.empty());
+
+    server.Restore(WorldWithAWornBelt());
+    server.Tick();
+    const Game::WorldSnapshot afterRestore = pilot.Latest();
+    AssertTheWholeBelt(server.Belt(), afterRestore.rocksEntered);
+    Assert::IsTrue(afterRestore.rocksChanged.empty() && afterRestore.rocksGone.empty());
+    server.Tick();
+    const Game::WorldSnapshot next = pilot.Latest();
+    Assert::IsTrue(next.rocksEntered.empty() && next.rocksChanged.empty() && next.rocksGone.empty());
+  }
+
+  TEST_METHOD(AfterARestoreAConnectionIsSentNothingUntilItsHelloAndThenTheWholeBelt)
+  {
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
+    const std::unique_ptr<Neuron::LoopbackTransport> silent = ConnectSilently(server);
+    server.Restore(WorldWithAWornBelt());
+    TickTimes(server, 3);
+    std::vector<std::byte> message;
+    Assert::IsFalse(silent->Receive(message));
+
+    Assert::IsTrue(silent->Send(Game::Encode(Game::Hello{Game::FLIGHT_PROTOCOL_VERSION, NewTestPlayerId()})));
+    server.Tick();
+    Assert::IsTrue(silent->Receive(message));
+    Game::WorldSnapshot first;
+    Assert::IsTrue(Game::Decode(message, first));
+    AssertTheWholeBelt(server.Belt(), first.rocksEntered);
+    Assert::IsTrue(first.rocksChanged.empty() && first.rocksGone.empty());
   }
 };
 

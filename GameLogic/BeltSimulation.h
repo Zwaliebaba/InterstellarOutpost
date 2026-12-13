@@ -91,7 +91,8 @@ private:
 void EncodeBelt(Neuron::ByteWriter& _writer, const BeltState& _state);
 
 /// Reads what EncodeBelt wrote. False, with _outState untouched, unless it reads a whole, sound belt: each rock's size the
-/// one its ore makes it, its ore 1 to ROCK_ORE_LARGE, and the ids in increasing order, below the next one.
+/// one its ore makes it, its ore 1 to ROCK_ORE_LARGE, its entry point finite, and the ids in increasing order, below the next
+/// one.
 [[nodiscard]] bool DecodeBelt(Neuron::ByteReader& _reader, BeltState& _outState);
 
 } // namespace Game

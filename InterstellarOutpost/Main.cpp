@@ -343,9 +343,20 @@ int Run(HINSTANCE _instance)
   {
     server.Restore(*savedWorld);
   }
-  // Every CHECKPOINT_TICKS the world is copied here and written on the checkpointer's own thread; on a clean exit, once more.
+  // Every CHECKPOINT_TICKS the world is copied here and written on the checkpointer's own thread; on the way out, once more.
   Game::Checkpointer checkpointer(worldStore);
   const Game::Checkpointer::Capture captureWorld = [&server] { return server.Capture(); };
+  // Every way out from here goes through this, clean or not. What can fail from now on is the client's (its connection, the
+  // window, a frame), never the server's world, so the world is always written before the game ends.
+  const auto finish = [&checkpointer, &server, &worldStore](std::string _exitError)
+  {
+    if (!checkpointer.Flush(server.Capture()))
+    {
+      _exitError += (_exitError.empty() ? "" : "\n\n") + std::string("The world could not be saved to ") + PathText(worldStore.Path()) +
+                    ": " + checkpointer.LastError();
+    }
+    return _exitError.empty() ? 0 : Fail(_exitError);
+  };
   const std::span<const std::byte> certificate = serverApi->CertificateDer();
   const std::shared_ptr<Neuron::QuicApi> clientApi = Neuron::QuicApi::Open(error);
   std::unique_ptr<Neuron::QuicClientTransport> connection =
@@ -354,14 +365,14 @@ int Run(HINSTANCE _instance)
                                                                 std::vector<std::byte>(certificate.begin(), certificate.end()), error);
   if (connection == nullptr)
   {
-    return Fail("The client could not connect to the server.\n\n" + error);
+    return finish("The client could not connect to the server.\n\n" + error);
   }
   auto toClient = std::make_unique<Neuron::DelayedTransport>(std::move(connection), CounterMs, DELAY_SEED_TO_CLIENT);
   Neuron::DelayedTransport& clientEnd = *toClient;
   Game::FlightClient client(std::move(toClient));
   if (!client.SendHello(profile.playerId))
   {
-    return Fail("The connection to the server closed.");
+    return finish("The connection to the server closed.");
   }
   std::vector<std::weak_ptr<Neuron::DelayedTransport>> serverEnds;
   std::uint64_t serverEndSeed = DELAY_SEED_TO_SERVER;
@@ -396,7 +407,7 @@ int Run(HINSTANCE _instance)
                             error) ||
           !resizeView(renderer, error) || !scene.ResizeHud(renderer, error))
       {
-        return Fail(error);
+        return finish(error);
       }
     }
 
@@ -446,7 +457,7 @@ int Run(HINSTANCE _instance)
     }
     if (!client.IsConnected())
     {
-      return Fail("The connection to the server closed.");
+      return finish("The connection to the server closed.");
     }
 
     zoom.Scroll(window.ConsumeWheelNotches());
@@ -455,16 +466,10 @@ int Run(HINSTANCE _instance)
     scene.Render(renderer, clock.TickFraction(), deltaMs);
     if (!renderer.RenderFrame(swapChain, error))
     {
-      return Fail(error);
+      return finish(error);
     }
   }
-
-  // A clean exit: the last checkpoint, written once the worker has finished any it is still writing.
-  if (!checkpointer.Flush(server.Capture()))
-  {
-    return Fail("The world could not be saved to " + PathText(worldStore.Path()) + ": " + checkpointer.LastError());
-  }
-  return 0;
+  return finish({}); // the window closed
 }
 
 /// Points standard output and error at a console when the process was given none, as a GUI-subsystem executable run
