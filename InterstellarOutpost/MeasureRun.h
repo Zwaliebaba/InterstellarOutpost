@@ -48,8 +48,9 @@ inline constexpr std::string_view MEASURE_USAGE =
 /// appends the same to _csvPath, after a header line if the file is new. Over QUIC each session has its own connection to a
 /// listener on 127.0.0.1, pinned to the server's certificate, and the line adds the server's CPU as a share of one core.
 /// Every session says Hello with SimulatedSession's id for its seed, and has its two Miners, docked; with _options.mining,
-/// each is given a MineOrder for the rock nearest the dock as soon as it is in the sector, and works the belt from then on,
-/// the warm-up included. Over the measured ticks the server is checkpointed as the
+/// both are given a MineOrder as soon as every session is in the sector, session i's for the belt's rock i modulo the rock
+/// count, so the sessions are spread over the belt, and work it from then on, the warm-up included. Over the measured ticks
+/// the server is checkpointed as the
 /// play build does it, every CHECKPOINT_TICKS, to a file in a fresh folder under the system's temporary folder that is removed
 /// at the end, and the line adds the checkpoints' cost on the tick thread and on the worker, their size and how many were
 /// skipped (ADR-022). Returns 0, 1 when a session disconnected or got a malformed snapshot, a checkpoint could not be
