@@ -96,13 +96,13 @@ public:
     // On a cell boundary, with the radius ending on the edge, and in negative coordinates.
     const std::vector<Neuron::WorldVector> points = {{10.0f, 0.0f}, {-10.0f, 0.0f}, {0.0f, 10.0f}, {0.0f, -10.0f}, {-20.0f, -20.0f}};
     const Game::SpatialGrid grid(10.0f, points);
-    const std::vector<std::uint32_t> near = Visited(grid, {0.0f, 0.0f}, 10.0f);
+    const std::vector<std::uint32_t> nearIndices = Visited(grid, {0.0f, 0.0f}, 10.0f);
     for (const std::uint32_t index : {0u, 1u, 2u, 3u})
     {
-      Assert::IsTrue(std::ranges::binary_search(near, index));
+      Assert::IsTrue(std::ranges::binary_search(nearIndices, index));
     }
-    const std::vector<std::uint32_t> far = Visited(grid, {-30.0f, -30.0f}, 10.0f);
-    Assert::IsTrue(std::ranges::binary_search(far, 4u));
+    const std::vector<std::uint32_t> farIndices = Visited(grid, {-30.0f, -30.0f}, 10.0f);
+    Assert::IsTrue(std::ranges::binary_search(farIndices, 4u));
   }
 
   TEST_METHOD(NothingIsVisitedFarFromEveryPoint)

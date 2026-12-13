@@ -6,6 +6,7 @@
 #include "ShipPrediction.h"
 #include "StationField.h"
 
+#include <algorithm>
 #include <deque>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;

@@ -3,6 +3,8 @@
 #include "CountingTransport.h"
 #include "LoopbackTransport.h"
 
+#include <utility>
+
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
 namespace NeuronCoreTests

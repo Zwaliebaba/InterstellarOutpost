@@ -5,6 +5,7 @@
 #include "ShipFlight.h"
 #include "SimulatedPilot.h"
 
+#include <algorithm>
 #include <vector>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;

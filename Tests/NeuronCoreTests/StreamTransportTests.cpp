@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <initializer_list>
 #include <thread>
+#include <utility>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 

@@ -5,6 +5,9 @@
 #include "Minimap.h"
 #include "StationField.h"
 
+#include <algorithm>
+#include <utility>
+
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
 namespace GameAppTests
@@ -108,7 +111,7 @@ public:
     Assert::AreEqual(std::string("Delay 100 \xC2\xB1 20 ms (F8)"), Game::FormatDelay(100, 20));
     // The plus-minus sign is a character the fonts are drawn with.
     const std::u32string codePoints = Game::HudCodePoints();
-    Assert::IsTrue(codePoints.find(U'±') != std::u32string::npos);
+    Assert::IsTrue(codePoints.find(U'\u00B1') != std::u32string::npos);
     Assert::IsTrue(codePoints.find(U'~') != std::u32string::npos);
   }
 

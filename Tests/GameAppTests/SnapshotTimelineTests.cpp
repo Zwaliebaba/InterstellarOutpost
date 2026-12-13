@@ -2,6 +2,9 @@
 
 #include "SnapshotTimeline.h"
 
+#include <algorithm>
+#include <utility>
+
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
 namespace GameAppTests

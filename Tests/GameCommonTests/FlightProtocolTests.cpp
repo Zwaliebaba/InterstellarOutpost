@@ -3,6 +3,7 @@
 #include "FlightProtocol.h"
 #include "FlightTuning.h"
 
+#include <algorithm>
 #include <bit>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;

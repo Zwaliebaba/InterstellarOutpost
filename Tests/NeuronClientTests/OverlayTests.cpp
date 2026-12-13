@@ -3,6 +3,8 @@
 #include "GlyphAtlas.h"
 #include "OverlayBatch.h"
 
+#include <algorithm>
+
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
 namespace NeuronClientTests

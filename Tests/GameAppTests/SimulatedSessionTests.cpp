@@ -4,6 +4,8 @@
 #include "LoopbackTransport.h"
 #include "SimulatedSession.h"
 
+#include <memory>
+#include <utility>
 #include <vector>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;

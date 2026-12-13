@@ -445,11 +445,11 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
     const Neuron::SpriteSheet& sheet = asset.Sheet();
     const Neuron::PixelPoint pivotPixels = Neuron::RoundToPixel(Neuron::Project(_positionWorld)) - cameraPixels;
     const Neuron::PixelPoint originPixels = pivotPixels - SlicePoint(sheet, Neuron::DirectionName("Pivot", _facing));
-    Drawable& ship =
+    Drawable& drawn =
       add(asset, _animation.FrameIndex(), originPixels, ShipBoundsWorld(_positionWorld, ShipHalfExtentTiles(_shipClass)), _drawId);
-    if (ship.sprite.has_value())
+    if (drawn.sprite.has_value())
     {
-      ship.sprite->rampIndex = _rampIndex;
+      drawn.sprite->rampIndex = _rampIndex;
     }
 
     const DamageStage stage = DamageStageFor(_hullPercent);
@@ -462,12 +462,12 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
       if (m_damageAsset.FrameInstance(position.frameIndex, pivotPixels - CanvasCenter(damageSheet), instance))
       {
         instance.rampIndex = _rampIndex; // the damage sits on the hull, in the hull's colours
-        ship.overlays[0] = instance;
+        drawn.overlays[0] = instance;
       }
     }
-    overlayOnce(EffectsFor(_shipClass).shield, HIT_TAG, pivotPixels, _shieldStartMs, ship.overlays[1]);
+    overlayOnce(EffectsFor(_shipClass).shield, HIT_TAG, pivotPixels, _shieldStartMs, drawn.overlays[1]);
     overlayOnce(m_laserAsset, MUZZLE_TAG, originPixels + SlicePoint(sheet, Neuron::DirectionName("Gun", _facing)), _muzzleStartMs,
-                ship.overlays[2]);
+                drawn.overlays[2]);
   };
 
   if (m_ownShipPresent)

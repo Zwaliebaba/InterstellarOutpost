@@ -4,6 +4,7 @@
 #include "LoopbackTransport.h"
 
 #include <memory>
+#include <utility>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
