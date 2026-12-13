@@ -1019,6 +1019,70 @@ public:
       Assert::AreEqual(Game::MINER_SHIELD, KeptMiner(server, pilot.playerId, index).ship.shield);
     }
   }
+
+  TEST_METHOD(AFrigateMadeBeforeTheMinerItRamsStillRamsIt)
+  {
+    // AFrigateStillRamsAndDamagesAnotherPlayersMiner with the rammer made first: the pair is found from the Frigate's side,
+    // among every ship, where that test finds it from the Miner's, among the ships that are not Miners.
+    const Neuron::WorldVector berthWorld = Game::MinerDockWorld(0);
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones());
+    MiningPilot rammer(server, MiningPlayerId(39), {berthWorld.x, berthWorld.y - 8.0f}, Game::Faction{2});
+    MiningPilot owner(server, MiningPlayerId(40), {-40.0f, -40.0f});
+    server.Tick();
+    owner.Drain();
+    rammer.Drain();
+    Assert::IsTrue(rammer.latest.ownShipId < owner.latest.ownShipId);
+    Assert::IsTrue(rammer.transport->Send(Game::Encode(Game::ShipCommand{1, Game::ThrottleInput::Raise, Game::TurnInput::None, false})));
+    const std::vector<Game::EntityId> miners = server.MinerShips(owner.playerId);
+    TickUntil(server, rammer, 20 * Game::TICKS_PER_SECOND,
+              [&]
+              {
+                return std::ranges::any_of(rammer.latest.collisions,
+                                           [&](const Game::ShipsCollided& _collision) {
+                                             return _collision.firstId == rammer.latest.ownShipId &&
+                                                    std::ranges::find(miners, _collision.secondId) != miners.end();
+                                           });
+              });
+    Assert::IsTrue(KeptMiner(server, owner.playerId, 0).ship.shield < Game::MINER_SHIELD);
+  }
+
+  TEST_METHOD(ASnapshotListsItsShipsInIdOrderWithTheOwnDockedMinersAmongThem)
+  {
+    // One side, so every ship is in range of its sensors. My first Miner is under way and my second is docked; the other
+    // player's are both docked. My snapshot holds my Frigate, both my Miners and the other Frigate, in id order, so my docked
+    // Miner is between ships everyone is sent; the other player's holds every ship but the docked Miners that are not theirs.
+    Game::FlightServer server(1);
+    server.Belt().Restore(BeltOf({RockAt(1, Game::ROCK_ORE_LARGE, 0, ROCK_WORLD)}));
+    MiningPilot mine(server, MiningPlayerId(41), {-40.0f, -40.0f});
+    MiningPilot other(server, MiningPlayerId(42), {-40.0f, -43.0f});
+    server.Tick();
+    mine.Drain();
+    other.Drain();
+    const std::vector<Game::EntityId> myMiners = server.MinerShips(mine.playerId);
+    const std::vector<Game::EntityId> otherMiners = server.MinerShips(other.playerId);
+    Assert::IsTrue(server.OrderMiner(mine.playerId, myMiners.front(), Game::MineOrder{1}));
+    TickTimes(server, mine, 2);
+    other.Drain();
+    Assert::IsTrue(InPhase(server, mine, 0, Game::MinerPhase::ToRock));
+    Assert::IsTrue(InPhase(server, mine, 1, Game::MinerPhase::Docked));
+
+    const auto idsOf = [](const Game::WorldSnapshot& _snapshot)
+    {
+      std::vector<Game::EntityId> ids;
+      ids.reserve(_snapshot.ships.size());
+      for (const Game::SensedShip& ship : _snapshot.ships)
+      {
+        ids.push_back(ship.id);
+      }
+      return ids;
+    };
+    const Game::EntityId myFrigate = mine.latest.ownShipId;
+    const Game::EntityId otherFrigate = other.latest.ownShipId;
+    Assert::IsTrue(myFrigate < myMiners[0] && myMiners[0] < myMiners[1] && myMiners[1] < otherFrigate);
+    Assert::IsTrue(idsOf(mine.latest) == std::vector<Game::EntityId>{myFrigate, myMiners[0], myMiners[1], otherFrigate});
+    Assert::IsTrue(idsOf(other.latest) ==
+                   std::vector<Game::EntityId>{myFrigate, myMiners[0], otherFrigate, otherMiners[0], otherMiners[1]});
+  }
 };
 
 } // namespace GameLogicTests

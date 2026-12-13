@@ -54,6 +54,7 @@ What the figures say:
 ## Left open
 
 - **The tick at 400 sessions**, as above: `ResolveRams` over docked Miners is the candidate and is unmeasured.
+  *2026-12-13: profiled and fixed in [ADR-032](ADR-032-server-tick-with-miners.md), with no change of behavior. `ResolveRams` was a third of the tick, trying some 350,000 pairs of docked Miners a tick only to skip them, and the sensors went through every docked Miner before this filter dropped them; the tick p50 at 400 sessions halved, to 2.1 to 2.6 ms. ADR-032 also replaced the `mining` load above (every Miner to one rock) with Miners spread over the belt, so the `mining` rows here are not comparable with its.*
 - **A rival's Miner in the hysteresis band** when it undocks is not shown until it is within `SENSOR_RANGE_TILES`; whether it should be is a visual question for the owner.
 - **ADR-030 line "Whether the map should only show the sensed ones"** is now settled as the whole belt; ADR-030 itself was not edited.
 
