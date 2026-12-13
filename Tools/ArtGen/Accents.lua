@@ -32,11 +32,6 @@ local SPECS = {
   ["Structure-PowerPlant"] = {
     recolor = {{"#e7d5b3", "#e8c170"}, {"#d7b594", "#de9e41"}},
   },
-  ["Structure-PowerStation"] = {
-    recolor = {{"#e7d5b3", "#e8c170"}, {"#d7b594", "#de9e41"}},
-    strips = {{110, 96, 4, "up"}, {64, 112, 5, "down"}},
-    beacons = {{154, 96, 14, "back"}, {6, 96, 14, "back"}},
-  },
 }
 
 local function layerAbove(spr, name, index)

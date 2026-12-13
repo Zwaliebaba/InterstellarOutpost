@@ -267,6 +267,12 @@ local function render(F, parts)
       local below = col[key + W]
       if c[3] and below and not below[3] and part[key + W] == part[key] then idx = 5 end
       if not below then idx = math.max(1, idx - 1) end
+      if model.seams then
+        -- Where a nearer block overlaps this one, a one-step darker seam separates them.
+        for _, d in ipairs({-1, 1, -W, W}) do
+          if part[key + d] and part[key + d] ~= part[key] and depth[key + d] > depth[key] + 1.5 then idx = math.max(1, idx - 1) break end
+        end
+      end
       img:drawPixel(px, py, RAMPS[c[1]][idx])
     end
   end end

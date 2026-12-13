@@ -42,8 +42,9 @@ and highlight.
   - the `Pivot`, `Engine` and `Gun` slices
   - the engine plume, hidden wherever the hull is nearer the viewer
   A model may set `stripeHalf` (how wide the orange stripe runs, default 1.1) and `glowCone` (a plume that tapers
-  from a wide nozzle, as the Frigate's and the Electronic Warfare ship's do).
-- **Stations** (Radar, Greenhouse, Habitat, Module) have `mode = "station"`. They are in world coordinates from the
+  from a wide nozzle, as the Frigate's and the Electronic Warfare ship's do). A station may set `seams`: a pixel where
+  a nearer block overlaps goes one step darker, so stacked blocks read apart (the PowerStation).
+- **Stations** (Radar, Greenhouse, Habitat, Module, PowerStation) have `mode = "station"`. They are in world coordinates from the
   footprint's top corner, and render one view, or a few frames when animated. `Deck.lua` then puts them on a deck.
 
 To change a ship, edit its model and run `Generate.py ships`. Lengths follow the size ladder in `Design/Design.md`
