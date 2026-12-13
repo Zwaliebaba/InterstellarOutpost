@@ -32,7 +32,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 | Weapon | **The laser** from MVP 1, unchanged in feel, now **stopping on ships and doing damage** (§3). |
 | Ramming | Hostile ships **collide and both take damage** (§3). |
 | Damage shown | **Two damage stages** (`Effect-Damage`, `Light_Loop` and `Heavy_Loop`) at the hull's `Pivot_D<n>`; **shield hit** (`Effect-Shield-Small`, `Hit`); **destruction** (`Effect-Explosion-Small`, `Explode`, then `Effect-Debris`, one of `Drift_A|B|C`); **arrival** (`Effect-FTL-Small`, `JumpIn`). The Frigate counts as small; relative sizes are still open in `Design.md`, so this is the slice's assumption, not a decision. |
-| Zone | One zone, **PvE**, covering the field. |
+| Zone | One zone, **PvE**, covering the field. *MVP 3 replaced it: PvP outside a safe zone round the Starbase ([ADR-017](ADR/ADR-017-safe-zone.md)).* |
 | Network | Still in process (ADR-006), with **injectable delay and jitter** on the transport (§6). |
 
 **Out:** persistence, accounts, the network split over MsQuic, fleet command for the player, faction recolouring, the other weapons, HUD and UI, audio, sectors, a second human client.
