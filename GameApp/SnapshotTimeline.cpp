@@ -122,6 +122,19 @@ std::optional<ShipClass> SnapshotTimeline::ShipClassOf(EntityId _shipId) const n
   return std::nullopt;
 }
 
+std::optional<Faction> SnapshotTimeline::FactionOf(EntityId _shipId) const noexcept
+{
+  for (auto frame = m_frames.rbegin(); frame != m_frames.rend(); ++frame)
+  {
+    const auto ship = std::ranges::find(frame->ships, _shipId, &SensedShip::id);
+    if (ship != frame->ships.end())
+    {
+      return ship->faction;
+    }
+  }
+  return std::nullopt;
+}
+
 TimelineEvents SnapshotTimeline::Release(double _drawTick)
 {
   TimelineEvents released;

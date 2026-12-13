@@ -12,12 +12,30 @@
     <ClInclude Include="ConnectionTable.h">
       <Filter>Network</Filter>
     </ClInclude>
+    <ClInclude Include="QuicListener.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="QuicServerApi.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="ServerCertificate.h">
+      <Filter>Network</Filter>
+    </ClInclude>
     <ClInclude Include="pch.h">
       <Filter>Build</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ConnectionTable.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="QuicListener.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="QuicServerApi.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="ServerCertificate.cpp">
       <Filter>Network</Filter>
     </ClCompile>
     <ClCompile Include="pch.cpp">

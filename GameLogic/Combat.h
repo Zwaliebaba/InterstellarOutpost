@@ -24,9 +24,11 @@ struct Combatant
 {
   Faction faction = PLAYER_FACTION;
   PlayerId playerId = NO_PLAYER;
+  bool inSafeZone = false; // its centre is inside a safe zone now (SafeZones.h)
 };
 
-/// True when _attacker's shots and rams can damage _target in a zone of _zone:
+/// True when _attacker's shots and rams can damage _target in a zone of _zone. Nobody inside a safe zone damages or is damaged:
+/// it is false when either is in one, and otherwise:
 /// - in PvE, when they are on different sides;
 /// - in PvP, unless one player controls both. Two ships nobody controls fall back to the PvE rule, so drones of one side
 ///   do not fight each other.

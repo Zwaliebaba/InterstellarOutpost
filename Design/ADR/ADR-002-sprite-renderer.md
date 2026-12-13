@@ -33,5 +33,5 @@ R12 asks for the renderer's shape to be decided once and written down. The settl
 
 ## Left open
 
-- **Text and UI.** There is none in the MVP; when there is, it goes into the same 640 × 360 image.
+- **Text and UI.** There is none in the MVP; when there is, it goes into the same 640 × 360 image. *Settled otherwise by [ADR-021](ADR-021-hud-and-directwrite-text.md), 2026-12-13: since ADR-009 that image is scaled with the zoom, so the HUD is a third pass drawn into the window after it.*
 - **The cost.** Nothing here has been profiled. At MVP counts — 13 objects and 200 stars a frame — it is two draw calls either way.

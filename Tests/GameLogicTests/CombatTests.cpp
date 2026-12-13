@@ -38,6 +38,36 @@ public:
     Assert::IsFalse(Game::CanDamage(drone, otherDrone, Game::ZoneKind::PvP));
   }
 
+  TEST_METHOD(NobodyInASafeZoneDamagesOrIsDamaged)
+  {
+    const Game::Combatant player{Game::PLAYER_FACTION, 1};
+    const Game::Combatant otherPlayer{Game::PLAYER_FACTION, 2};
+    const Game::Combatant drone{Game::ENEMY_FACTION, Game::NO_PLAYER};
+    Game::Combatant safePlayer = player;
+    safePlayer.inSafeZone = true;
+    Game::Combatant safeOtherPlayer = otherPlayer;
+    safeOtherPlayer.inSafeZone = true;
+    Game::Combatant safeDrone = drone;
+    safeDrone.inSafeZone = true;
+    for (const Game::ZoneKind zone : {Game::ZoneKind::PvE, Game::ZoneKind::PvP})
+    {
+      // The target is inside: it cannot be hurt. The attacker is inside: it cannot hurt. Both: neither.
+      Assert::IsFalse(Game::CanDamage(drone, safePlayer, zone));
+      Assert::IsFalse(Game::CanDamage(safePlayer, drone, zone));
+      Assert::IsFalse(Game::CanDamage(safeDrone, player, zone));
+      Assert::IsFalse(Game::CanDamage(player, safeDrone, zone));
+      Assert::IsFalse(Game::CanDamage(safeDrone, safePlayer, zone));
+      Assert::IsFalse(Game::CanDamage(safePlayer, safeDrone, zone));
+      // Outside every zone the rule is the kind's own.
+      Assert::IsTrue(Game::CanDamage(drone, player, zone));
+      Assert::IsTrue(Game::CanDamage(player, drone, zone));
+    }
+    Assert::IsFalse(Game::CanDamage(safePlayer, otherPlayer, Game::ZoneKind::PvP));
+    Assert::IsFalse(Game::CanDamage(player, safeOtherPlayer, Game::ZoneKind::PvP));
+    Assert::IsFalse(Game::CanDamage(safePlayer, safeOtherPlayer, Game::ZoneKind::PvP));
+    Assert::IsTrue(Game::CanDamage(player, otherPlayer, Game::ZoneKind::PvP));
+  }
+
   TEST_METHOD(TheShieldTakesBlowsBeforeTheHull)
   {
     Game::Durability durability(Game::FRIGATE_HULL, Game::FRIGATE_SHIELD);

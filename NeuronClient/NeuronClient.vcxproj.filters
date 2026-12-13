@@ -13,25 +13,49 @@
     <Filter Include="Rendering">
       <UniqueIdentifier>{18bfc8cb-7725-5d44-9b00-498fc3a98906}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Network">
+      <UniqueIdentifier>{bf8a1913-b143-515d-a4d6-caf16e6bfeb1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Sprites">
       <UniqueIdentifier>{c5de6f40-3d5d-5f8d-8c64-b51d60362cdd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface">
+      <UniqueIdentifier>{c5550376-e305-54c2-b7fb-421795989175}</UniqueIdentifier>
     </Filter>
     <Filter Include="Shader">
       <UniqueIdentifier>{ac88d367-0054-5d06-9e86-61a2c93a68d0}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="ColorRamp.h">
+      <Filter>Rendering</Filter>
+    </ClInclude>
     <ClInclude Include="DdsTexture.h">
       <Filter>Sprites</Filter>
     </ClInclude>
     <ClInclude Include="DrawOrder.h">
       <Filter>Rendering</Filter>
     </ClInclude>
+    <ClInclude Include="GlyphAtlas.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="GlyphRasterizer.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
     <ClInclude Include="GraphicsDevice.h">
       <Filter>Rendering</Filter>
     </ClInclude>
     <ClInclude Include="Keyboard.h">
       <Filter>Input</Filter>
+    </ClInclude>
+    <ClInclude Include="OverlayBatch.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="QuicApi.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="QuicClientTransport.h">
+      <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="SpriteAnimator.h">
       <Filter>Sprites</Filter>
@@ -59,14 +83,32 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="ColorRamp.cpp">
+      <Filter>Rendering</Filter>
+    </ClCompile>
     <ClCompile Include="DdsTexture.cpp">
       <Filter>Sprites</Filter>
     </ClCompile>
     <ClCompile Include="DrawOrder.cpp">
       <Filter>Rendering</Filter>
     </ClCompile>
+    <ClCompile Include="GlyphAtlas.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="GlyphRasterizer.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
     <ClCompile Include="GraphicsDevice.cpp">
       <Filter>Rendering</Filter>
+    </ClCompile>
+    <ClCompile Include="OverlayBatch.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="QuicApi.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="QuicClientTransport.cpp">
+      <Filter>Network</Filter>
     </ClCompile>
     <ClCompile Include="SpriteAnimator.cpp">
       <Filter>Sprites</Filter>
@@ -94,6 +136,12 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <FxCompile Include="Shader\OverlayPS.hlsl">
+      <Filter>Shader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\OverlayVS.hlsl">
+      <Filter>Shader</Filter>
+    </FxCompile>
     <FxCompile Include="Shader\SpritesPS.hlsl">
       <Filter>Shader</Filter>
     </FxCompile>

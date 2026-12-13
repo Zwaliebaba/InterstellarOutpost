@@ -7,8 +7,20 @@
     <Filter Include="Application">
       <UniqueIdentifier>{6721a577-da14-57f2-85fd-65022f0f9bae}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Measurement">
+      <UniqueIdentifier>{98fcfb64-d508-5219-a1f0-bf46c2fa0c13}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Network">
+      <UniqueIdentifier>{bf8a1913-b143-515d-a4d6-caf16e6bfeb1}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="MeasureRun.h">
+      <Filter>Measurement</Filter>
+    </ClInclude>
+    <ClInclude Include="QuicSelfCheck.h">
+      <Filter>Network</Filter>
+    </ClInclude>
     <ClInclude Include="pch.h">
       <Filter>Build</Filter>
     </ClInclude>
@@ -17,8 +29,19 @@
     <ClCompile Include="Main.cpp">
       <Filter>Application</Filter>
     </ClCompile>
+    <ClCompile Include="MeasureRun.cpp">
+      <Filter>Measurement</Filter>
+    </ClCompile>
+    <ClCompile Include="QuicSelfCheck.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
     <ClCompile Include="pch.cpp">
       <Filter>Build</Filter>
     </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config">
+      <Filter>Build</Filter>
+    </None>
   </ItemGroup>
 </Project>

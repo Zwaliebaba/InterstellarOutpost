@@ -105,10 +105,16 @@
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="ColorRamp.h" />
     <ClInclude Include="DdsTexture.h" />
     <ClInclude Include="DrawOrder.h" />
+    <ClInclude Include="GlyphAtlas.h" />
+    <ClInclude Include="GlyphRasterizer.h" />
     <ClInclude Include="GraphicsDevice.h" />
     <ClInclude Include="Keyboard.h" />
+    <ClInclude Include="OverlayBatch.h" />
+    <ClInclude Include="QuicApi.h" />
+    <ClInclude Include="QuicClientTransport.h" />
     <ClInclude Include="SpriteAnimator.h" />
     <ClInclude Include="SpriteAsset.h" />
     <ClInclude Include="SpriteRenderer.h" />
@@ -119,9 +125,15 @@
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="ColorRamp.cpp" />
     <ClCompile Include="DdsTexture.cpp" />
     <ClCompile Include="DrawOrder.cpp" />
+    <ClCompile Include="GlyphAtlas.cpp" />
+    <ClCompile Include="GlyphRasterizer.cpp" />
     <ClCompile Include="GraphicsDevice.cpp" />
+    <ClCompile Include="OverlayBatch.cpp" />
+    <ClCompile Include="QuicApi.cpp" />
+    <ClCompile Include="QuicClientTransport.cpp" />
     <ClCompile Include="SpriteAnimator.cpp" />
     <ClCompile Include="SpriteAsset.cpp" />
     <ClCompile Include="SpriteRenderer.cpp" />
@@ -144,6 +156,12 @@
       <ShaderType>Vertex</ShaderType>
     </FxCompile>
     <FxCompile Include="Shader\UpscalePS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shader\OverlayVS.hlsl">
+      <ShaderType>Vertex</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shader\OverlayPS.hlsl">
       <ShaderType>Pixel</ShaderType>
     </FxCompile>
   </ItemGroup>

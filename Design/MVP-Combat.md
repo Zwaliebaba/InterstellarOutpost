@@ -17,8 +17,8 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 1. **The enemy is drawn with the Destroyer, as a stand-in.** The six `Alien-Test*` sheets have no directions, no `Idle`/`Engine` tags and no `Pivot`/`Gun` slices, and "Do aliens rotate?" stays open in `Design.md`. Since `24676c3` the Destroyer has all 16 facings with every tag and slice, so a drone is drawn exactly as the Frigate is. It reads as a different ship without faction recolouring. Its hull is about the Frigate's size at 640 × 360 (39 × 35 px against 43 × 34), so it gets the same collision square and the small effects. *Since master's redraw (`65ed58f`) it is the larger ship. On 2026-12-12 the owner chose to size its collision square and its effects to its art: [ADR-015](ADR/ADR-015-ship-sizes.md).*
 2. **Shields are in** (§3). Ships have shields (`Design.md`), and `Effect-Shield-Small|Medium|Large` each have a `Hit` tag.
-3. **The field is one PvE zone.** The zone rule is built and unit-tested with a PvP zone too, but PvP needs a second human, and the in-process build has one window.
-4. **No hull or shield readout.** The two damage stages and the shield bubble are the feedback. Telling 40 % from 60 % hull is the known cost.
+3. **The field is one PvE zone.** The zone rule is built and unit-tested with a PvP zone too, but PvP needs a second human, and the in-process build has one window. *MVP 3 replaced it: the sector is PvP with a safe zone round the Starbase, [ADR-017](ADR/ADR-017-safe-zone.md).*
+4. **No hull or shield readout.** The two damage stages and the shield bubble are the feedback. Telling 40 % from 60 % hull is the known cost. *Superseded on 2026-12-13: the owner asked for the starbase mockup's HUD, whose ship panel shows hull and shield as bars with their points ([`HUD.md`](HUD.md) §5, [ADR-021](ADR/ADR-021-hud-and-directwrite-text.md)).*
 5. **Ramming does damage** (§3). Ships that can damage each other collide, stop and both take damage from the speed they met at. Ships that can't, pass through each other.
 
 ---
@@ -32,7 +32,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 | Weapon | **The laser** from MVP 1, unchanged in feel, now **stopping on ships and doing damage** (§3). |
 | Ramming | Hostile ships **collide and both take damage** (§3). |
 | Damage shown | **Two damage stages** (`Effect-Damage`, `Light_Loop` and `Heavy_Loop`) at the hull's `Pivot_D<n>`; **shield hit** (`Effect-Shield-Small`, `Hit`); **destruction** (`Effect-Explosion-Small`, `Explode`, then `Effect-Debris`, one of `Drift_A|B|C`); **arrival** (`Effect-FTL-Small`, `JumpIn`). The Frigate counts as small; relative sizes are still open in `Design.md`, so this is the slice's assumption, not a decision. |
-| Zone | One zone, **PvE**, covering the field. |
+| Zone | One zone, **PvE**, covering the field. *MVP 3 replaced it: PvP outside a safe zone round the Starbase ([ADR-017](ADR/ADR-017-safe-zone.md)).* |
 | Network | Still in process (ADR-006), with **injectable delay and jitter** on the transport (§6). |
 
 **Out:** persistence, accounts, the network split over MsQuic, fleet command for the player, faction recolouring, the other weapons, HUD and UI, audio, sectors, a second human client.

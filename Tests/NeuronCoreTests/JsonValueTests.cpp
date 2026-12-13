@@ -14,7 +14,7 @@ public:
   {
     Neuron::JsonValue root;
     std::string error;
-    Assert::IsTrue(Neuron::JsonValue::Parse(R"({"a": [1, 2.5, true, null], "b": "x\"é🚀"})", root, error));
+    Assert::IsTrue(Neuron::JsonValue::Parse("{\"a\": [1, 2.5, true, null], \"b\": \"x\\\"\xC3\xA9\xF0\x9F\x9A\x80\"}", root, error));
     const Neuron::JsonValue* a = root.Find("a");
     Assert::IsNotNull(a);
     Assert::AreEqual(4, static_cast<int>(a->Items().size()));

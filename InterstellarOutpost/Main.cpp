@@ -1,6 +1,6 @@
 // Interstellar Outpost: the window, the fixed 60 Hz loop that runs the server and the client, and the render call
-// (Design/MVP-Flight.md §6, §7; ADR-006). For now the server runs in this process and the two talk through a loopback
-// connection; nothing but this file knows that.
+// (Design/MVP-Flight.md §6, §7; ADR-006). For now the server runs in this process and the two talk over QUIC on
+// 127.0.0.1 (ADR-019); nothing but this file knows that.
 #include "pch.h"
 
 #include "DelayedTransport.h"
@@ -12,15 +12,29 @@
 #include "FlightTuning.h"
 #include "GraphicsDevice.h"
 #include "Keyboard.h"
-#include "LoopbackTransport.h"
+#include "MeasureRun.h"
+#include "QuicApi.h"
+#include "QuicClientTransport.h"
+#include "QuicListener.h"
+#include "QuicSelfCheck.h"
+#include "QuicServerApi.h"
 #include "SpriteRenderer.h"
 #include "SwapChain.h"
 #include "TickClock.h"
 #include "ViewZoom.h"
 #include "Window.h"
 
+#include <shellapi.h>
+
 #include <array>
+#include <cstddef>
+#include <cstdio>
+#include <iostream>
 #include <memory>
+#include <span>
+#include <string_view>
+#include <utility>
+#include <vector>
 
 namespace
 {
@@ -31,11 +45,47 @@ constexpr wchar_t TITLE[] = L"Interstellar Outpost";
 constexpr double MAX_FRAME_SECONDS = 0.25;
 
 // F8 cycles the one-way delay on both ends of the connection through these, with a fifth of each as jitter
-// (Design/MVP-Combat.md §6). Debugging only: the loopback itself has none.
+// (Design/MVP-Combat.md §6). Debugging only: QUIC on 127.0.0.1 adds next to none.
 constexpr std::array<std::uint64_t, 4> DEBUG_DELAYS_MS = {0, 50, 100, 200};
 constexpr std::uint64_t DEBUG_JITTER_DIVISOR = 5;
 constexpr std::uint64_t DELAY_SEED_TO_SERVER = 0x5EED0001u;
 constexpr std::uint64_t DELAY_SEED_TO_CLIENT = 0x5EED0002u;
+
+constexpr std::string_view QUIC_CHECK_USAGE = "usage: InterstellarOutpost --quic-check";
+
+// The server's end of one connection, shared with the F8 key, which reaches it through a weak_ptr: the server frees a
+// connection once it has closed, and the key must not touch it after that.
+class SharedEnd final : public Neuron::Transport
+{
+public:
+  explicit SharedEnd(std::shared_ptr<Neuron::Transport> _inner) noexcept
+    : m_inner(std::move(_inner))
+  {
+  }
+
+  [[nodiscard]] bool Send(std::span<const std::byte> _message) override
+  {
+    return m_inner->Send(_message);
+  }
+
+  [[nodiscard]] bool Receive(std::vector<std::byte>& _outMessage) override
+  {
+    return m_inner->Receive(_outMessage);
+  }
+
+  void Close() noexcept override
+  {
+    m_inner->Close();
+  }
+
+  [[nodiscard]] bool IsOpen() const noexcept override
+  {
+    return m_inner->IsOpen();
+  }
+
+private:
+  std::shared_ptr<Neuron::Transport> m_inner;
+};
 
 std::wstring Widen(const std::string& _utf8)
 {
@@ -70,6 +120,23 @@ std::filesystem::path SpritesFolder()
     modulePath.resize(modulePath.size() * 2);
   }
   return std::filesystem::path(modulePath).parent_path().parent_path() / L"Sprites";
+}
+
+/// The full path of this executable.
+std::filesystem::path ExecutablePath()
+{
+  std::wstring modulePath(MAX_PATH, L'\0');
+  for (;;)
+  {
+    const DWORD length = GetModuleFileNameW(nullptr, modulePath.data(), static_cast<DWORD>(modulePath.size()));
+    if (length < modulePath.size())
+    {
+      modulePath.resize(length);
+      break;
+    }
+    modulePath.resize(modulePath.size() * 2);
+  }
+  return modulePath;
 }
 
 Game::FlightKeys SampleKeys(const Neuron::Keyboard& _keyboard) noexcept
@@ -158,20 +225,39 @@ int Run(HINSTANCE _instance)
     return Fail("The sprites could not be loaded. Build the solution, which bakes them into x64\\Sprites.\n\n" + error);
   }
 
-  // The server, and this client's connection to it. MsQuic replaces the loopback when the server moves out (ADR-006).
-  // Each end holds what arrives for the debug delay F8 sets, so prediction and smoothing can be seen at work (ADR-013).
-  Neuron::LoopbackTransport::Pair connection = Neuron::LoopbackTransport::CreatePair();
-  auto toServer = std::make_unique<Neuron::DelayedTransport>(std::move(connection.server), CounterMs, DELAY_SEED_TO_SERVER);
-  auto toClient = std::make_unique<Neuron::DelayedTransport>(std::move(connection.client), CounterMs, DELAY_SEED_TO_CLIENT);
-  Neuron::DelayedTransport& serverEnd = *toServer;
-  Neuron::DelayedTransport& clientEnd = *toClient;
+  // The server, its listener on 127.0.0.1, and this client's connection to it over QUIC, pinned to the certificate the
+  // server made (ADR-019). Each end holds what arrives for the debug delay F8 sets, so prediction and smoothing can be
+  // seen at work (ADR-013).
+  const std::shared_ptr<Neuron::QuicServerApi> serverApi = Neuron::QuicServerApi::Open(error);
+  if (serverApi == nullptr)
+  {
+    return Fail("The server could not start.\n\n" + error);
+  }
+  const std::unique_ptr<Neuron::QuicListener> listener = Neuron::QuicListener::Start(serverApi, 0, error);
+  if (listener == nullptr)
+  {
+    return Fail("The server could not start.\n\n" + error);
+  }
   Game::FlightServer server;
   for (const auto& route : Game::DRONE_ROUTES)
   {
     server.AddDrone(route);
   }
-  server.Connect(std::move(toServer));
+  const std::span<const std::byte> certificate = serverApi->CertificateDer();
+  const std::shared_ptr<Neuron::QuicApi> clientApi = Neuron::QuicApi::Open(error);
+  std::unique_ptr<Neuron::QuicClientTransport> connection =
+    clientApi == nullptr ? nullptr
+                         : Neuron::QuicClientTransport::Connect(clientApi, listener->Port(),
+                                                                std::vector<std::byte>(certificate.begin(), certificate.end()), error);
+  if (connection == nullptr)
+  {
+    return Fail("The client could not connect to the server.\n\n" + error);
+  }
+  auto toClient = std::make_unique<Neuron::DelayedTransport>(std::move(connection), CounterMs, DELAY_SEED_TO_CLIENT);
+  Neuron::DelayedTransport& clientEnd = *toClient;
   Game::FlightClient client(std::move(toClient));
+  std::vector<std::weak_ptr<Neuron::DelayedTransport>> serverEnds;
+  std::uint64_t serverEndSeed = DELAY_SEED_TO_SERVER;
   std::size_t delayIndex = 0;
   bool delayKeyWasDown = false;
   Neuron::TickClock clock(static_cast<double>(Game::TICK_SECONDS), MAX_FRAME_SECONDS);
@@ -201,20 +287,37 @@ int Run(HINSTANCE _instance)
       device.WaitForIdle();
       if (!swapChain.Resize(static_cast<std::uint32_t>(window.ClientWidthPixels()), static_cast<std::uint32_t>(window.ClientHeightPixels()),
                             error) ||
-          !resizeView(renderer, error))
+          !resizeView(renderer, error) || !scene.ResizeHud(renderer, error))
       {
         return Fail(error);
       }
     }
+
+    // Connections the listener has accepted join the server between ticks, under the delay F8 has set.
+    for (std::unique_ptr<Neuron::Transport> accepted; listener->Accept(accepted);)
+    {
+      auto serverEnd = std::make_shared<Neuron::DelayedTransport>(std::move(accepted), CounterMs, serverEndSeed++);
+      serverEnd->SetDelay(DEBUG_DELAYS_MS[delayIndex], DEBUG_DELAYS_MS[delayIndex] / DEBUG_JITTER_DIVISOR);
+      serverEnds.push_back(serverEnd);
+      server.Connect(std::make_unique<SharedEnd>(std::move(serverEnd)));
+    }
+    std::erase_if(serverEnds, [](const std::weak_ptr<Neuron::DelayedTransport>& _serverEnd) { return _serverEnd.expired(); });
 
     const bool delayKeyDown = keyboard.IsDown(VK_F8);
     if (delayKeyDown && !delayKeyWasDown)
     {
       delayIndex = (delayIndex + 1) % DEBUG_DELAYS_MS.size();
       const std::uint64_t delayMs = DEBUG_DELAYS_MS[delayIndex];
-      serverEnd.SetDelay(delayMs, delayMs / DEBUG_JITTER_DIVISOR);
+      for (const std::weak_ptr<Neuron::DelayedTransport>& weakEnd : serverEnds)
+      {
+        if (const std::shared_ptr<Neuron::DelayedTransport> serverEnd = weakEnd.lock())
+        {
+          serverEnd->SetDelay(delayMs, delayMs / DEBUG_JITTER_DIVISOR);
+        }
+      }
       clientEnd.SetDelay(delayMs, delayMs / DEBUG_JITTER_DIVISOR);
       window.SetTitle(TitleWithDelay(delayMs).c_str());
+      scene.SetDebugDelay(delayMs, delayMs / DEBUG_JITTER_DIVISOR);
     }
     delayKeyWasDown = delayKeyDown;
 
@@ -250,12 +353,87 @@ int Run(HINSTANCE _instance)
   return 0;
 }
 
+/// Points standard output and error at a console when the process was given none, as a GUI-subsystem executable run
+/// from a console is: the parent's console if there is one, else a new one. Output the caller redirected is left alone.
+void ConnectStandardOutput()
+{
+  const HANDLE output = GetStdHandle(STD_OUTPUT_HANDLE);
+  if (output != nullptr && output != INVALID_HANDLE_VALUE)
+  {
+    return;
+  }
+  if (AttachConsole(ATTACH_PARENT_PROCESS) || AllocConsole())
+  {
+    FILE* stream = nullptr;
+    static_cast<void>(freopen_s(&stream, "CONOUT$", "w", stdout));
+    static_cast<void>(freopen_s(&stream, "CONOUT$", "w", stderr));
+    std::cout.clear();
+    std::cerr.clear();
+  }
+}
+
+/// Runs one of the command-line modes if the command line asks for one, and says whether it did: the headless measurement
+/// (`--measure`, ADR-016) or the end-to-end check of the QUIC connection (`--quic-check`, ADR-019). Neither opens a window or
+/// creates a graphics device, so this runs before either. Standard output goes where the caller redirected it, or else to
+/// the console that started the executable, or to a new one; _outExitCode is the mode's.
+bool RunCommandLineMode(int& _outExitCode)
+{
+  int argumentCount = 0;
+  wchar_t** argumentValues = CommandLineToArgvW(GetCommandLineW(), &argumentCount);
+  if (argumentValues == nullptr)
+  {
+    return false;
+  }
+  // The arguments after the program name. The views are into argumentValues, which lives until the end of the run.
+  const std::vector<std::wstring_view> arguments(argumentValues + std::min(argumentCount, 1), argumentValues + argumentCount);
+  const bool measuring = std::ranges::find(arguments, std::wstring_view(L"--measure")) != arguments.end();
+  const bool checkingQuic = std::ranges::find(arguments, std::wstring_view(L"--quic-check")) != arguments.end();
+  if (measuring || checkingQuic)
+  {
+    ConnectStandardOutput();
+    if (measuring && checkingQuic)
+    {
+      std::cout << Game::MEASURE_USAGE << "\n" << QUIC_CHECK_USAGE << "\n";
+      _outExitCode = 64;
+    }
+    else if (checkingQuic)
+    {
+      if (arguments.size() == 1)
+      {
+        _outExitCode = Game::RunQuicSelfCheck(std::cout);
+      }
+      else
+      {
+        std::cout << QUIC_CHECK_USAGE << "\n";
+        _outExitCode = 64;
+      }
+    }
+    else if (const std::optional<Game::MeasureOptions> options = Game::ParseMeasureArguments(arguments); options.has_value())
+    {
+      _outExitCode = Game::RunMeasurement(*options, std::cout, ExecutablePath().parent_path() / L"measure.csv");
+    }
+    else
+    {
+      std::cout << Game::MEASURE_USAGE << "\n";
+      _outExitCode = 64;
+    }
+    std::cout.flush();
+  }
+  LocalFree(static_cast<HLOCAL>(argumentValues));
+  return measuring || checkingQuic;
+}
+
 } // namespace
 
 // The entry point's name is the SDK's (R4), not ours.
 // NOLINTNEXTLINE(readability-identifier-naming)
 int WINAPI wWinMain(_In_ HINSTANCE _instance, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int)
 {
+  int commandLineExitCode = 0;
+  if (RunCommandLineMode(commandLineExitCode))
+  {
+    return commandLineExitCode;
+  }
   // Drawing at the display's native resolution needs real pixels: without this, Windows would stretch the image on a
   // scaled display.
   SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);

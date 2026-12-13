@@ -16,6 +16,12 @@
     <Filter Include="Prediction">
       <UniqueIdentifier>{06cb27e3-cc09-5e4e-9ef9-68fb848c124b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Measurement">
+      <UniqueIdentifier>{98fcfb64-d508-5219-a1f0-bf46c2fa0c13}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface">
+      <UniqueIdentifier>{c5550376-e305-54c2-b7fb-421795989175}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -23,11 +29,17 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="FactionColorsTests.cpp">
+      <Filter>Presentation</Filter>
+    </ClCompile>
     <ClCompile Include="FlightClientTests.cpp">
       <Filter>Network</Filter>
     </ClCompile>
     <ClCompile Include="FlightInputTests.cpp">
       <Filter>Input</Filter>
+    </ClCompile>
+    <ClCompile Include="HudTests.cpp">
+      <Filter>Interface</Filter>
     </ClCompile>
     <ClCompile Include="PredictedShotTests.cpp">
       <Filter>Prediction</Filter>
@@ -40,6 +52,12 @@
     </ClCompile>
     <ClCompile Include="ShipPredictionTests.cpp">
       <Filter>Prediction</Filter>
+    </ClCompile>
+    <ClCompile Include="SimulatedPilotTests.cpp">
+      <Filter>Measurement</Filter>
+    </ClCompile>
+    <ClCompile Include="SimulatedSessionTests.cpp">
+      <Filter>Measurement</Filter>
     </ClCompile>
     <ClCompile Include="SnapshotTimelineTests.cpp">
       <Filter>Prediction</Filter>

@@ -4,6 +4,7 @@
 #include "IsoProjection.h"
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -32,6 +33,7 @@ struct SpriteSlice
 {
   std::string name;
   PixelRect boundsPixels;
+  std::optional<PixelRect> centerPixels; // a nine-patch slice's centre, relative to boundsPixels: the part that stretches
 };
 
 class SpriteSheet

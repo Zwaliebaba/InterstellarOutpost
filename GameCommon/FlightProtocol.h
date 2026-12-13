@@ -6,6 +6,7 @@
 #include "IsoProjection.h"
 #include "ShipFlight.h"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -155,6 +156,15 @@ struct WorldSnapshot
 
 [[nodiscard]] std::vector<std::byte> Encode(const ShipCommand& _command);
 [[nodiscard]] std::vector<std::byte> Encode(const WorldSnapshot& _snapshot);
+
+/// The bytes of one SensedShip as a snapshot carries it: id, faction, class, hull, shield, position, velocity, facing, thrusting.
+inline constexpr std::size_t SENSED_SHIP_BYTES = 26;
+using EncodedShip = std::array<std::byte, SENSED_SHIP_BYTES>;
+[[nodiscard]] EncodedShip EncodeShip(const SensedShip& _ship);
+
+/// The same bytes as Encode(_snapshot) when _ships is EncodeShip of each of its ships, in order; _snapshot.ships is not read.
+/// For a server that sends one ship to many players, which encodes it once.
+[[nodiscard]] std::vector<std::byte> Encode(const WorldSnapshot& _snapshot, std::span<const EncodedShip> _ships);
 
 /// The kind a message says it is, without checking the rest of it. Nothing for an empty message or an unknown kind.
 [[nodiscard]] std::optional<MessageKind> KindOf(std::span<const std::byte> _message) noexcept;

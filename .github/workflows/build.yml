@@ -195,6 +195,27 @@ jobs:
           & $vstest $suites /Platform:x64 /Logger:trx /ResultsDirectory:TestResults
           if ($LASTEXITCODE -ne 0) { throw "vstest reported failures." }
 
+      # The game's own connection, end to end: a listener and clients in one process over QUIC on
+      # 127.0.0.1, with the server's certificate pinned (Design/ADR/ADR-019-quic-on-localhost.md).
+      # The executable is a GUI-subsystem program, which a shell does not wait for and whose exit
+      # code it does not see, so it is started as a process and waited on; its output is redirected
+      # to files, which the executable leaves alone, and printed here whether it passed or not.
+      # Reading Handle before the wait keeps the exit code readable afterwards.
+      - name: Check the QUIC connection
+        if: steps.solution.outputs.path != ''
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $exe = "x64\$env:CONFIGURATION\InterstellarOutpost.exe"
+          if (-not (Test-Path $exe)) { throw "$exe was not built." }
+          $process = Start-Process -FilePath $exe -ArgumentList '--quic-check' -NoNewWindow -PassThru `
+            -RedirectStandardOutput quic-check.log -RedirectStandardError quic-check.err
+          $null = $process.Handle
+          $finished = $process.WaitForExit(180000)
+          Get-Content quic-check.log, quic-check.err -ErrorAction SilentlyContinue
+          if (-not $finished) { $process.Kill(); throw "The QUIC check did not finish in three minutes." }
+          if ($process.ExitCode -ne 0) { throw "The QUIC check failed with exit code $($process.ExitCode)." }
+
       # After the build, so that a compile error is reported as a compile error rather than as
       # forty linter findings about a file that does not parse.
       - name: Run clang-tidy

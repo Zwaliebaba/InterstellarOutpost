@@ -5,6 +5,7 @@
 
 #include <functional>
 #include <memory>
+#include <utility>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 

@@ -4,8 +4,29 @@
 
 #include "FlightTuning.h"
 
+#include <algorithm>
+
 namespace Game
 {
+
+namespace
+{
+
+/// How far past a ship's square its shot's path may pass and still be swept against it, in tiles: a margin over what float
+/// rounding in the sweep could make of a path that stops short of a face.
+constexpr float SWEEP_MARGIN_TILES = 0.01f;
+
+/// False only when the segment from _fromWorld to _toWorld lies wholly clear of _boundsWorld, so that sweeping it cannot find an
+/// entry; a cheap test ahead of FirstEntry for the ships a shot is nowhere near.
+[[nodiscard]] bool MayReach(Neuron::WorldVector _fromWorld, Neuron::WorldVector _toWorld, const Neuron::WorldRect& _boundsWorld) noexcept
+{
+  return std::max(_fromWorld.x, _toWorld.x) >= _boundsWorld.minX - SWEEP_MARGIN_TILES &&
+         std::min(_fromWorld.x, _toWorld.x) <= _boundsWorld.maxX + SWEEP_MARGIN_TILES &&
+         std::max(_fromWorld.y, _toWorld.y) >= _boundsWorld.minY - SWEEP_MARGIN_TILES &&
+         std::min(_fromWorld.y, _toWorld.y) <= _boundsWorld.maxY + SWEEP_MARGIN_TILES;
+}
+
+} // namespace
 
 void LaserShots::Step(const ShotScene& _scene)
 {
@@ -14,6 +35,11 @@ void LaserShots::Step(const ShotScene& _scene)
   for (std::size_t index = 0; index < m_shots.size(); ++index)
   {
     ShotState shot = m_shots[index];
+    // The shooter stands where it does now, not where it stood when it fired; if it is gone, as it was.
+    if (const auto shooter = std::ranges::find(_scene.ships, shot.shooterId, &ShotTarget::id); shooter != _scene.ships.end())
+    {
+      shot.shooter = shooter->combatant;
+    }
     const Neuron::WorldVector toWorld =
       shot.positionWorld + Neuron::DirectionVector(shot.heading) * (LASER_SPEED_TILES_PER_SECOND * TICK_SECONDS);
     if (!Travel(shot, toWorld, _scene))
@@ -51,7 +77,8 @@ bool LaserShots::Travel(ShotState& _shot, Neuron::WorldVector _toWorld, const Sh
   EntityId targetId = 0;
   for (const ShotTarget& ship : _scene.ships)
   {
-    if (ship.id == _shot.shooterId || !CanDamage(_shot.shooter, ship.combatant, _scene.zone))
+    if (ship.id == _shot.shooterId || !MayReach(_shot.positionWorld, _toWorld, ship.boundsWorld) ||
+        !CanDamage(_shot.shooter, ship.combatant, _scene.zone))
     {
       continue;
     }

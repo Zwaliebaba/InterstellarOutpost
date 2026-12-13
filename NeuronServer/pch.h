@@ -1,5 +1,7 @@
-// Precompiled header for NeuronServer: the standard headers it leans on. No Windows here: nothing in this library needs it yet.
+// Precompiled header for NeuronServer: the SDK and standard headers it leans on, in the order AGENTS.md §4 sets.
 #pragma once
+
+#include "WindowsHeaders.h"
 
 #include <algorithm>
 #include <array>

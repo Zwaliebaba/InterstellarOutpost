@@ -9,7 +9,10 @@
 #include "IsoProjection.h"
 #include "LaserShots.h"
 #include "OrderPilot.h"
+#include "SafeZones.h"
+#include "SensorRange.h"
 #include "ShipFlight.h"
+#include "StationField.h"
 #include "Transport.h"
 
 #include <cstddef>
@@ -24,15 +27,19 @@ namespace Game
 /// Owns the sector: every ship in it, each an entity, and every shot. Each connection flies one ship. Its commands are
 /// queued and applied one a tick, in order; every SNAPSHOT_INTERVAL_TICKS the player is sent a WorldSnapshot of what their
 /// side's sensors reach. Drones are flown by orders, through the same commands. Shots and rams do damage under the zone
-/// rule; a ship with no hull left is destroyed and comes back after a while by FTL jump. Nothing here knows whether a
+/// rule, and nobody inside a safe zone damages or is damaged; a ship with no hull left is destroyed and comes back after a while by FTL jump. Nothing here knows whether a
 /// connection is in memory or on a network, or that a renderer exists.
 class FlightServer
 {
 public:
-  explicit FlightServer(int _snapshotIntervalTicks = SNAPSHOT_INTERVAL_TICKS, ZoneKind _zone = ZoneKind::PvE);
+  /// The sector is _zone everywhere outside _safeZones: PvP, with the Starbase's safe zone, unless a test picks otherwise.
+  explicit FlightServer(int _snapshotIntervalTicks = SNAPSHOT_INTERVAL_TICKS, ZoneKind _zone = ZoneKind::PvP,
+                        SafeZones _safeZones = MvpSafeZones());
 
-  /// A new player: a Frigate arriving at the start of the field, flown from this connection.
-  Neuron::ConnectionId Connect(std::unique_ptr<Neuron::Transport> _transport);
+  /// A new player: a Frigate of _faction arriving at _arrivalWorld, flown from this connection. The player comes back there
+  /// after the ship is destroyed. Ships of one faction share their sensors; in PvP every pilot is a target to every other.
+  Neuron::ConnectionId Connect(std::unique_ptr<Neuron::Transport> _transport, Neuron::WorldVector _arrivalWorld = SHIP_START_WORLD,
+                               Faction _faction = PLAYER_FACTION);
 
   /// A new drone: an enemy Destroyer at the first point of _patrolWorld, which it patrols round and round. It attacks the
   /// nearest player within DRONE_AGGRO_TILES and returns to its patrol when that player is DRONE_LEASH_TILES from the route.
@@ -85,17 +92,26 @@ private:
     std::uint32_t returnTick = 0; // while destroyed, the tick it comes back on
   };
 
+  /// What the ships of one faction reach.
+  struct FactionCoverage
+  {
+    Faction faction = PLAYER_FACTION;
+    SensorCoverage coverage;
+  };
+
   struct Pilot
   {
     Neuron::ConnectionId connection;
     PlayerId playerId = NO_PLAYER;
-    EntityId shipId = 0;                     // 0 while destroyed and waiting to come back
-    Neuron::WorldVector lostWorld;           // where the ship was destroyed: the player's sensors watch from here meanwhile
-    std::uint32_t returnTick = 0;            // while destroyed, the tick the ship comes back on
-    std::vector<ShipCommand> queuedCommands; // arrived and not yet applied, oldest first, at most COMMAND_QUEUE_LIMIT
-    ShipCommand command;                     // the one applied last, repeated while the queue is empty
-    std::vector<EntityId> sensed;            // the ships in the last snapshot, for the sensors' hysteresis
-    SectorEvents events;                     // what this player's side sensed since the last snapshot
+    Faction faction = PLAYER_FACTION;                    // the side of this player's ships, whose sensors this player shares
+    Neuron::WorldVector arrivalWorld = SHIP_START_WORLD; // where the ship arrives, and comes back after destruction
+    EntityId shipId = 0;                                 // 0 while destroyed and waiting to come back
+    Neuron::WorldVector lostWorld;                       // where the ship was destroyed: the player's sensors watch from here meanwhile
+    std::uint32_t returnTick = 0;                        // while destroyed, the tick the ship comes back on
+    std::vector<ShipCommand> queuedCommands;             // arrived and not yet applied, oldest first, at most COMMAND_QUEUE_LIMIT
+    ShipCommand command;                                 // the one applied last, repeated while the queue is empty
+    std::vector<EntityId> sensed;                        // the ships in the last snapshot, for the sensors' hysteresis
+    SectorEvents events;                                 // what this player's side sensed since the last snapshot
   };
 
   void ReadCommands();
@@ -106,6 +122,8 @@ private:
   [[nodiscard]] Ship& ShipWithId(EntityId _id) noexcept;
   [[nodiscard]] Ship* FindShip(EntityId _id) noexcept;
   [[nodiscard]] const Ship* FindShip(EntityId _id) const noexcept;
+  /// What the zone rule needs to know of _ship now: its combatant, and whether its centre is inside a safe zone.
+  [[nodiscard]] Combatant Standing(const Ship& _ship) const noexcept;
   /// Every ship a shot can strike, where it stands now.
   [[nodiscard]] std::vector<ShotTarget> ShotTargets() const;
   /// Applies the damage of every shot in _ended that struck a ship, and says whether its shield or hull took it.
@@ -117,11 +135,13 @@ private:
   void ResolveRams();
   /// Removes every ship with no hull left, and starts the clock on its return.
   void RemoveDestroyed();
-  /// A drone's choice of order for this tick: attack a player who came near, or give up on one who got away.
+  /// A drone's choice of order for this tick: attack a player who came near, or give up on one who got away or who has
+  /// entered a safe zone.
   void ChooseOrder(Drone& _drone);
-  /// Where _pilot's side senses from: every ship of its faction, and the place the pilot's own ship was lost while it is
-  /// away.
-  [[nodiscard]] std::vector<Neuron::WorldVector> ObserversWorld(const Pilot& _pilot) const;
+  /// What every faction's ships reach, from where they stand now, built the first time it is asked in a tick.
+  void RefreshCoverage();
+  /// What _faction's ships reach: the same for every pilot of the side. Nothing for a faction with no ship.
+  [[nodiscard]] const SensorCoverage& CoverageOf(Faction _faction) const noexcept;
   void PassOn();
   void SendSnapshots();
 
@@ -132,7 +152,10 @@ private:
   std::vector<Neuron::WorldRect> m_obstaclesWorld;
   LaserShots m_shots;
   SectorEvents m_events; // this tick's, and any from between ticks (a player joining)
-  ZoneKind m_zone = ZoneKind::PvE;
+  SafeZones m_safeZones;
+  std::vector<FactionCoverage> m_coverage; // valid while !m_coverageStale
+  bool m_coverageStale = true;
+  ZoneKind m_zone = ZoneKind::PvP;
   int m_snapshotIntervalTicks = SNAPSHOT_INTERVAL_TICKS;
   std::uint32_t m_tick = 0;
   EntityId m_nextEntityId = 1;

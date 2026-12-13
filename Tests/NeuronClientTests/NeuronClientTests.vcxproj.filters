@@ -10,6 +10,9 @@
     <Filter Include="Sprites">
       <UniqueIdentifier>{c5de6f40-3d5d-5f8d-8c64-b51d60362cdd}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Interface">
+      <UniqueIdentifier>{c5550376-e305-54c2-b7fb-421795989175}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -17,8 +20,14 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="ColorRampTests.cpp">
+      <Filter>Rendering</Filter>
+    </ClCompile>
     <ClCompile Include="DrawOrderTests.cpp">
       <Filter>Rendering</Filter>
+    </ClCompile>
+    <ClCompile Include="OverlayTests.cpp">
+      <Filter>Interface</Filter>
     </ClCompile>
     <ClCompile Include="SpriteFileTests.cpp">
       <Filter>Sprites</Filter>

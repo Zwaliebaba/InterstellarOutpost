@@ -13,6 +13,9 @@
     <Filter Include="Combat">
       <UniqueIdentifier>{c08b41c5-2afe-5910-9eb0-4c203f6ec36a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Zones">
+      <UniqueIdentifier>{62e31048-50cc-5665-bba3-77215f0a44e8}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -32,7 +35,13 @@
     <ClCompile Include="OrderPilotTests.cpp">
       <Filter>Orders</Filter>
     </ClCompile>
+    <ClCompile Include="SafeZonesTests.cpp">
+      <Filter>Zones</Filter>
+    </ClCompile>
     <ClCompile Include="SensorRangeTests.cpp">
+      <Filter>Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="SpatialGridTests.cpp">
       <Filter>Simulation</Filter>
     </ClCompile>
     <ClCompile Include="pch.cpp">

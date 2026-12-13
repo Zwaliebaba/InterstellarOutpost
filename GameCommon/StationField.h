@@ -20,6 +20,9 @@ struct StationPlacement
   int sizeYTiles = 0; // b
 };
 
+/// The Starbase's sprite, which also names it: the MVP's safe zone is built round the placement that uses it.
+inline constexpr std::string_view STARBASE_SPRITE_PATH = "Orbitals/Orbital-Starbase";
+
 /// Chosen to exercise every footprint size, with nothing overlapping and the field centre clear for the ship.
 inline constexpr std::array<StationPlacement, 14> STATION_PLACEMENTS = {{
   {"Structures/Structure-PowerStation", 27, 19, 5, 5},
@@ -34,12 +37,13 @@ inline constexpr std::array<StationPlacement, 14> STATION_PLACEMENTS = {{
   {"Orbitals/Orbital-Spacestation", 12, 22, 2, 2},
   {"Orbitals/Orbital-Satellite", 28, 36, 1, 1},
   {"Orbitals/Orbital-Tradeport", 20, 12, 1, 1},
-  {"Orbitals/Orbital-Starbase", 37, 22, 6, 6},
+  {STARBASE_SPRITE_PATH, 37, 22, 6, 6},
   {"Orbitals/Orbital-MiningRig", 22, 39, 2, 2},
 }};
 
-/// Where a ship enters the field, and which way it faces: the centre, which the placements keep clear.
-inline constexpr Neuron::WorldVector SHIP_START_WORLD{24.0f, 24.0f};
+/// Where a ship enters the field, and which way it faces: beside the Starbase's deck, inside its safe zone, four tiles from the
+/// deck's east face and clear of every other footprint by more.
+inline constexpr Neuron::WorldVector SHIP_START_WORLD{47.0f, 25.0f};
 inline constexpr Neuron::Direction SHIP_START_FACING = Neuron::Direction::D1;
 
 /// The world rectangle a placement covers: [column, column + a) x [row, row + b).

@@ -3,13 +3,16 @@
 #include "FlightScene.h"
 
 #include "DrawOrder.h"
+#include "FactionColors.h"
 #include "FlightTuning.h"
+#include "GlyphRasterizer.h"
 #include "LaserArt.h"
 #include "ShipEffects.h"
 #include "ShipFlight.h"
 #include "SpriteAnimator.h"
 #include "SpriteRenderer.h"
 
+#include <iterator>
 #include <tuple>
 
 namespace Game
@@ -103,6 +106,7 @@ FlightScene::FlightScene()
 
 bool FlightScene::Load(Neuron::SpriteRenderer& _renderer, const std::filesystem::path& _spritesFolder, std::string& _outError)
 {
+  _renderer.SetColorRamps(HULL_RAMP, ReplacementRamps());
   ShipEngineAnimation destroyerCheck;
   if (!Neuron::SpriteAsset::Load(_renderer, SidecarPath(_spritesFolder, SHIP_SPRITE), m_shipAsset, _outError) ||
       !ShipEngineAnimation::Create(m_shipAsset.Sheet(), SHIP_START_FACING, m_shipAnimation, _outError) ||
@@ -194,7 +198,61 @@ bool FlightScene::Load(Neuron::SpriteRenderer& _renderer, const std::filesystem:
     station.topCornerPixels = footprint->topCornerPixels;
     m_stations.push_back(std::move(station));
   }
+
+  HudArt hudArt;
+  if (!Neuron::SpriteAsset::Load(_renderer, SidecarPath(_spritesFolder, HUD_SPRITE), m_hudAsset, _outError) ||
+      !ReadHudArt(m_hudAsset.Sheet(), m_hudAsset.TextureSlot(), hudArt, _outError))
+  {
+    return false;
+  }
+  m_hud.SetArt(hudArt);
+  return ResizeHud(_renderer, _outError);
+}
+
+bool FlightScene::ResizeHud(Neuron::SpriteRenderer& _renderer, std::string& _outError)
+{
+  // Text is drawn at the window's own resolution, its size a whole number of art pixels (ADR-021): a new scale needs new glyphs.
+  const int scale = _renderer.Layout().standardScale;
+  if (scale == m_hudScale)
+  {
+    return true;
+  }
+  Neuron::GlyphRasterizer rasterizer;
+  if (!rasterizer.Create(_outError))
+  {
+    return false;
+  }
+  for (const auto& [request, atlas, slot] : {std::tuple{HeadingFontRequest(scale), &m_headingAtlas, &m_headingSlot},
+                                             std::tuple{BodyFontRequest(scale), &m_bodyAtlas, &m_bodySlot}})
+  {
+    std::wstring familyUsed;
+    if (!rasterizer.Rasterize(request, *atlas, familyUsed, _outError))
+    {
+      _outError.insert(0, "The HUD's font could not be drawn: ");
+      return false;
+    }
+    if (familyUsed != request.familyName)
+    {
+      OutputDebugStringW((L"HUD: " + request.familyName + L" is not installed; drawing with " + familyUsed + L".\n").c_str());
+    }
+    const auto width = static_cast<std::uint32_t>(atlas->WidthPixels());
+    const auto height = static_cast<std::uint32_t>(atlas->HeightPixels());
+    const bool uploaded = *slot == 0 ? _renderer.LoadTexture(width, height, atlas->Pixels(), *slot, _outError)
+                                     : _renderer.ReplaceTexture(*slot, width, height, atlas->Pixels(), _outError);
+    if (!uploaded)
+    {
+      return false;
+    }
+  }
+  m_hud.SetFonts({&m_headingAtlas, m_headingSlot}, {&m_bodyAtlas, m_bodySlot});
+  m_hudScale = scale;
   return true;
+}
+
+void FlightScene::SetDebugDelay(std::uint64_t _delayMs, std::uint64_t _jitterMs) noexcept
+{
+  m_delayMs = _delayMs;
+  m_jitterMs = _jitterMs;
 }
 
 void FlightScene::Tick(const ShipCommand& _command)
@@ -250,7 +308,7 @@ void FlightScene::ApplySnapshot(const WorldSnapshot& _snapshot, std::span<const 
   {
     if (destroyed.shipId == m_ownShipId && m_ownShipId != 0)
     {
-      StartDestruction(destroyed, m_ownShipClass);
+      StartDestruction(destroyed, m_ownShipClass, RampIndexFor(m_ownFaction));
       m_shieldStartMs.reset();
     }
   }
@@ -262,7 +320,9 @@ void FlightScene::ApplySnapshot(const WorldSnapshot& _snapshot, std::span<const 
   if (ownSensed != _snapshot.ships.end())
   {
     m_ownHullPercent = ownSensed->hullPercent;
+    m_ownShieldPercent = ownSensed->shieldPercent;
     m_ownShipClass = ownSensed->shipClass;
+    m_ownFaction = ownSensed->faction;
   }
   for (const ShipArrived& arrived : _snapshot.arrived)
   {
@@ -376,17 +436,21 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
 
   // A ship, anchored on its Pivot, with its damage stage on the Pivot, the shield round it while a hit on it plays, and
   // the flash at its gun.
-  const auto addShip = [this, &add, &overlayOnce, cameraPixels](ShipClass _shipClass, const ShipEngineAnimation& _animation,
-                                                                Neuron::Direction _facing, Neuron::WorldVector _positionWorld,
-                                                                std::uint8_t _hullPercent, std::optional<std::uint64_t>& _shieldStartMs,
-                                                                std::optional<std::uint64_t>& _muzzleStartMs, std::uint32_t _drawId)
+  const auto addShip = [this, &add, &overlayOnce, cameraPixels](
+                         ShipClass _shipClass, std::uint8_t _rampIndex, const ShipEngineAnimation& _animation, Neuron::Direction _facing,
+                         Neuron::WorldVector _positionWorld, std::uint8_t _hullPercent, std::optional<std::uint64_t>& _shieldStartMs,
+                         std::optional<std::uint64_t>& _muzzleStartMs, std::uint32_t _drawId)
   {
     const Neuron::SpriteAsset& asset = AssetFor(_shipClass);
     const Neuron::SpriteSheet& sheet = asset.Sheet();
     const Neuron::PixelPoint pivotPixels = Neuron::RoundToPixel(Neuron::Project(_positionWorld)) - cameraPixels;
     const Neuron::PixelPoint originPixels = pivotPixels - SlicePoint(sheet, Neuron::DirectionName("Pivot", _facing));
-    Drawable& ship =
+    Drawable& drawn =
       add(asset, _animation.FrameIndex(), originPixels, ShipBoundsWorld(_positionWorld, ShipHalfExtentTiles(_shipClass)), _drawId);
+    if (drawn.sprite.has_value())
+    {
+      drawn.sprite->rampIndex = _rampIndex;
+    }
 
     const DamageStage stage = DamageStageFor(_hullPercent);
     if (stage != DamageStage::None)
@@ -397,24 +461,27 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
       Neuron::SpriteInstance instance;
       if (m_damageAsset.FrameInstance(position.frameIndex, pivotPixels - CanvasCenter(damageSheet), instance))
       {
-        ship.overlays[0] = instance;
+        // Smoke and scorch are not hull: some of the smoke's greys sit on hull steps, so the overlay is drawn without a swap.
+        drawn.overlays[0] = instance;
       }
     }
-    overlayOnce(EffectsFor(_shipClass).shield, HIT_TAG, pivotPixels, _shieldStartMs, ship.overlays[1]);
+    overlayOnce(EffectsFor(_shipClass).shield, HIT_TAG, pivotPixels, _shieldStartMs, drawn.overlays[1]);
     overlayOnce(m_laserAsset, MUZZLE_TAG, originPixels + SlicePoint(sheet, Neuron::DirectionName("Gun", _facing)), _muzzleStartMs,
-                ship.overlays[2]);
+                drawn.overlays[2]);
   };
 
   if (m_ownShipPresent)
   {
-    addShip(m_ownShipClass, m_shipAnimation, ship.facing, shipWorld, m_ownHullPercent, m_shieldStartMs, m_muzzleStartMs, SHIP_DRAW_ID);
+    addShip(m_ownShipClass, RampIndexFor(m_ownFaction), m_shipAnimation, ship.facing, shipWorld, m_ownHullPercent, m_shieldStartMs,
+            m_muzzleStartMs, SHIP_DRAW_ID);
   }
 
   for (OtherShip& other : m_others)
   {
     other.animation.Update(other.ship.facing, other.ship.thrusting, _deltaMs);
-    addShip(other.ship.shipClass, other.animation, other.ship.facing, other.ship.positionWorld, other.ship.hullPercent, other.shieldStartMs,
-            other.muzzleStartMs, OTHER_SHIP_DRAW_IDS | (other.ship.id & OTHER_SHIP_DRAW_ID_MASK));
+    addShip(other.ship.shipClass, RampIndexFor(other.ship.faction), other.animation, other.ship.facing, other.ship.positionWorld,
+            other.ship.hullPercent, other.shieldStartMs, other.muzzleStartMs,
+            OTHER_SHIP_DRAW_IDS | (other.ship.id & OTHER_SHIP_DRAW_ID_MASK));
   }
 
   std::uint32_t drawId = SHIP_DRAW_ID + 1;
@@ -495,7 +562,8 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
                   {
                     followers.push_back({&m_debrisAsset, _effect.followTag,
                                          DriftPositionWorld(_effect.originWorld, _effect.velocityTilesPerSecond, elapsedMs),
-                                         _effect.velocityTilesPerSecond, m_renderClockMs, _effect.drawId, nullptr});
+                                         _effect.velocityTilesPerSecond, m_renderClockMs, _effect.drawId, nullptr, 0,
+                                         _effect.followRampIndex});
                   }
                   return true;
                 });
@@ -507,7 +575,11 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
     const Neuron::SpriteSheet& sheet = effect.asset->Sheet();
     const Neuron::PixelPoint originPixels = Neuron::RoundToPixel(Neuron::Project(effectWorld)) - cameraPixels - CanvasCenter(sheet);
     const Neuron::AnimationPosition position = Neuron::FrameAt(sheet, *effect.tag, elapsedMs, Neuron::PlayMode::Hold);
-    add(*effect.asset, position.frameIndex, originPixels, EffectBoundsWorld(effectWorld), effect.drawId);
+    Drawable& drawable = add(*effect.asset, position.frameIndex, originPixels, EffectBoundsWorld(effectWorld), effect.drawId);
+    if (drawable.sprite.has_value())
+    {
+      drawable.sprite->rampIndex = effect.rampIndex; // the debris of a ship; every other effect is as drawn
+    }
   }
 
   const Neuron::DrawOrder order = Neuron::ComputeDrawOrder(items);
@@ -526,6 +598,30 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
       }
     }
   }
+
+  // The HUD over everything, at the standard level's whole-number scale whatever the zoom (Design/HUD.md, ADR-021).
+  std::vector<SensedShip> otherShips;
+  otherShips.reserve(m_others.size());
+  std::ranges::transform(m_others, std::back_inserter(otherShips), &OtherShip::ship);
+  const Neuron::SpriteAsset& ownAsset = AssetFor(m_ownShipClass);
+  HudFrame hud;
+  hud.sessionTicks = m_clientTick;
+  hud.delayMs = m_delayMs;
+  hud.jitterMs = m_jitterMs;
+  hud.ownShipPresent = m_ownShipPresent;
+  hud.ownShipClass = m_ownShipClass;
+  hud.ownFaction = m_ownFaction;
+  hud.ownRampIndex = RampIndexFor(m_ownFaction);
+  hud.hullPercent = m_ownHullPercent;
+  hud.shieldPercent = m_ownShieldPercent;
+  hud.ownShipWorld = shipWorld;
+  hud.otherShips = otherShips;
+  hud.viewPixels = {cameraPixels.x, cameraPixels.y, viewPixels.widthPixels, viewPixels.heightPixels};
+  hud.ownShipSheet = &ownAsset.Sheet();
+  hud.ownShipTextureSlot = ownAsset.TextureSlot();
+  Neuron::OverlayBatch overlay(_renderer.Layout().standardScale);
+  m_hud.Build(hud, _renderer.Layout().windowPixels, overlay);
+  _renderer.DrawOverlays(overlay.Instances());
 }
 
 const Neuron::SpriteAsset& FlightScene::AssetFor(ShipClass _shipClass) const noexcept
@@ -585,7 +681,7 @@ void FlightScene::ReleaseEvents(double _drawTick)
   {
     if (!WasOwnShip(destroyed.shipId))
     {
-      StartDestruction(destroyed, ClassOf(destroyed.shipId));
+      StartDestruction(destroyed, ClassOf(destroyed.shipId), RampIndexOf(destroyed.shipId));
       m_destroyedIds.push_back(destroyed.shipId);
     }
   }
@@ -648,22 +744,33 @@ ShipClass FlightScene::ClassOf(EntityId _shipId) const noexcept
   return m_timeline.ShipClassOf(_shipId).value_or(ShipClass::Frigate);
 }
 
+std::uint8_t FlightScene::RampIndexOf(EntityId _shipId) const noexcept
+{
+  if (WasOwnShip(_shipId))
+  {
+    return RampIndexFor(m_ownFaction);
+  }
+  const std::optional<Faction> faction = m_timeline.FactionOf(_shipId);
+  return faction.has_value() ? RampIndexFor(*faction) : std::uint8_t{0};
+}
+
 bool FlightScene::WasOwnShip(EntityId _shipId) const noexcept
 {
   return std::ranges::find(m_ownShipIds, _shipId) != m_ownShipIds.end();
 }
 
 void FlightScene::StartEffect(const Neuron::SpriteAsset& _asset, std::string_view _tag, Neuron::WorldVector _positionWorld,
-                              Neuron::WorldVector _velocityTilesPerSecond, const Neuron::SpriteTag* _followTag)
+                              Neuron::WorldVector _velocityTilesPerSecond, const Neuron::SpriteTag* _followTag,
+                              std::uint8_t _followRampIndex)
 {
   m_effects.push_back({&_asset, _asset.Sheet().FindTag(_tag), _positionWorld, _velocityTilesPerSecond, m_renderClockMs,
-                       EFFECT_DRAW_IDS | (m_nextEffectDrawId++ & DRAW_ID_MASK), _followTag});
+                       EFFECT_DRAW_IDS | (m_nextEffectDrawId++ & DRAW_ID_MASK), _followTag, _followRampIndex});
 }
 
-void FlightScene::StartDestruction(const ShipDestroyed& _destroyed, ShipClass _shipClass)
+void FlightScene::StartDestruction(const ShipDestroyed& _destroyed, ShipClass _shipClass, std::uint8_t _rampIndex)
 {
   StartEffect(EffectsFor(_shipClass).explosion, EXPLODE_TAG, _destroyed.positionWorld, _destroyed.velocityTilesPerSecond,
-              m_debrisAsset.Sheet().FindTag(DebrisTagFor(_destroyed.shipId)));
+              m_debrisAsset.Sheet().FindTag(DebrisTagFor(_destroyed.shipId)), _rampIndex);
 }
 
 void FlightScene::StartShieldHit(EntityId _shipId)

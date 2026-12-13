@@ -62,6 +62,9 @@ public:
   /// The class of _shipId in the newest snapshot kept that senses it: for an event whose ship may not be drawn.
   [[nodiscard]] std::optional<ShipClass> ShipClassOf(EntityId _shipId) const noexcept;
 
+  /// The faction of _shipId from the newest frame that holds it, or nothing if no frame does.
+  [[nodiscard]] std::optional<Faction> FactionOf(EntityId _shipId) const noexcept;
+
   [[nodiscard]] double ServerTickEstimate() const noexcept
   {
     return m_serverTickEstimate;

@@ -79,15 +79,20 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="Camera.h" />
+    <ClInclude Include="FactionColors.h" />
     <ClInclude Include="FlightClient.h" />
     <ClInclude Include="FlightInput.h" />
     <ClInclude Include="FlightScene.h" />
     <ClInclude Include="FootprintSlice.h" />
+    <ClInclude Include="Hud.h" />
     <ClInclude Include="LaserArt.h" />
+    <ClInclude Include="Minimap.h" />
     <ClInclude Include="PredictedShot.h" />
     <ClInclude Include="ShipEffects.h" />
     <ClInclude Include="ShipEngineAnimation.h" />
     <ClInclude Include="ShipPrediction.h" />
+    <ClInclude Include="SimulatedPilot.h" />
+    <ClInclude Include="SimulatedSession.h" />
     <ClInclude Include="SnapshotTimeline.h" />
     <ClInclude Include="Starfield.h" />
     <ClInclude Include="ViewZoom.h" />
@@ -95,15 +100,20 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Camera.cpp" />
+    <ClCompile Include="FactionColors.cpp" />
     <ClCompile Include="FlightClient.cpp" />
     <ClCompile Include="FlightInput.cpp" />
     <ClCompile Include="FlightScene.cpp" />
     <ClCompile Include="FootprintSlice.cpp" />
+    <ClCompile Include="Hud.cpp" />
     <ClCompile Include="LaserArt.cpp" />
+    <ClCompile Include="Minimap.cpp" />
     <ClCompile Include="PredictedShot.cpp" />
     <ClCompile Include="ShipEffects.cpp" />
     <ClCompile Include="ShipEngineAnimation.cpp" />
     <ClCompile Include="ShipPrediction.cpp" />
+    <ClCompile Include="SimulatedPilot.cpp" />
+    <ClCompile Include="SimulatedSession.cpp" />
     <ClCompile Include="SnapshotTimeline.cpp" />
     <ClCompile Include="Starfield.cpp" />
     <ClCompile Include="ViewZoom.cpp" />
