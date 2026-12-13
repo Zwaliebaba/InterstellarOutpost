@@ -44,6 +44,7 @@ constexpr Neuron::WorldRect NO_BOUNDS_WORLD{std::numeric_limits<float>::max(), s
 void LaserShots::Step(const ShotScene& _scene)
 {
   m_ended.clear();
+  m_endedShooters.clear();
   m_ownBounds.Forget();
   std::size_t kept = 0;
   for (std::size_t index = 0; index < m_shots.size(); ++index)
@@ -63,6 +64,7 @@ void LaserShots::Step(const ShotScene& _scene)
     if (--m_ticksLeft[index] <= 0)
     {
       m_ended.push_back({0, shot.id, shot.positionWorld, ShotEndReason::Expired, 0});
+      m_endedShooters.push_back(shot.shooter.playerId);
       continue;
     }
     m_shots[kept] = shot;
@@ -144,6 +146,7 @@ bool LaserShots::Travel(ShotState& _shot, Neuron::WorldVector _toWorld, const Sh
     const Neuron::WorldVector contactWorld = _shot.positionWorld + (_toWorld - _shot.positionWorld) * *entry;
     const ShotEndReason reason = targetId != 0 ? ShotEndReason::Hull : (struckRock ? ShotEndReason::Rock : ShotEndReason::Station);
     m_ended.push_back({0, _shot.id, contactWorld - Neuron::DirectionVector(_shot.heading) * LASER_HIT_STANDOFF_TILES, reason, targetId});
+    m_endedShooters.push_back(_shot.shooter.playerId);
     return false;
   }
   _shot.positionWorld = _toWorld;

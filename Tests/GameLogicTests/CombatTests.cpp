@@ -84,6 +84,30 @@ public:
     Assert::IsTrue(Game::CanDamage(player, otherPlayer, Game::ZoneKind::PvP));
   }
 
+  TEST_METHOD(ANewcomerNeitherHurtsNorIsHurtByAnotherPlayer)
+  {
+    const Game::Combatant veteran{Game::PLAYER_FACTION, Player(1)};
+    const Game::Combatant otherFaction{Game::ENEMY_FACTION, Player(3)};
+    const Game::Combatant drone{Game::ENEMY_FACTION, Game::NO_PLAYER};
+    Game::Combatant newcomer{Game::PLAYER_FACTION, Player(2)};
+    newcomer.newcomer = true;
+    Game::Combatant otherNewcomer{Game::PLAYER_FACTION, Player(4)};
+    otherNewcomer.newcomer = true;
+    for (const Game::ZoneKind zone : {Game::ZoneKind::PvE, Game::ZoneKind::PvP})
+    {
+      // Another player, whoever is the newcomer and whatever their side.
+      Assert::IsFalse(Game::CanDamage(veteran, newcomer, zone));
+      Assert::IsFalse(Game::CanDamage(newcomer, veteran, zone));
+      Assert::IsFalse(Game::CanDamage(otherFaction, newcomer, zone));
+      Assert::IsFalse(Game::CanDamage(newcomer, otherFaction, zone));
+      Assert::IsFalse(Game::CanDamage(newcomer, otherNewcomer, zone));
+      // The drones are what the tutorial is about: they fight a newcomer as they fight anyone.
+      Assert::IsTrue(Game::CanDamage(drone, newcomer, zone));
+      Assert::IsTrue(Game::CanDamage(newcomer, drone, zone));
+    }
+    Assert::IsTrue(Game::CanDamage(veteran, otherFaction, Game::ZoneKind::PvP)); // without a newcomer, PvP as ever
+  }
+
   TEST_METHOD(TheShieldTakesBlowsBeforeTheHull)
   {
     Game::Durability durability(Game::FRIGATE_HULL, Game::FRIGATE_SHIELD);

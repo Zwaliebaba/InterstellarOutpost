@@ -109,6 +109,8 @@ The **skip offer** follows, the only clickable thing in the comms panel (§5):
 
 > If you've done this before, I can skip the introductions. **[Skip]  [Go on]**
 
+Setting a speed before answering counts as *Go on* (ADR-035), so a player who flies off at once is never held in front of the question.
+
 **1.2 Fly to the Starbase.** Trigger: the Frigate within 3 tiles of the Starbase's deck.
 Hint: *W raises your speed and S lowers it. A and D turn.*
 
@@ -129,7 +131,7 @@ Hint: *Hold S to slow to a stop. There is no reverse.*
 > They stopped answering to me on the night everyone left. They answer to something else now.
 > The ring on your map is as far as my protection reaches. Nothing fires inside it, not them and not you.
 
-**2.2 Destroy a sentry.** Trigger: a drone is destroyed, and the player's ship dealt damage to it in its last `STORY_KILL_CREDIT_TICKS` (proposed 300, five seconds). Another commander finishing it off still counts.
+**2.2 Destroy a sentry.** Trigger: a drone is destroyed, and the player's laser struck it in its last `STORY_KILL_CREDIT_TICKS` (300, five seconds; a strike on the shield counts). Another commander finishing it off still counts. A ram does not count: the goal teaches the laser.
 Hint, once a drone is sensed: *Space fires the laser along your heading.*
 
 > Red hull, closing. That one is ours. Was.
@@ -150,7 +152,7 @@ When the trigger fires:
 
 *Teaches: selecting with the mouse, ordering, the stockpile, protecting ships you don't fly.*
 
-**3.1 Select a Miner.** Trigger: either Miner selected. Hint: *Left-click a Miner, or its row in the Miners panel.*
+**3.1 Select a Miner.** Trigger: either Miner selected. Hint: *Left-click a Miner, or its row in the Miners panel.* A selection is the client's alone, so the server has no step for it: the client shows 3.1 inside 3.2 until a Miner is selected (ADR-035).
 
 > The hangar still has two mining ships. They've been waiting for an order for thirty-one years.
 > They're very patient. I'd like them to be less patient.
@@ -215,7 +217,7 @@ In the order it can be built. Each piece that is an engineering decision gets it
 
 1. **Art** (§3): the dark Starbase and its light-up, the ruins' dark states and the cold wrecks. It doesn't depend on any code.
 2. **The scene**: the field as a claim template placed at an offset, so a second claim can be stamped beside the first; the ruins drawn dark, the two wreck swaps in the placement table, `STORY_ARRIVAL_WORLD` on first arrival, and the Starbase's lit state per player.
-3. **Story state on the server**: the step, the triggers in §4, skip, and persistence in the universe store.
+3. **Story state on the server**: the step, the triggers in §4, skip, and persistence in the universe store. *Built* ([ADR-035](ADR/ADR-035-story-state-on-the-server.md)), with newcomer protection and the step on the wire; the Starbase lighting up waits on the server's station state.
 4. **The objectives and comms panels** in the HUD, with the skip choice as their one clickable control.
 5. **The text**: the lines of §4, kept in one table the client reads, so the owner can edit them without touching code.
 

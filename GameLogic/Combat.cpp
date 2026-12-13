@@ -11,6 +11,11 @@ bool CanDamage(const Combatant& _attacker, const Combatant& _target, ZoneKind _z
   {
     return false;
   }
+  if ((_attacker.newcomer || _target.newcomer) && _attacker.playerId != NO_PLAYER && _target.playerId != NO_PLAYER &&
+      _attacker.playerId != _target.playerId)
+  {
+    return false;
+  }
   if (_zone == ZoneKind::PvP && (_attacker.playerId != NO_PLAYER || _target.playerId != NO_PLAYER))
   {
     return _attacker.playerId != _target.playerId;

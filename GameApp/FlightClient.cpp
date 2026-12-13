@@ -30,6 +30,11 @@ bool FlightClient::SendOrder(const OrderRequest& _request)
   return m_transport->Send(Encode(_request));
 }
 
+bool FlightClient::SendStoryRequest(const StoryRequest& _request)
+{
+  return m_transport->Send(Encode(_request));
+}
+
 bool FlightClient::Receive(SectorSnapshot& _outSnapshot)
 {
   std::vector<std::byte> message;
@@ -40,6 +45,13 @@ bool FlightClient::Receive(SectorSnapshot& _outSnapshot)
     if (KindOf(message) == MessageKind::Stockpile && Decode(message, stockpile))
     {
       m_stockpileOre = stockpile.ore;
+      continue;
+    }
+    // So does the story's step.
+    StoryStatus story;
+    if (KindOf(message) == MessageKind::StoryStatus && Decode(message, story))
+    {
+      m_story = story.step;
       continue;
     }
     // Anything else, a command included, is never something a server sends.

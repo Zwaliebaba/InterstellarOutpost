@@ -22,6 +22,9 @@
     <Filter Include="Mining">
       <UniqueIdentifier>{dcbba153-8dc6-5a36-814f-9a6cb8c52824}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Story">
+      <UniqueIdentifier>{66c6dde7-2cae-448c-ae0a-f3b3e33c122e}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BeltSimulation.h">
@@ -72,6 +75,9 @@
     <ClInclude Include="pch.h">
       <Filter>Build</Filter>
     </ClInclude>
+    <ClInclude Include="StoryProgress.h">
+      <Filter>Story</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="BeltSimulation.cpp">
@@ -118,6 +124,9 @@
     </ClCompile>
     <ClCompile Include="pch.cpp">
       <Filter>Build</Filter>
+    </ClCompile>
+    <ClCompile Include="StoryProgress.cpp">
+      <Filter>Story</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

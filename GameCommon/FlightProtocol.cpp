@@ -53,6 +53,8 @@ constexpr std::uint8_t HIT_KIND_COUNT = 3;
 constexpr std::uint8_t MAX_PERCENT = 100;
 constexpr std::uint8_t ROCK_SIZE_COUNT = 3;
 constexpr std::uint8_t ORDER_KIND_COUNT = 2;
+constexpr std::uint8_t STORY_STEP_COUNT = 9;
+constexpr std::uint8_t STORY_CHOICE_COUNT = 2;
 
 constexpr std::size_t SHIP_COMMAND_BYTES = 12;   // kind, sequence, throttle, turn, fire, view tick
 constexpr std::size_t SNAPSHOT_FIXED_BYTES = 64; // the header and the six counts, rounded up: only for reserving
@@ -444,6 +446,22 @@ std::vector<std::byte> Encode(const OrderRequest& _request)
   return writer.TakeBytes();
 }
 
+std::vector<std::byte> Encode(const StoryStatus& _status)
+{
+  Neuron::ByteWriter writer;
+  writer.WriteUint8(static_cast<std::uint8_t>(MessageKind::StoryStatus));
+  writer.WriteUint8(static_cast<std::uint8_t>(_status.step));
+  return writer.TakeBytes();
+}
+
+std::vector<std::byte> Encode(const StoryRequest& _request)
+{
+  Neuron::ByteWriter writer;
+  writer.WriteUint8(static_cast<std::uint8_t>(MessageKind::StoryRequest));
+  writer.WriteUint8(static_cast<std::uint8_t>(_request.choice));
+  return writer.TakeBytes();
+}
+
 std::optional<MessageKind> KindOf(std::span<const std::byte> _message) noexcept
 {
   if (_message.empty())
@@ -451,7 +469,7 @@ std::optional<MessageKind> KindOf(std::span<const std::byte> _message) noexcept
     return std::nullopt;
   }
   const auto kind = static_cast<std::uint8_t>(_message.front());
-  if (kind < static_cast<std::uint8_t>(MessageKind::ShipCommand) || kind > static_cast<std::uint8_t>(MessageKind::OrderRequest))
+  if (kind < static_cast<std::uint8_t>(MessageKind::ShipCommand) || kind > static_cast<std::uint8_t>(MessageKind::StoryRequest))
   {
     return std::nullopt;
   }
@@ -531,6 +549,30 @@ bool Decode(std::span<const std::byte> _message, OrderRequest& _outRequest) noex
   if (!ReadKind(reader, MessageKind::OrderRequest) || !reader.ReadUint32(request.shipId) ||
       !ReadEnum(reader, ORDER_KIND_COUNT, request.order.kind) || !reader.ReadUint32(request.order.rockId) || !reader.IsComplete() ||
       (request.order.kind == OrderKind::Dock && request.order.rockId != 0))
+  {
+    return false;
+  }
+  _outRequest = request;
+  return true;
+}
+
+bool Decode(std::span<const std::byte> _message, StoryStatus& _outStatus) noexcept
+{
+  Neuron::ByteReader reader(_message);
+  StoryStatus status;
+  if (!ReadKind(reader, MessageKind::StoryStatus) || !ReadEnum(reader, STORY_STEP_COUNT, status.step) || !reader.IsComplete())
+  {
+    return false;
+  }
+  _outStatus = status;
+  return true;
+}
+
+bool Decode(std::span<const std::byte> _message, StoryRequest& _outRequest) noexcept
+{
+  Neuron::ByteReader reader(_message);
+  StoryRequest request;
+  if (!ReadKind(reader, MessageKind::StoryRequest) || !ReadEnum(reader, STORY_CHOICE_COUNT, request.choice) || !reader.IsComplete())
   {
     return false;
   }

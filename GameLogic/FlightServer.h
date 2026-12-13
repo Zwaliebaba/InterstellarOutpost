@@ -19,6 +19,7 @@
 #include "SensorRange.h"
 #include "ShipFlight.h"
 #include "StationField.h"
+#include "StoryProgress.h"
 #include "Transport.h"
 #include "UniverseRecord.h"
 
@@ -71,8 +72,10 @@ public:
   /// - An id the server knows takes up the state it left: its own faction and arrival point, its ship where it was (arriving
   ///   by FTL jump there), or its countdown to come back if it was destroyed. _arrivalWorld and _faction are not used.
   /// Ships of one faction share their sensors; in PvP every pilot is a target to every other.
+  /// A new player starts the tutorial story when _tutorial is set, and is on Done without it; a player the server knows takes up
+  /// their own story, whatever _tutorial says (ADR-035).
   Neuron::ConnectionId Connect(std::unique_ptr<Neuron::Transport> _transport, Neuron::WorldVector _arrivalWorld = SHIP_START_WORLD,
-                               Faction _faction = PLAYER_FACTION);
+                               Faction _faction = PLAYER_FACTION, bool _tutorial = false);
 
   /// A new drone: an enemy Destroyer at the first point of _patrolWorld, which it patrols round and round. It attacks the
   /// nearest player within DRONE_AGGRO_TILES and returns to its patrol when that player is DRONE_LEASH_TILES from the route.
@@ -132,6 +135,9 @@ public:
   /// The ore in _playerId's stockpile; 0 for a player the server has never seen.
   [[nodiscard]] std::uint32_t StockpileOre(const PlayerId& _playerId) const;
 
+  /// The goal of the tutorial story _playerId is on; Done for a player the server has never seen.
+  [[nodiscard]] StoryStep StoryStepOf(const PlayerId& _playerId) const;
+
   /// What a checkpoint keeps, between ticks: the tick, every player who has said Hello (connected or not, ordered by id) with
   /// their Frigate, their stockpile and their Miners, every drone in the order it was added, and the belt. Shots in flight,
   /// sensor state and entity ids are not kept.
@@ -147,6 +153,13 @@ public:
   void Restore(const UniverseRecord& _universe);
 
 private:
+  /// A player's laser struck a ship nobody controls, on this tick: what credits them with destroying it (ADR-035).
+  struct Strike
+  {
+    PlayerId playerId;
+    std::uint32_t tick = 0;
+  };
+
   struct Ship
   {
     EntityId id = 0;
@@ -154,8 +167,9 @@ private:
     ShipClass shipClass = ShipClass::Frigate;
     ShipFlight flight;
     Durability durability;
-    int laserCooldownTicks = 0; // until the gun can fire again
-    int laserIntervalTicks = 0; // between shots with the trigger held
+    int laserCooldownTicks = 0;  // until the gun can fire again
+    int laserIntervalTicks = 0;  // between shots with the trigger held
+    std::vector<Strike> strikes; // a drone's only: the last strike of each player who struck it
   };
 
   /// Everything that happened in the sector in one tick, before it is sorted out by who senses it.
@@ -198,6 +212,7 @@ private:
     Neuron::ConnectionId connection;
     Neuron::WorldVector arrivalWorld;
     Faction faction = PLAYER_FACTION;
+    bool tutorial = false;
   };
 
   struct Pilot
@@ -218,6 +233,8 @@ private:
     std::array<Miner, MINERS_PER_PLAYER> miners;
     std::uint32_t stockpileOre = 0;
     bool stockpileSent = false; // the stockpile as it is now went to the player; cleared by every delivery
+    StoryProgress story;
+    bool storySent = false; // the story's step as it is now went to the player; cleared by every change
   };
 
   void ReadCommands();
@@ -226,6 +243,12 @@ private:
   [[nodiscard]] bool Admit(const PendingConnection& _waiting, const Hello& _hello);
   void RemoveDeparted();
   void ReturnShips();
+  /// What _pilot's ships stand as: their side, their player, and whether their player is still a newcomer.
+  [[nodiscard]] static Combatant CombatantOf(const Pilot& _pilot) noexcept;
+  /// Brings the newcomer flag on _pilot's ships in the sector up to their story.
+  void MarkNewcomer(const Pilot& _pilot) noexcept;
+  /// Notes what each player's Frigate has done for their story this tick and moves them on through every goal now met.
+  void UpdateStory();
   EntityId ArriveFrigate(Pilot& _pilot);
   EntityId ArriveDrone(Drone& _drone);
   /// _pilot's Frigate comes back as _kept says it was, a new entity, arriving by FTL jump where it is.
@@ -258,7 +281,8 @@ private:
   /// Keeps where every ship stands at the end of this tick, for the shots rewound to it.
   void RecordPoses();
   /// Applies the damage of every shot in _ended that struck a ship, and says whether its shield or hull took it.
-  void StrikeShips(std::span<ShotEnded> _ended);
+  /// _shooters are the players who fired _ended, index for index (LaserShots::EndedShooters).
+  void StrikeShips(std::span<ShotEnded> _ended, std::span<const PlayerId> _shooters);
   /// Applies _command to _ship for this tick: flight, then the gun, against _targets, rewound _rewindTicks (RewindTicks). A
   /// shot fired is added to the tick's events, and so is one that strikes something at once, inside the muzzle.
   void Fly(Ship& _ship, const ShipCommand& _command, std::span<const ShotTarget> _targets, int _rewindTicks = 0);
@@ -292,6 +316,7 @@ private:
   PoseHistory m_poses;       // every ship's pose at the end of the last ticks, for the shots rewound to what their shooter saw
   SectorEvents m_events;     // this tick's, and any from between ticks (a player joining)
   SafeZones m_safeZones;
+  Neuron::WorldRect m_starbaseWorld; // the Starbase's footprint, which the story's first goals are measured from
   BeltSimulation m_belt;
   std::vector<FactionCoverage> m_coverage; // valid while !m_coverageStale
   bool m_coverageStale = true;

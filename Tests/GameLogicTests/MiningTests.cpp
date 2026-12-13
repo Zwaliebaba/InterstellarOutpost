@@ -54,21 +54,27 @@ struct MiningPilot
   std::vector<Game::SectorSnapshot> snapshots;
 
   MiningPilot(Game::FlightServer& _server, Game::PlayerId _playerId, Neuron::WorldVector _arrivalWorld = Game::SHIP_START_WORLD,
-              Game::Faction _faction = Game::PLAYER_FACTION)
+              Game::Faction _faction = Game::PLAYER_FACTION, bool _tutorial = false)
     : playerId(_playerId)
   {
     Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();
-    _server.Connect(std::move(pair.server), _arrivalWorld, _faction);
+    _server.Connect(std::move(pair.server), _arrivalWorld, _faction, _tutorial);
     transport = std::move(pair.client);
     Assert::IsTrue(transport->Send(Game::Encode(Game::Hello{Game::FLIGHT_PROTOCOL_VERSION, playerId})));
   }
 
-  /// Reads everything that has arrived; a snapshot or a stockpile, nothing else, and every one well formed.
+  /// Reads everything that has arrived; a snapshot, a stockpile or the story, nothing else, and every one well formed.
   void Drain()
   {
     std::vector<std::byte> message;
     while (transport->Receive(message))
     {
+      if (Game::KindOf(message) == Game::MessageKind::StoryStatus)
+      {
+        Game::StoryStatus story;
+        Assert::IsTrue(Game::Decode(message, story));
+        continue;
+      }
       if (Game::KindOf(message) == Game::MessageKind::Stockpile)
       {
         Game::Stockpile stockpile;
@@ -313,6 +319,24 @@ public:
     Assert::IsTrue(idle.phase == Game::MinerPhase::Docked);
     Assert::AreEqual(Game::MinerDockWorld(1).x, idle.ship.flight.positionWorld.x);
     Assert::AreEqual(Game::MinerDockWorld(1).y, idle.ship.flight.positionWorld.y);
+  }
+
+  TEST_METHOD(TheFirstDeliveryIsNotedForTheStoryOfANewcomer)
+  {
+    // The delivery ends a newcomer's protection even ahead of Done (ADR-035), so the server has to note it, whatever the goal.
+    Game::FlightServer server(1);
+    server.Belt().Restore(BeltOf({RockAt(1, Game::ROCK_ORE_LARGE, 0, ROCK_WORLD)}));
+    MiningPilot pilot(server, MiningPlayerId(7), Game::SHIP_START_WORLD, Game::PLAYER_FACTION, true);
+    server.Tick();
+    pilot.Drain();
+    Assert::IsTrue(server.OrderMiner(pilot.playerId, server.MinerShips(pilot.playerId)[0], Game::MineOrder{1}));
+    TickUntil(server, pilot, LEG_TICKS, [&] { return InPhase(server, pilot, 0, Game::MinerPhase::Hauling); });
+    Assert::IsFalse(server.Capture().players[0].story.deliveredOre);
+    TickUntil(server, pilot, LEG_TICKS, [&] { return InPhase(server, pilot, 0, Game::MinerPhase::Docked); });
+    const Game::StoryRecord story = server.Capture().players[0].story;
+    Assert::IsTrue(story.deliveredOre);
+    Assert::IsTrue(story.minerSent[0]);
+    Assert::IsTrue(story.step == Game::StoryStep::Contact); // the goal is where it was: nothing else moved it on
   }
 
   TEST_METHOD(ARockGoneMidCutSendsTheMinerHomeWithWhatItCutAndThenToTheNextRock)
