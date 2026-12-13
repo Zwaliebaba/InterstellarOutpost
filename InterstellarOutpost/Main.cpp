@@ -433,7 +433,7 @@ int Run(HINSTANCE _instance)
       serverEnd->SetDelay(DEBUG_DELAYS_MS[delayIndex], DEBUG_DELAYS_MS[delayIndex] / DEBUG_JITTER_DIVISOR);
       serverEnds.push_back(serverEnd);
       // Every player who joins is a person at a client, so a new one starts the tutorial story (ADR-035).
-      server.Connect(std::make_unique<SharedEnd>(std::move(serverEnd)), SHIP_START_WORLD, PLAYER_FACTION, true);
+      server.Connect(std::make_unique<SharedEnd>(std::move(serverEnd)), Game::SHIP_START_WORLD, Game::PLAYER_FACTION, true);
     }
     std::erase_if(serverEnds, [](const std::weak_ptr<Neuron::DelayedTransport>& _serverEnd) { return _serverEnd.expired(); });
 
