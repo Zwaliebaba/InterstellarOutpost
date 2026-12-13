@@ -62,15 +62,15 @@ Both panels use DirectWrite text over the pixel-art panels ([ADR-021](ADR/ADR-02
 
 **The claim is a template.** Today's field is the first claim, and its layout is the template every claim is stamped from (§0, 10): the Starbase, the ruins, the belt and the sentry routes. Coordinates in this file are today's field's; in the template they are relative to the claim's corner. The stamped claims are identical to begin with. Varying them (a different set of ruins, a different belt) is a later choice, not needed for the tutorial.
 
-**The ruins.** The thirteen stations of `STATION_PLACEMENTS` other than the Starbase keep their places and footprints, so blocking, draw order and drone routes are unchanged. They are this claim's ruins, not the sector's: another player can fly in and see them, but they are no landmark everyone starts at. Each is drawn in a **dark state**: window strips, running lights and beacons off, glow layers (the PowerStation's dome, the Fusionreactor's dome, the MiningRig's dig site) cold, and no animation, since a dead station doesn't turn its dish. Two of them become wreck decks, to break the pattern and to give chapter 5 a place to salvage:
+**The ruins.** The thirteen stations of `STATION_PLACEMENTS` other than the Starbase keep their places and footprints, so blocking, draw order and drone routes are unchanged. They are this claim's ruins, not the sector's: another player can fly in and see them, but they are no landmark everyone starts at. Each is drawn in a **dark state**: window strips, running lights and beacons off, glow layers (the PowerStation's dome, the Fusionreactor's dome, the MiningRig's dig site) cold, and no animation, since a dead station doesn't turn its dish. Two of them are wrecks, to break the pattern and to give chapter 5 a place to salvage. **Each is its own building's Destroyed state, cold** (the owner, 2026-12-13, [`StationStates.md`](StationStates.md) §0, 5), so it stays recognisable as what it was:
 
 | Now | In the ruin | Why |
 |---|---|---|
-| `Orbital-Spacestation` (12, 22), 2×2 | `Structure-Wreck-2x2` | The colony's traffic control, the first thing the drones turned on |
-| `Orbital-Depot` (22, 34), 2×2 | `Structure-Wreck-2x2` | A second wreck, on the far side of the field |
+| `Orbital-Spacestation` (12, 22), 2×2 | Its Destroyed state | The colony's traffic control, the first thing the drones turned on |
+| `Orbital-Depot` (22, 34), 2×2 | Its Destroyed state | A second wreck, on the far side of the field |
 | The other eleven | Dark state of their own sprite | The landmarks stay recognisable, and the PowerStation is visible from the claim |
 
-The wreck art has **embers and smoke**, which fits a wreck from today's fight but not one thirty-one years cold. The ruins need **cold wrecks**: the same decks without embers, smoke or glow. They are a variant of the existing `Tools/ArtGen` recipe.
+A fresh wreck smoulders, which fits a wreck from today's fight but not one thirty-one years cold. Under [`StationStates.md`](StationStates.md) the Destroyed art is cold and the embers and smoke are an overlay that ends after `WRECK_SMOULDER_SECONDS`, so the ruins are simply wrecks whose smoulder ended long ago.
 
 **The claim.** The player's Starbase is the one station that isn't a ruin. It is **dark** until the first ore is delivered: hangar doors closed and unlit, windows dark, one beacon mast blinking slowly (the Steward is awake, barely). On the first delivery it **lights up** over about two seconds: the beacons first, then the window strips deck by deck, then the hangar glow. After that it is the lit Starbase of today. The lit state is per player and persists ([`MVP-Mining.md`](MVP-Mining.md) §0, 10).
 
@@ -80,7 +80,7 @@ The wreck art has **embers and smoke**, which fits a wreck from today's fight bu
 
 1. `Orbital-Starbase`: a **dark state** and a **light-up** sequence.
 2. A **dark state** for each of the eleven ruins that stay. A layer or a tag, not a second file per station; the bake convention is the ADR's to decide.
-3. **Cold** `Structure-Wreck-2x2`.
+3. The **Destroyed** states of the Spacestation and the Depot ([`StationStates.md`](StationStates.md)), shown cold.
 
 ---
 

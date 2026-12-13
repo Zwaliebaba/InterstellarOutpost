@@ -1,6 +1,6 @@
 # Station states
 
-**Status: drafted 2026-12-13 from the owner's request (§0). Nothing here is built.** It designs how every building looks when it is switched off, working, damaged in five stages and destroyed: the art, the sprite format, how `Tools/ArtGen` makes it, and what the game needs in order to show it. It replaces the damage half of `Design.md`'s *Station states* (two shared overlays and a generic wreck deck) once the owner accepts it. The scaffold for a station under construction is unchanged.
+**Status: drafted 2026-12-13 from the owner's request, and the open questions answered the same day (§0). Nothing here is built.** It designs how every building looks when it is switched off, working, damaged in five stages and destroyed: the art, the sprite format, how `Tools/ArtGen` makes it, and what the game needs in order to show it. It replaces the damage half of `Design.md`'s *Station states* (two shared overlays and a generic wreck deck) once the owner accepts it. The scaffold for a station under construction is unchanged.
 
 The markers are those of [`Story.md`](Story.md): **settled** parts carry the owner's date. **Proposed** parts are Claude's design, and the owner can change any of them.
 
@@ -12,6 +12,14 @@ A **building** here is every sprite in `Art/Orbitals` and `Art/Structures` excep
 
 1. **Every building gets eight states:** **Dark** (switched off), **On** (working, as drawn today), **Damaged 1 to 5**, and **Destroyed**.
 2. The reason is the tutorial ([`Story.md`](Story.md) §3): the claim's ruins start dark, and the Starbase starts dark and lights up.
+3. **All 18 hand-drawn buildings become 3D models**, as the PowerStation and the Starbase did, so every state is generated (§4). The owner's drawings live on in git history.
+4. **Dark and damaged together is not drawn yet.** The five `Damaged<n>_Dark` tags wait until station damage itself is built (§8).
+5. **The story's two wrecks**, the Spacestation and the Depot, are **their own Destroyed state**, cold, not the generic `Structure-Wreck-2x2`.
+6. **A destroyed floating station leaves a hulk**, like every other building. This changes `Design.md`, where a floating station left nothing.
+7. **The thresholds of §2 stand**: integrity in fifths, and a fresh wreck smoulders for 60 seconds (`WRECK_SMOULDER_SECONDS`).
+8. **1 × 1 buildings get a smaller damage overlay**, a small version of `Effect-StationDamage`, made when they get their states.
+9. **Stations are damaged by players and by aliens**: other commanders outside the safe zone, and the alien faction once it appears. **Not by the drones.** How much damage, and from which weapons, is designed when station damage is built (§5).
+10. **Repair is decided later**, with chapter 4 of the story, which waits on what ore is spent on.
 
 ---
 
@@ -41,12 +49,12 @@ The eight states are the combinations the game needs today: **On** and **Dark** 
 
 - **Damage in five stages, not two.** The two shared overlays, **Light** and **Heavy**, stay, and the five stages are built from where and how many of them are placed, together with the building's own art.
 - **A wreck of its own for every building.** The generic `Structure-Wreck-<a>x<b>` decks become the fallback for a building whose states aren't drawn yet.
-- **Floating stations leave a hulk.** `Design.md` says a floating station leaves no wreck. The Starbase and the PowerStation now float, and a claim whose Starbase vanished without trace would read wrongly.
-- **Cold wrecks need no art of their own.** `Story.md` §3 asks for wrecks without embers or smoke. Under this design a wreck is cold art with the heat in an overlay that times out, so a ruin thirty-one years old is simply a wreck whose smoulder ended long ago. The story's two wrecks (the Spacestation and the Depot) can then be **their own Destroyed state** rather than a generic deck, which keeps them recognisable (§8, 3).
+- **Floating stations leave a hulk** (§0, 6). `Design.md` said a floating station leaves no wreck. The Starbase and the PowerStation now float, and a claim whose Starbase vanished without trace would read wrongly.
+- **Cold wrecks need no art of their own.** `Story.md` §3 asks for wrecks without embers or smoke. Under this design a wreck is cold art with the heat in an overlay that times out, so a ruin thirty-one years old is simply a wreck whose smoulder ended long ago. The story's two wrecks (the Spacestation and the Depot) are then **their own Destroyed state** rather than a generic deck, which keeps them recognisable (§0, 5).
 
 ---
 
-## 2. Thresholds and changes of state — *proposed*
+## 2. Thresholds and changes of state — *thresholds settled 2026-12-13 (§0, 7); the rest proposed*
 
 A station has an **integrity** from 0 to 100 percent, held by the server like a ship's hull. Its stage follows in fifths:
 
@@ -114,7 +122,7 @@ The MiningRig and the Solarfield are drawn by `MiningRig.lua` and `Solarfield.lu
 
 ### The owner's hand-drawn buildings (18)
 
-The other 18 have no model to cut. There are two routes, and choosing between them is **the owner's** (§8, 1).
+The other 18 have no model to cut. **The owner chose route (a)** (§0, 3): all 18 become models, built as the PowerStation and the Starbase were, from the owner's drawing as the reference. Route (b) is kept below for the record.
 
 - **(a) Convert them to models,** as the PowerStation and the Starbase were.
   - Every state then comes for free, and damage looks the same on every building.
@@ -125,7 +133,7 @@ The other 18 have no model to cut. There are two routes, and choosing between th
   - **Destroyed:** the heaviest pass, on the torn deck.
   - The owner's drawing stays the base of every state. Damage drawn in 2D can't show what lies behind a hole, so it looks flatter than on a model.
 
-**Recommended:** (a) for the field's hand-drawn buildings, because they are the ones the story shows dark and the player will see damaged first. (b) for the rest until they matter. The field's hand-drawn buildings are the PlasmaAccelerator, the Biosphere, the City, the Depot, the Defenseplatform1, the Spacestation, the Satellite and the Tradeport. The MiningRig is a 2D script.
+**The field's hand-drawn buildings come first**, because the story shows them dark: the PlasmaAccelerator, the Biosphere, the City, the Depot, the Defenseplatform1, the Spacestation, the Satellite and the Tradeport. The other ten follow: the Aerostat, the Colony, the Construction, the Refinery, the Shipyard, the Shipyard1, the Shipyard3, the Unknown, the FOB and the Mine. The MiningRig and the Solarfield stay 2D scripts.
 
 ---
 
@@ -136,7 +144,7 @@ None of this is needed for the art, and each piece is an engineering decision wi
 - **State.** A station gets `power` (on or dark) and `integrityPercent` on the server, persisted per claim in the universe store ([ADR-022](ADR/ADR-022-universe-store.md)). The Starbase's lit state is already planned there (`Story.md` §3).
 - **The wire.** One byte per station in the sector snapshot: the stage (0 intact, 1 to 5, 6 destroyed) and a power bit. That raises the protocol version.
 - **Drawing.** `FlightScene` plays the state's tag instead of the whole sheet, places the overlays at the `Breach_<n>` slices, and plays the change-of-state effects of §2. Picking already reads the frame being drawn, so the Starbase stays clickable in every state.
-- **What damages a station** is not designed. Today the laser stops on a station and does no damage ([ADR-007](ADR/ADR-007-server-laser.md)). Until something does, the game shows only On, Dark, `PowerUp` and, for the story's ruins, Destroyed.
+- **What damages a station:** players and aliens, not drones (§0, 9). Today the laser stops on a station and does no damage ([ADR-007](ADR/ADR-007-server-laser.md)). Until station damage is built, the game shows only On, Dark, `PowerUp` and, for the story's ruins, Destroyed.
 
 ---
 
@@ -145,8 +153,8 @@ None of this is needed for the art, and each piece is an engineering decision wi
 1. **The format:** state tags and breach slices, the all-or-nothing check in `BakeSprites.py --check`, and the fallback.
 2. **The Starbase:** all eight states and `PowerUp`. The story needs its Dark state and its light-up first.
 3. **The PowerStation**, then the other six models.
-4. **The field's hand-drawn buildings**, by the route the owner chooses (§8, 1).
-5. **The other buildings.**
+4. **The field's eight hand-drawn buildings**, as models (§0, 3).
+5. **The other ten hand-drawn buildings**, as models, and the MiningRig and the Solarfield in their scripts.
 6. **The game** reads the states (`Story.md` §7, step 2), starting with the ruins drawn Dark and the Starbase's light-up.
 
 ---
@@ -161,10 +169,8 @@ None of this is needed for the art, and each piece is an engineering decision wi
 
 ## 8. Open
 
-1. **The owner's hand-drawn buildings:** convert them to models (a), or apply the 2D state pass (b), or (a) for the field's and (b) for the rest, as recommended (§4).
-2. **Dark and damaged together.** A ruin that is also damaged, or a damaged station whose power is cut, would need five more `Damaged<n>_Dark` tags per building. They can be generated mechanically, but they cost frames. Proposed: not now; add them when station damage itself is designed.
-3. **The story's two wrecks:** the Spacestation's and the Depot's own Destroyed states (proposed), or the generic `Structure-Wreck-2x2` as `Story.md` §3 has it.
-4. **Floating stations' Destroyed:** a hulk (proposed), or nothing, as `Design.md` says today.
-5. **The thresholds** of §2, and `WRECK_SMOULDER_SECONDS`.
-6. **The overlays on 1 × 1 buildings.** `Effect-StationDamage` is 48 × 64, large against a 32-pixel footprint. A smaller version for 1 × 1 buildings is proposed when they get states.
-7. **What damages stations, and what repairs them** (§5). The second is chapter 4's question in `Story.md`: whether ruins can be restored.
+The questions of the first draft were answered on 2026-12-13 (§0, 3–10). What is left:
+
+1. **Dark and damaged together** (§0, 4): the five `Damaged<n>_Dark` tags, when station damage is built.
+2. **Station damage itself**: how much each weapon does to a station, and whether stations shoot back (§0, 9).
+3. **Repair** (§0, 10): whether stages can be repaired, and whether the story's ruins can be restored, with chapter 4.
