@@ -39,6 +39,11 @@ constexpr Neuron::WorldVector CLUSTERED_CENTER_WORLD{-30.0f, 24.0f};
 constexpr float SPREAD_SIDE_TILES = 256.0f;
 constexpr Neuron::WorldVector SPREAD_CENTER_WORLD{-160.0f, 24.0f};
 
+/// Spread deals its sessions round-robin to this many player factions, as the design has eight faction colors and allies, who
+/// share their sensors, are ships of one faction. Clustered keeps every session in PLAYER_FACTION: one side, one fight, the
+/// worst case.
+constexpr int SPREAD_FACTION_COUNT = 8;
+
 /// What a frame is, for the figure of how many server ticks fit in one at the 99th percentile.
 constexpr double FRAME_MICROSECONDS = 16667.0;
 
@@ -48,6 +53,18 @@ constexpr double FRAME_MICROSECONDS = 16667.0;
   const Neuron::WorldVector centerWorld = _layout == MeasureLayout::Clustered ? CLUSTERED_CENTER_WORLD : SPREAD_CENTER_WORLD;
   const float halfTiles = sideTiles * 0.5f;
   return {centerWorld.x - halfTiles, centerWorld.y - halfTiles, centerWorld.x + halfTiles, centerWorld.y + halfTiles};
+}
+
+/// The faction of session _index: PLAYER_FACTION, then the values 2 to 8. Never ENEMY_FACTION (1): that is the drones' side, and
+/// a pilot in it would share the drones' sensors and fly as one of them.
+[[nodiscard]] Faction SessionFaction(MeasureLayout _layout, int _index) noexcept
+{
+  if (_layout == MeasureLayout::Clustered)
+  {
+    return PLAYER_FACTION;
+  }
+  const int slot = _index % SPREAD_FACTION_COUNT;
+  return slot == 0 ? PLAYER_FACTION : static_cast<Faction>(slot + 1);
 }
 
 [[nodiscard]] std::string_view LayoutName(MeasureLayout _layout) noexcept
@@ -183,7 +200,7 @@ int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std
     serverEnds.push_back(counted.get());
     const float x = areaWorld.minX + NextUnit(arrivalState) * (areaWorld.maxX - areaWorld.minX);
     const float y = areaWorld.minY + NextUnit(arrivalState) * (areaWorld.maxY - areaWorld.minY);
-    server.Connect(std::move(counted), {x, y});
+    server.Connect(std::move(counted), {x, y}, SessionFaction(_options.layout, index));
     sessions.push_back(
       std::make_unique<SimulatedSession>(std::move(pair.client), PILOT_SEED_BASE + static_cast<std::uint64_t>(index), areaWorld));
   }

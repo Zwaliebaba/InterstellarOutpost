@@ -77,13 +77,15 @@ FlightServer::FlightServer(int _snapshotIntervalTicks, ZoneKind _zone, SafeZones
   }
 }
 
-Neuron::ConnectionId FlightServer::Connect(std::unique_ptr<Neuron::Transport> _transport, Neuron::WorldVector _arrivalWorld)
+Neuron::ConnectionId FlightServer::Connect(std::unique_ptr<Neuron::Transport> _transport, Neuron::WorldVector _arrivalWorld,
+                                           Faction _faction)
 {
   const Neuron::ConnectionId connection = m_connections.Add(std::move(_transport));
   Pilot pilot;
   pilot.connection = connection;
   pilot.playerId = m_nextPlayerId++;
   pilot.arrivalWorld = _arrivalWorld;
+  pilot.faction = _faction;
   ArriveFrigate(pilot);
   m_pilots.push_back(std::move(pilot));
   return connection;
@@ -104,7 +106,7 @@ EntityId FlightServer::ArriveFrigate(Pilot& _pilot)
 {
   const EntityId shipId = m_nextEntityId++;
   m_ships.push_back({shipId,
-                     {PLAYER_FACTION, _pilot.playerId},
+                     {_pilot.faction, _pilot.playerId},
                      ShipClass::Frigate,
                      ShipFlight(_pilot.arrivalWorld, SHIP_START_FACING, ShipHalfExtentTiles(ShipClass::Frigate)),
                      FullDurability(ShipClass::Frigate),
@@ -436,7 +438,7 @@ std::vector<Neuron::WorldVector> FlightServer::ObserversWorld(const Pilot& _pilo
   std::vector<Neuron::WorldVector> observersWorld;
   for (const Ship& ship : m_ships)
   {
-    if (ship.combatant.faction == PLAYER_FACTION)
+    if (ship.combatant.faction == _pilot.faction)
     {
       observersWorld.push_back(ship.flight.PositionWorld());
     }

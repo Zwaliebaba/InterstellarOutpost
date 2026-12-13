@@ -35,9 +35,10 @@ public:
   explicit FlightServer(int _snapshotIntervalTicks = SNAPSHOT_INTERVAL_TICKS, ZoneKind _zone = ZoneKind::PvP,
                         SafeZones _safeZones = MvpSafeZones());
 
-  /// A new player: a Frigate arriving at _arrivalWorld, flown from this connection. The player comes back there after the
-  /// ship is destroyed.
-  Neuron::ConnectionId Connect(std::unique_ptr<Neuron::Transport> _transport, Neuron::WorldVector _arrivalWorld = SHIP_START_WORLD);
+  /// A new player: a Frigate of _faction arriving at _arrivalWorld, flown from this connection. The player comes back there
+  /// after the ship is destroyed. Ships of one faction share their sensors; in PvP every pilot is a target to every other.
+  Neuron::ConnectionId Connect(std::unique_ptr<Neuron::Transport> _transport, Neuron::WorldVector _arrivalWorld = SHIP_START_WORLD,
+                               Faction _faction = PLAYER_FACTION);
 
   /// A new drone: an enemy Destroyer at the first point of _patrolWorld, which it patrols round and round. It attacks the
   /// nearest player within DRONE_AGGRO_TILES and returns to its patrol when that player is DRONE_LEASH_TILES from the route.
@@ -94,6 +95,7 @@ private:
   {
     Neuron::ConnectionId connection;
     PlayerId playerId = NO_PLAYER;
+    Faction faction = PLAYER_FACTION;                    // the side of this player's ships, whose sensors this player shares
     Neuron::WorldVector arrivalWorld = SHIP_START_WORLD; // where the ship arrives, and comes back after destruction
     EntityId shipId = 0;                                 // 0 while destroyed and waiting to come back
     Neuron::WorldVector lostWorld;                       // where the ship was destroyed: the player's sensors watch from here meanwhile

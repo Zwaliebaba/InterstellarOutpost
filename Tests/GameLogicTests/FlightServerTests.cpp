@@ -28,10 +28,11 @@ struct TestPilot
   std::unique_ptr<Neuron::LoopbackTransport> transport;
   std::uint32_t lastSequence = 0;
 
-  explicit TestPilot(Game::FlightServer& _server, Neuron::WorldVector _arrivalWorld = Game::SHIP_START_WORLD)
+  explicit TestPilot(Game::FlightServer& _server, Neuron::WorldVector _arrivalWorld = Game::SHIP_START_WORLD,
+                     Game::Faction _faction = Game::PLAYER_FACTION)
   {
     Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();
-    _server.Connect(std::move(pair.server), _arrivalWorld);
+    _server.Connect(std::move(pair.server), _arrivalWorld, _faction);
     transport = std::move(pair.client);
   }
 
@@ -235,6 +236,71 @@ public:
     // Allies share their sensors, so the players' ships always see each other.
     Assert::AreEqual(std::size_t{2}, firstSnapshot.ships.size());
     Assert::AreEqual(std::size_t{2}, secondSnapshot.ships.size());
+  }
+
+  TEST_METHOD(APlayersShipTakesTheFactionItConnectedWith)
+  {
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones()); // a snapshot every tick, so each tick can be checked
+    constexpr Game::Faction OTHER_FACTION = 5;
+    const TestPilot pilot(server, Game::SHIP_START_WORLD, OTHER_FACTION);
+    const TestPilot ally(server, {Game::SHIP_START_WORLD.x + 2.0f, Game::SHIP_START_WORLD.y}, OTHER_FACTION);
+    server.Tick();
+    const Game::WorldSnapshot snapshot = pilot.Latest();
+    Assert::AreEqual(OTHER_FACTION, Sensed(snapshot, snapshot.ownShipId)->faction);
+    Assert::AreEqual(OTHER_FACTION, Sensed(snapshot, ally.Latest().ownShipId)->faction);
+  }
+
+  TEST_METHOD(OnlyShipsOfOneFactionShareTheirSensors)
+  {
+    // Two pilots far beyond each other's sensors: allies see what the other sees, other factions do not.
+    constexpr Neuron::WorldVector NEAR_WORLD{-30.0f, 24.0f};
+    constexpr Neuron::WorldVector FAR_WORLD{-30.0f, 24.0f + 3.0f * Game::SENSOR_RANGE_TILES};
+    Game::FlightServer allies(1, Game::ZoneKind::PvP, NoSafeZones());
+    const TestPilot allyOne(allies, NEAR_WORLD, 3);
+    const TestPilot allyTwo(allies, FAR_WORLD, 3);
+    allies.Tick();
+    Assert::AreEqual(std::size_t{2}, allyOne.Latest().ships.size());
+    Assert::AreEqual(std::size_t{2}, allyTwo.Latest().ships.size());
+
+    Game::FlightServer rivals(1, Game::ZoneKind::PvP, NoSafeZones());
+    const TestPilot rivalOne(rivals, NEAR_WORLD, 3);
+    const TestPilot rivalTwo(rivals, FAR_WORLD, 4);
+    rivals.Tick();
+    Assert::AreEqual(std::size_t{1}, rivalOne.Latest().ships.size());
+    Assert::AreEqual(std::size_t{1}, rivalTwo.Latest().ships.size());
+  }
+
+  TEST_METHOD(PlayersOfAnyFactionsFightInPvP)
+  {
+    // The second player's faction is not the first's, and neither is the drones'; a shot still strikes, and a drone still attacks.
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones());
+    TestPilot shooter(server, Game::SHIP_START_WORLD, 2);
+    const TestPilot target(server, {Game::SHIP_START_WORLD.x, Game::SHIP_START_WORLD.y + 8.0f}, 7);
+    server.Tick();
+    const Game::EntityId targetId = target.Latest().ownShipId;
+    shooter.Send(FIRE);
+    shooter.Send(HOLD);
+    const std::vector<Game::WorldSnapshot> snapshots =
+      TickUntil(server, shooter, 60, [targetId](const Game::WorldSnapshot& _snapshot)
+                { return !_snapshot.shotsEnded.empty() && _snapshot.shotsEnded[0].targetId == targetId; });
+    Assert::IsTrue(snapshots.back().shotsEnded[0].reason == Game::ShotEndReason::Shield);
+
+    Game::FlightServer droned(1, Game::ZoneKind::PvP, NoSafeZones());
+    const TestPilot prey(droned, Game::SHIP_START_WORLD, 6);
+    const Game::EntityId droneId = droned.AddDrone(NEAR_PATROL);
+    int droneShots = 0;
+    for (int tick = 0; tick < 5 * 60; ++tick)
+    {
+      droned.Tick();
+      for (const Game::WorldSnapshot& snapshot : prey.Drain())
+      {
+        for (const Game::ShotFired& shot : snapshot.shotsFired)
+        {
+          droneShots += shot.shooterId == droneId ? 1 : 0;
+        }
+      }
+    }
+    Assert::IsTrue(droneShots > 0);
   }
 
   TEST_METHOD(CommandsAreAppliedOneATickInOrder)

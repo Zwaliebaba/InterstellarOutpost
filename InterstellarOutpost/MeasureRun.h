@@ -14,7 +14,7 @@ namespace Game
 enum class MeasureLayout
 {
   Clustered, // a 32 x 32 tile square: one fight with everyone in it
-  Spread     // a 256 x 256 tile square: a busy sector
+  Spread     // a 256 x 256 tile square, the sessions dealt round-robin to eight factions: a busy sector
 };
 
 /// What carries the snapshots.
