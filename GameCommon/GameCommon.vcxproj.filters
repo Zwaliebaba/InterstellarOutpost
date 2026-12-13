@@ -36,6 +36,9 @@
     <ClInclude Include="FlightTuning.h">
       <Filter>Flight</Filter>
     </ClInclude>
+    <ClInclude Include="HullBox.h">
+      <Filter>Combat</Filter>
+    </ClInclude>
     <ClInclude Include="MiningTuning.h">
       <Filter>Mining</Filter>
     </ClInclude>
@@ -64,6 +67,9 @@
     </ClCompile>
     <ClCompile Include="FlightProtocol.cpp">
       <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="HullBox.cpp">
+      <Filter>Combat</Filter>
     </ClCompile>
     <ClCompile Include="PlayerId.cpp">
       <Filter>Persistence</Filter>

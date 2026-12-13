@@ -1,5 +1,6 @@
-// F9's shot diagnostics, for Debug builds (Design/MVP-Combat.md §6): the server's hitboxes outlined where the server has them
-// now, a marker where each of the player's own shots really ended, and how many ended which way. A debugging tool, not a design.
+// F9's shot diagnostics, for Debug builds (Design/MVP-Combat.md §6): the server's hitboxes outlined where it tests the player's
+// shots against them, a marker where each of the player's own shots really ended, and how many ended which way. A debugging
+// tool, not a design.
 #pragma once
 
 #include "AsteroidBelt.h"
@@ -8,6 +9,7 @@
 #include "OverlayBatch.h"
 #include "ViewLayout.h"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -28,7 +30,7 @@ inline constexpr int SHOT_END_MARKER_ART_PIXELS = 3;
 inline constexpr std::size_t SHOT_DIAGNOSTICS_MAX_RECTS = 4096;
 
 // The colours, from VGA's default 256 (mode 13h), whose first 16 are EGA's; none of them a hull step (HULL_RAMP).
-inline constexpr std::uint32_t SHIP_HITBOX_BGRA = 0xFFFFFF55u;      // #ffff55 yellow: a ship's square
+inline constexpr std::uint32_t SHIP_HITBOX_BGRA = 0xFFFFFF55u;      // #ffff55 yellow: a ship's hull box
 inline constexpr std::uint32_t ROCK_HITBOX_BGRA = 0xFFFF55FFu;      // #ff55ff magenta: a rock's circle
 inline constexpr std::uint32_t SHOT_HIT_SHIP_BGRA = 0xFF55FF55u;    // #55ff55 green: ended on a ship, Hull or Shield
 inline constexpr std::uint32_t SHOT_HIT_ROCK_BGRA = 0xFFFF7D00u;    // #ff7d00 orange: ended on a rock
@@ -59,10 +61,11 @@ struct HitCircle
   float radiusTiles = 0.0f;
 };
 
-/// What the server strikes shots against, as it stands between two of its ticks: each ship's square and each rock's circle.
+/// What the server strikes shots against: each ship's hull box, its corners in order round it, where the server would test the
+/// player's next shot against it (FlightServer::DebugShotHulls), and each rock's circle as it stands between two ticks.
 struct ServerHitboxes
 {
-  std::vector<Neuron::WorldRect> shipsWorld;
+  std::vector<std::array<Neuron::WorldVector, 4>> shipsWorld;
   std::vector<HitCircle> rocks;
 };
 
@@ -90,8 +93,16 @@ struct OutlineGrid
 /// The grid for _layout.
 [[nodiscard]] OutlineGrid OutlineGridFor(const Neuron::ViewLayout& _layout) noexcept;
 
-/// Appends the cells, as runs along a row, that outline the diamond _boundsWorld projects to: the cells whose centres are inside
-/// it and next to one that is not, within the window. _cameraTopLeftPixels as WorldToWindowPixels takes it.
+/// The corners of _boundsWorld in order round it, as AppendQuadOutline takes them.
+[[nodiscard]] std::array<Neuron::WorldVector, 4> RectCornersWorld(const Neuron::WorldRect& _boundsWorld) noexcept;
+
+/// Appends the cells, as runs along a row, that outline the quadrilateral _cornersWorld projects to, its corners in order round
+/// it and it convex, as a hull box is: the cells whose centres are inside it and next to one that is not, within the window.
+/// _cameraTopLeftPixels as WorldToWindowPixels takes it.
+void AppendQuadOutline(const Neuron::ViewLayout& _layout, Neuron::PixelPoint _cameraTopLeftPixels,
+                       const std::array<Neuron::WorldVector, 4>& _cornersWorld, std::vector<Neuron::PixelRect>& _outRunsPixels);
+
+/// Appends the runs that outline the diamond _boundsWorld projects to, in the same way.
 void AppendSquareOutline(const Neuron::ViewLayout& _layout, Neuron::PixelPoint _cameraTopLeftPixels, const Neuron::WorldRect& _boundsWorld,
                          std::vector<Neuron::PixelRect>& _outRunsPixels);
 
@@ -135,7 +146,7 @@ public:
     return m_markers;
   }
 
-  /// Lays this frame's diagnostics into _outOverlay at _layout and _cameraTopLeftPixels: the ships' squares, then the rocks'
+  /// Lays this frame's diagnostics into _outOverlay at _layout and _cameraTopLeftPixels: the ships' hull boxes, then the rocks'
   /// circles, then the markers, at most SHOT_DIAGNOSTICS_MAX_RECTS rectangles. Drops the markers older than SHOT_END_MARKER_MS
   /// at _nowMs first.
   void Build(const Neuron::ViewLayout& _layout, Neuron::PixelPoint _cameraTopLeftPixels, std::uint64_t _nowMs,

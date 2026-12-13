@@ -132,6 +132,18 @@ public:
     Assert::AreEqual(90.0, timeline.ServerTickEstimate());
   }
 
+  TEST_METHOD(ACommandsViewTickIsTheDrawTickRounded)
+  {
+    Game::SnapshotTimeline timeline;
+    Assert::AreEqual(0u, Game::ViewTickOf(timeline.DrawTick(0.5f))); // before the first snapshot: no view, no rewind
+    timeline.Add(Snapshot(30, {}));
+    Assert::AreEqual(30u - 1u - static_cast<std::uint32_t>(Game::INTERPOLATION_DELAY_TICKS), Game::ViewTickOf(timeline.DrawTick(0.4f)));
+    Assert::AreEqual(30u - static_cast<std::uint32_t>(Game::INTERPOLATION_DELAY_TICKS), Game::ViewTickOf(timeline.DrawTick(0.6f)));
+    Assert::AreEqual(0u, Game::ViewTickOf(0.4));   // before the server's first tick
+    Assert::AreEqual(0u, Game::ViewTickOf(-12.0)); // the first snapshots, drawn further back than the server has run
+    Assert::AreEqual(0u, Game::ViewTickOf(1.0e12));
+  }
+
   TEST_METHOD(AShipsClassIsKnownWhileASnapshotHoldsIt)
   {
     Game::SnapshotTimeline timeline;

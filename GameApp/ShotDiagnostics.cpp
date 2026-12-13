@@ -166,19 +166,22 @@ OutlineGrid OutlineGridFor(const Neuron::ViewLayout& _layout) noexcept
   return grid;
 }
 
-void AppendSquareOutline(const Neuron::ViewLayout& _layout, Neuron::PixelPoint _cameraTopLeftPixels, const Neuron::WorldRect& _boundsWorld,
-                         std::vector<Neuron::PixelRect>& _outRunsPixels)
+std::array<Neuron::WorldVector, 4> RectCornersWorld(const Neuron::WorldRect& _boundsWorld) noexcept
+{
+  return {Neuron::WorldVector{_boundsWorld.minX, _boundsWorld.minY}, Neuron::WorldVector{_boundsWorld.maxX, _boundsWorld.minY},
+          Neuron::WorldVector{_boundsWorld.maxX, _boundsWorld.maxY}, Neuron::WorldVector{_boundsWorld.minX, _boundsWorld.maxY}};
+}
+
+void AppendQuadOutline(const Neuron::ViewLayout& _layout, Neuron::PixelPoint _cameraTopLeftPixels,
+                       const std::array<Neuron::WorldVector, 4>& _cornersWorld, std::vector<Neuron::PixelRect>& _outRunsPixels)
 {
   const OutlineGrid grid = OutlineGridFor(_layout);
-  // The square's corners in order round it: each pair of neighbours is an edge of the diamond it projects to.
-  const std::array<Neuron::WorldVector, 4> cornersWorld = {
-    Neuron::WorldVector{_boundsWorld.minX, _boundsWorld.minY}, Neuron::WorldVector{_boundsWorld.maxX, _boundsWorld.minY},
-    Neuron::WorldVector{_boundsWorld.maxX, _boundsWorld.maxY}, Neuron::WorldVector{_boundsWorld.minX, _boundsWorld.maxY}};
+  // The corners in order round the shape: each pair of neighbours is an edge of the quadrilateral it projects to.
   std::array<Neuron::PixelVector, 4> cornersGrid{};
   GridBounds boundsGrid{1e30f, 1e30f, -1e30f, -1e30f};
-  for (std::size_t index = 0; index < cornersWorld.size(); ++index)
+  for (std::size_t index = 0; index < _cornersWorld.size(); ++index)
   {
-    cornersGrid[index] = ToGrid(grid, Neuron::WorldToWindowPixels(_layout, _cameraTopLeftPixels, cornersWorld[index]));
+    cornersGrid[index] = ToGrid(grid, Neuron::WorldToWindowPixels(_layout, _cameraTopLeftPixels, _cornersWorld[index]));
     boundsGrid = {std::min(boundsGrid.minX, cornersGrid[index].x), std::min(boundsGrid.minY, cornersGrid[index].y),
                   std::max(boundsGrid.maxX, cornersGrid[index].x), std::max(boundsGrid.maxY, cornersGrid[index].y)};
   }
@@ -199,6 +202,12 @@ void AppendSquareOutline(const Neuron::ViewLayout& _layout, Neuron::PixelPoint _
     return span;
   };
   AppendOutline(grid, boundsGrid, spanAt, _outRunsPixels);
+}
+
+void AppendSquareOutline(const Neuron::ViewLayout& _layout, Neuron::PixelPoint _cameraTopLeftPixels, const Neuron::WorldRect& _boundsWorld,
+                         std::vector<Neuron::PixelRect>& _outRunsPixels)
+{
+  AppendQuadOutline(_layout, _cameraTopLeftPixels, RectCornersWorld(_boundsWorld), _outRunsPixels);
 }
 
 void AppendCircleOutline(const Neuron::ViewLayout& _layout, Neuron::PixelPoint _cameraTopLeftPixels, const HitCircle& _circle,
@@ -332,9 +341,9 @@ void ShotDiagnostics::Build(const Neuron::ViewLayout& _layout, Neuron::PixelPoin
     }
     runsPixels.clear();
   };
-  for (const Neuron::WorldRect& shipWorld : m_hitboxes.shipsWorld)
+  for (const std::array<Neuron::WorldVector, 4>& shipWorld : m_hitboxes.shipsWorld)
   {
-    AppendSquareOutline(_layout, _cameraTopLeftPixels, shipWorld, runsPixels);
+    AppendQuadOutline(_layout, _cameraTopLeftPixels, shipWorld, runsPixels);
   }
   layRuns(SHIP_HITBOX_BGRA);
   for (const HitCircle& rock : m_hitboxes.rocks)

@@ -440,6 +440,7 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
 
   // Everything but the own ship and its shots, on the delayed clock.
   const double drawTick = m_timeline.DrawTick(fraction);
+  m_viewTick = ViewTickOf(drawTick);
   ReleaseEvents(drawTick);
   SyncOtherShips(drawTick);
 

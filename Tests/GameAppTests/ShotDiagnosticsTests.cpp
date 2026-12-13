@@ -4,6 +4,7 @@
 #include "FactionColors.h"
 #include "FlightProtocol.h"
 #include "FlightTuning.h"
+#include "HullBox.h"
 #include "MiningTuning.h"
 #include "OverlayBatch.h"
 #include "ShotDiagnostics.h"
@@ -195,6 +196,52 @@ public:
     }
   }
 
+  TEST_METHOD(AHullBoxIsOutlinedAlongTheEdgeOfTheQuadItProjectsTo)
+  {
+    // A Destroyer's hull box at facings along a world axis, between the axes, and in between the compass winds.
+    for (const Neuron::Direction facing : {Neuron::Direction::D1, Neuron::Direction::D9, Neuron::Direction::D3, Neuron::Direction::D44})
+    {
+      const Game::HullPose pose{{20.37f, 30.21f}, facing};
+      const Game::HullBox box = Game::DESTROYER_HULL_BOX;
+      const Neuron::WorldVector along = Neuron::DirectionVector(facing);
+      const auto inside = [&pose, &box, along](Neuron::WorldVector _world)
+      {
+        const Neuron::WorldVector offset = _world - pose.positionWorld;
+        const float alongTiles = offset.x * along.x + offset.y * along.y;
+        const float acrossTiles = offset.y * along.x - offset.x * along.y;
+        return alongTiles >= -box.backTiles && alongTiles <= box.frontTiles && std::abs(acrossTiles) <= box.halfWidthTiles;
+      };
+      for (const float zoom : {1.0f, 0.73f, 0.41f})
+      {
+        const Neuron::ViewLayout layout = Neuron::ComputeViewLayout(1920, 1080, zoom);
+        const Neuron::PixelPoint cameraPixels = CameraOn(layout, {20.0f, 30.0f});
+        std::vector<Neuron::PixelRect> runsPixels;
+        Game::AppendQuadOutline(layout, cameraPixels, Game::HullCornersWorld(pose, box), runsPixels);
+        const std::set<Cell> cells = CellsOf(Game::OutlineGridFor(layout), runsPixels);
+        Assert::IsFalse(cells.empty());
+        Assert::IsTrue(cells == SlowOutline(layout, cameraPixels, inside));
+      }
+    }
+  }
+
+  TEST_METHOD(ASquaresOutlineIsTheQuadOfItsCorners)
+  {
+    const Neuron::WorldRect boundsWorld{20.37f, 30.21f, 21.37f, 31.21f};
+    const std::array<Neuron::WorldVector, 4> cornersWorld = Game::RectCornersWorld(boundsWorld);
+    Assert::AreEqual(boundsWorld.minX, cornersWorld[0].x);
+    Assert::AreEqual(boundsWorld.maxX, cornersWorld[1].x);
+    Assert::AreEqual(boundsWorld.maxY, cornersWorld[2].y);
+    Assert::AreEqual(boundsWorld.minX, cornersWorld[3].x);
+    const Neuron::ViewLayout layout = Neuron::ComputeViewLayout(1920, 1080, 0.73f);
+    const Neuron::PixelPoint cameraPixels = CameraOn(layout, {20.0f, 30.0f});
+    std::vector<Neuron::PixelRect> squareRuns;
+    Game::AppendSquareOutline(layout, cameraPixels, boundsWorld, squareRuns);
+    std::vector<Neuron::PixelRect> quadRuns;
+    Game::AppendQuadOutline(layout, cameraPixels, cornersWorld, quadRuns);
+    const Game::OutlineGrid grid = Game::OutlineGridFor(layout);
+    Assert::IsTrue(CellsOf(grid, squareRuns) == CellsOf(grid, quadRuns));
+  }
+
   TEST_METHOD(ARocksCircleIsOutlinedAlongTheEdgeOfItsEllipse)
   {
     const Game::HitCircle circle{{41.63f, -2.29f}, Game::ROCK_RADIUS_LARGE_TILES};
@@ -346,7 +393,7 @@ public:
     const Neuron::ViewLayout layout = Neuron::ComputeViewLayout(1920, 1080, 1.0f);
     const Neuron::PixelPoint cameraPixels = CameraOn(layout, {20.0f, 30.0f});
     Game::ServerHitboxes hitboxes;
-    hitboxes.shipsWorld = {{19.5f, 29.5f, 20.5f, 30.5f}};
+    hitboxes.shipsWorld = {Game::RectCornersWorld({19.5f, 29.5f, 20.5f, 30.5f})};
     hitboxes.rocks = {{{23.0f, 30.0f}, 1.0f}};
     Neuron::OverlayBatch off(layout.standardScale);
     diagnostics.SetServerHitboxes(hitboxes);
@@ -363,7 +410,7 @@ public:
     diagnostics.Build(layout, cameraPixels, 0, overlay);
 
     std::vector<Neuron::PixelRect> shipRuns;
-    Game::AppendSquareOutline(layout, cameraPixels, hitboxes.shipsWorld[0], shipRuns);
+    Game::AppendQuadOutline(layout, cameraPixels, hitboxes.shipsWorld[0], shipRuns);
     std::vector<Neuron::PixelRect> rockRuns;
     Game::AppendCircleOutline(layout, cameraPixels, hitboxes.rocks[0], rockRuns);
     const std::span<const Neuron::OverlayInstance> instances = overlay.Instances();

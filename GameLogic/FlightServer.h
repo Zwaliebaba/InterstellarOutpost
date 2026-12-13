@@ -7,12 +7,14 @@
 #include "ConnectionTable.h"
 #include "Durability.h"
 #include "FlightProtocol.h"
+#include "HullBox.h"
 #include "IsoProjection.h"
 #include "LaserShots.h"
 #include "Mining.h"
 #include "MiningTuning.h"
 #include "OrderPilot.h"
 #include "PlayerId.h"
+#include "PoseHistory.h"
 #include "SafeZones.h"
 #include "SensorRange.h"
 #include "ShipFlight.h"
@@ -30,6 +32,13 @@
 
 namespace Game
 {
+
+/// A ship's hull box as a shot is tested against it, for debugging (FlightServer::DebugShotHulls).
+struct ShotHull
+{
+  EntityId id = 0;
+  std::array<Neuron::WorldVector, 4> cornersWorld; // HullCornersWorld's, in order round the box
+};
 
 /// Owns the sector: every ship in it, each an entity, and every shot. Each connection flies one ship. Its commands are
 /// queued and applied one a tick, in order; every SNAPSHOT_INTERVAL_TICKS the player is sent a SectorSnapshot of what their
@@ -88,11 +97,9 @@ public:
   }
 
   /// For debugging only: F9's shot diagnostics draw these in a Debug build (Design/MVP-Combat.md §6). Every ship in the sector
-  /// now, with the square that shots are swept against and rams strike, as the next tick's shots will meet them.
-  [[nodiscard]] std::vector<ShotTarget> DebugShotTargets() const
-  {
-    return ShotTargets();
-  }
+  /// now, with the hull box shots are tested against where it stood at the end of _frameTick (PoseHistory::PoseAt): where a
+  /// shot from a command made at that view tick meets it in the next tick, unless that is further back than REWIND_MAX_TICKS.
+  [[nodiscard]] std::vector<ShotHull> DebugShotHulls(std::uint32_t _frameTick) const;
 
   /// The sector's belt: what it holds, mining it (BeltSimulation::Mine) and saving and restoring it. What is done to it
   /// between ticks goes to every player with the next tick's events.
@@ -246,11 +253,15 @@ private:
   [[nodiscard]] Combatant Standing(const Ship& _ship) const noexcept;
   /// Every ship a shot can strike, where it stands now.
   [[nodiscard]] std::vector<ShotTarget> ShotTargets() const;
+  /// Adds _ship to the sector, where its history of poses starts again: wherever it was, a shot is never tested against it there.
+  void PlaceShip(const Ship& _ship);
+  /// Keeps where every ship stands at the end of this tick, for the shots rewound to it.
+  void RecordPoses();
   /// Applies the damage of every shot in _ended that struck a ship, and says whether its shield or hull took it.
   void StrikeShips(std::span<ShotEnded> _ended);
-  /// Applies _command to _ship for this tick: flight, then the gun, against _targets. A shot fired is added to the
-  /// tick's events, and so is one that strikes something at once, inside the muzzle.
-  void Fly(Ship& _ship, const ShipCommand& _command, std::span<const ShotTarget> _targets);
+  /// Applies _command to _ship for this tick: flight, then the gun, against _targets, rewound _rewindTicks (RewindTicks). A
+  /// shot fired is added to the tick's events, and so is one that strikes something at once, inside the muzzle.
+  void Fly(Ship& _ship, const ShipCommand& _command, std::span<const ShotTarget> _targets, int _rewindTicks = 0);
   /// Every pair of ships whose squares overlap after the tick's flying, and that can damage each other, collides.
   void ResolveRams();
   /// Removes every ship with no hull left, and starts the clock on its return.
@@ -277,7 +288,9 @@ private:
   std::vector<Drone> m_drones;
   std::vector<Neuron::WorldRect> m_obstaclesWorld;
   LaserShots m_shots;
-  SectorEvents m_events; // this tick's, and any from between ticks (a player joining)
+  ShotBounds m_firingBounds; // the hull boxes' bounds the shots fired in a tick share: forgotten when their targets are taken
+  PoseHistory m_poses;       // every ship's pose at the end of the last ticks, for the shots rewound to what their shooter saw
+  SectorEvents m_events;     // this tick's, and any from between ticks (a player joining)
   SafeZones m_safeZones;
   BeltSimulation m_belt;
   std::vector<FactionCoverage> m_coverage; // valid while !m_coverageStale

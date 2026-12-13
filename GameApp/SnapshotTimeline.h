@@ -24,6 +24,11 @@ inline constexpr double TICK_ESTIMATE_RESET_TICKS = INTERPOLATION_DELAY_TICKS;
 /// change in delay within a second, little enough that jitter does not shake the other ships.
 inline constexpr double TICK_ESTIMATE_EASE = 0.1;
 
+/// What a command made while the other ships are drawn at _drawTick says of it (ShipCommand::viewTick): the nearest tick, so the
+/// server rewinds a shot to the frame nearest what the player saw (ADR-033). 0 before the first snapshot, when DrawTick is 0, and
+/// for a draw tick before the server's first.
+[[nodiscard]] std::uint32_t ViewTickOf(double _drawTick) noexcept;
+
 /// The events a snapshot carries, handed out when the delayed clock reaches them.
 struct TimelineEvents
 {

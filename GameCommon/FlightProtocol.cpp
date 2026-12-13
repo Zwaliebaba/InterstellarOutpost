@@ -54,6 +54,7 @@ constexpr std::uint8_t MAX_PERCENT = 100;
 constexpr std::uint8_t ROCK_SIZE_COUNT = 3;
 constexpr std::uint8_t ORDER_KIND_COUNT = 2;
 
+constexpr std::size_t SHIP_COMMAND_BYTES = 12;   // kind, sequence, throttle, turn, fire, view tick
 constexpr std::size_t SNAPSHOT_FIXED_BYTES = 64; // the header and the six counts, rounded up: only for reserving
 constexpr std::size_t SHOT_FIRED_BYTES = 25;     // tick, shot, shooter, sequence, origin, heading
 constexpr std::size_t SHOT_ENDED_BYTES = 21;     // tick, shot, position, reason, target
@@ -275,11 +276,13 @@ void ApplyRockRecords(const SectorSnapshot& _snapshot, std::vector<Rock>& _rocks
 std::vector<std::byte> Encode(const ShipCommand& _command)
 {
   Neuron::ByteWriter writer;
+  writer.Reserve(SHIP_COMMAND_BYTES);
   writer.WriteUint8(static_cast<std::uint8_t>(MessageKind::ShipCommand));
   writer.WriteUint32(_command.sequence);
   writer.WriteUint8(static_cast<std::uint8_t>(_command.throttle));
   writer.WriteUint8(static_cast<std::uint8_t>(_command.turn));
   writer.WriteBool(_command.fire);
+  writer.WriteUint32(_command.viewTick);
   return writer.TakeBytes();
 }
 
@@ -461,7 +464,7 @@ bool Decode(std::span<const std::byte> _message, ShipCommand& _outCommand) noexc
   ShipCommand command;
   if (!ReadKind(reader, MessageKind::ShipCommand) || !reader.ReadUint32(command.sequence) ||
       !ReadEnum(reader, THROTTLE_INPUT_COUNT, command.throttle) || !ReadEnum(reader, TURN_INPUT_COUNT, command.turn) ||
-      !reader.ReadBool(command.fire) || !reader.IsComplete())
+      !reader.ReadBool(command.fire) || !reader.ReadUint32(command.viewTick) || !reader.IsComplete())
   {
     return false;
   }

@@ -38,6 +38,9 @@
     <ClCompile Include="FlightTests.cpp">
       <Filter>Flight</Filter>
     </ClCompile>
+    <ClCompile Include="HullBoxTests.cpp">
+      <Filter>Combat</Filter>
+    </ClCompile>
     <ClCompile Include="PlayerIdTests.cpp">
       <Filter>Persistence</Filter>
     </ClCompile>

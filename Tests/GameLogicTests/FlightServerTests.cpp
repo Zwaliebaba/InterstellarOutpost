@@ -6,10 +6,12 @@
 #include "FlightProtocol.h"
 #include "FlightServer.h"
 #include "FlightTuning.h"
+#include "HullBox.h"
 #include "LoopbackTransport.h"
 #include "Mining.h"
 #include "MiningTuning.h"
 #include "OrderPilot.h"
+#include "PoseHistory.h"
 #include "RockBlocking.h"
 #include "SafeZones.h"
 #include "StationField.h"
@@ -18,6 +20,8 @@
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <cmath>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -357,6 +361,109 @@ void AssertSameButIds(const Game::SectorSnapshot& _expected, const Game::SectorS
   const auto player = std::ranges::find(_universe.players, _id, &Game::PlayerRecord::id);
   Assert::IsTrue(player != _universe.players.end());
   return *player;
+}
+
+/// The hull box of ship _id among _hulls, which must hold it.
+[[nodiscard]] const Game::ShotHull& HullOf(const std::vector<Game::ShotHull>& _hulls, Game::EntityId _id)
+{
+  const auto hull = std::ranges::find(_hulls, _id, &Game::ShotHull::id);
+  Assert::IsTrue(hull != _hulls.end());
+  return *hull;
+}
+
+/// Fails unless _hull is the hull box of a _shipClass at _pose, to the bit.
+void AssertHullAt(const Game::ShotHull& _hull, const Game::HullPose& _pose, Game::ShipClass _shipClass)
+{
+  const std::array<Neuron::WorldVector, 4> expected = Game::HullCornersWorld(_pose, Game::ShipHullBox(_shipClass));
+  for (std::size_t index = 0; index < expected.size(); ++index)
+  {
+    Assert::AreEqual(std::bit_cast<std::uint32_t>(expected[index].x), std::bit_cast<std::uint32_t>(_hull.cornersWorld[index].x));
+    Assert::AreEqual(std::bit_cast<std::uint32_t>(expected[index].y), std::bit_cast<std::uint32_t>(_hull.cornersWorld[index].y));
+  }
+}
+
+/// Fails unless the server's hull boxes at _snapshot's tick are those of the ships _snapshot carries, where it has them.
+void AssertFrameIsTheSnapshot(const Game::FlightServer& _server, const Game::SectorSnapshot& _snapshot)
+{
+  const std::vector<Game::ShotHull> hulls = _server.DebugShotHulls(_snapshot.tick);
+  for (const Game::SensedShip& ship : _snapshot.ships)
+  {
+    AssertHullAt(HullOf(hulls, ship.id), {ship.positionWorld, ship.facing}, ship.shipClass);
+  }
+}
+
+/// True when _contactWorld is on the face a shot along _heading enters _box at _pose by: a short path along the heading,
+/// centred on it, enters half way along.
+[[nodiscard]] bool OnEnteredFace(Neuron::WorldVector _contactWorld, Neuron::Direction _heading, const Game::HullPose& _pose,
+                                 const Game::HullBox& _box)
+{
+  const Neuron::WorldVector stepWorld = Neuron::DirectionVector(_heading) * 0.01f;
+  const std::optional<float> entry = Game::FirstHullEntry(_contactWorld - stepWorld, _contactWorld + stepWorld, _pose, _box);
+  return entry.has_value() && std::abs(*entry - 0.5f) < 0.01f;
+}
+
+/// Where a shot that ended at _ended, flying along _heading, struck: LASER_HIT_STANDOFF_TILES on from its reported end.
+[[nodiscard]] Neuron::WorldVector ContactOf(const Game::ShotEnded& _ended, Neuron::Direction _heading)
+{
+  return _ended.positionWorld + Neuron::DirectionVector(_heading) * Game::LASER_HIT_STANDOFF_TILES;
+}
+
+/// A shot at a Frigate flying straight away from its shooter, and where the Frigate stood at the end of every tick.
+struct ChaseOutcome
+{
+  Game::ShotEnded ended;
+  int rewindTicks = 0; // what RewindTicks makes of the command's view tick
+  std::map<std::uint32_t, Game::HullPose> targetAt;
+};
+
+/// The owner's case (ADR-033): one player's Frigate flies straight away from another's at full throttle, from 4 tiles ahead
+/// of it on the start's column. A second in, the other fires after it, along that line, with the view tick _viewTickOf gives
+/// for the last tick the server ran. Fails unless the shot strikes it.
+template <typename ViewTickOf> [[nodiscard]] ChaseOutcome FireAfterAShipFlyingAway(ViewTickOf _viewTickOf)
+{
+  Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones());
+  TestPilot shooter(server);
+  TestPilot target(server, {Game::SHIP_START_WORLD.x, Game::SHIP_START_WORLD.y + 4.0f});
+  target.Send(FULL_AHEAD);
+  ChaseOutcome outcome;
+  Game::EntityId targetId = 0;
+  const auto tick = [&server, &target, &targetId, &outcome]
+  {
+    server.Tick();
+    for (const Game::SectorSnapshot& snapshot : target.Drain())
+    {
+      targetId = snapshot.ownShipId;
+      outcome.targetAt[snapshot.tick] = {snapshot.ownShip.positionWorld, snapshot.ownShip.facing};
+    }
+  };
+  for (int count = 0; count < 60; ++count)
+  {
+    tick();
+  }
+  (void)shooter.Drain();
+
+  Game::ShipCommand fire = FIRE;
+  fire.viewTick = _viewTickOf(server.CurrentTick());
+  outcome.rewindTicks = Game::RewindTicks(server.CurrentTick() + 1, fire.viewTick); // the tick that applies it
+  shooter.Send(fire);
+  shooter.Send(HOLD);
+  for (int count = 0; count < Game::LASER_LIFETIME_TICKS + 2; ++count)
+  {
+    tick();
+    for (const Game::SectorSnapshot& snapshot : shooter.Drain())
+    {
+      for (const Game::ShotEnded& ended : snapshot.shotsEnded)
+      {
+        if (ended.targetId == targetId)
+        {
+          outcome.ended = ended;
+          return outcome;
+        }
+      }
+    }
+  }
+  Assert::IsTrue(false); // the shot never struck it
+  return outcome;
 }
 
 void AssertSameShip(const Game::ShipRecord& _expected, const Game::ShipRecord& _actual)
@@ -1602,6 +1709,149 @@ public:
     server.Tick();
     const Game::SectorSnapshot next = pilot.Latest();
     Assert::IsTrue(next.rocksEntered.empty() && next.rocksChanged.empty() && next.rocksGone.empty());
+  }
+
+  TEST_METHOD(EachFrameOfTheShotsHistoryIsWhatThatTicksSnapshotCarried)
+  {
+    // A player turning and speeding up, a drone attacking them and their Miners: every ship of every frame, against the
+    // snapshot of the same tick, to the bit, while the frame is kept.
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones());
+    TestPilot pilot(server);
+    server.AddDrone(NEAR_PATROL);
+    pilot.Send(FULL_AHEAD);
+    for (int count = 0; count < 3; ++count)
+    {
+      pilot.Send(TURN_RIGHT);
+    }
+    std::vector<Game::SectorSnapshot> snapshots;
+    for (int count = 0; count < 60; ++count)
+    {
+      server.Tick();
+      snapshots.push_back(pilot.Latest());
+      AssertFrameIsTheSnapshot(server, snapshots.back());
+      if (snapshots.size() > static_cast<std::size_t>(Game::REWIND_MAX_TICKS))
+      {
+        AssertFrameIsTheSnapshot(server, snapshots[snapshots.size() - 1 - static_cast<std::size_t>(Game::REWIND_MAX_TICKS)]);
+      }
+    }
+    // The drone has flown and the player has turned, so the frames differ.
+    Assert::IsTrue(snapshots.back().ownShip.facing != snapshots.front().ownShip.facing);
+  }
+
+  TEST_METHOD(APlayersShotStrikesTheHullWhereTheirClientDrewIt)
+  {
+    // From a view six ticks old: the back of the hull of the frame six before the one the ships stand at, not the present one.
+    const ChaseOutcome rewound = FireAfterAShipFlyingAway([](std::uint32_t _tick) { return _tick - 6; });
+    Assert::AreEqual(6, rewound.rewindTicks);
+    Assert::IsTrue(rewound.ended.reason == Game::ShotEndReason::Hull || rewound.ended.reason == Game::ShotEndReason::Shield);
+    const Game::HullPose seen = rewound.targetAt.at(rewound.ended.tick - 1 - 6);
+    const Game::HullPose now = rewound.targetAt.at(rewound.ended.tick - 1);
+    Assert::IsTrue(now.positionWorld.y - seen.positionWorld.y > 0.2f); // it has flown on since
+    const Neuron::WorldVector contactWorld = ContactOf(rewound.ended, Game::SHIP_START_FACING);
+    Assert::IsTrue(OnEnteredFace(contactWorld, Game::SHIP_START_FACING, seen, Game::FRIGATE_HULL_BOX));
+    Assert::AreEqual(seen.positionWorld.y - Game::FRIGATE_HULL_BOX.backTiles, contactWorld.y, 1.0e-4f);
+
+    // A view tick of 0, a client with no snapshot yet: where the ships stand, as before rewinding, on the box's back face.
+    const ChaseOutcome present = FireAfterAShipFlyingAway([](std::uint32_t) { return 0u; });
+    Assert::AreEqual(0, present.rewindTicks);
+    Assert::IsTrue(OnEnteredFace(ContactOf(present.ended, Game::SHIP_START_FACING), Game::SHIP_START_FACING,
+                                 present.targetAt.at(present.ended.tick - 1), Game::FRIGATE_HULL_BOX));
+
+    // A view from long ago is held to the cap.
+    const ChaseOutcome capped = FireAfterAShipFlyingAway([](std::uint32_t) { return 1u; });
+    Assert::AreEqual(Game::REWIND_MAX_TICKS, capped.rewindTicks);
+    Assert::IsTrue(OnEnteredFace(ContactOf(capped.ended, Game::SHIP_START_FACING), Game::SHIP_START_FACING,
+                                 capped.targetAt.at(capped.ended.tick - 1 - static_cast<std::uint32_t>(Game::REWIND_MAX_TICKS)),
+                                 Game::FRIGATE_HULL_BOX));
+  }
+
+  TEST_METHOD(ADronesShotIsNotRewound)
+  {
+    // The player flies at a drone that turns on them and fires: its shot strikes the player where they stand, not where they
+    // stood some ticks before.
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones());
+    TestPilot pilot(server);
+    const Game::EntityId droneId = server.AddDrone(NEAR_PATROL);
+    Game::ShipCommand ahead = FULL_AHEAD;
+    ahead.viewTick = 1; // the player's own view says nothing of the drone's shots
+    pilot.Send(ahead);
+    std::map<std::uint32_t, Game::HullPose> playerAt;
+    std::map<std::uint32_t, Neuron::Direction> headings; // of the drone's shots, by shot id
+    for (int count = 0; count < 5 * 60; ++count)
+    {
+      server.Tick();
+      for (const Game::SectorSnapshot& snapshot : pilot.Drain())
+      {
+        playerAt[snapshot.tick] = {snapshot.ownShip.positionWorld, snapshot.ownShip.facing};
+        for (const Game::ShotFired& fired : snapshot.shotsFired)
+        {
+          if (fired.shooterId == droneId)
+          {
+            headings[fired.shotId] = fired.heading;
+          }
+        }
+        for (const Game::ShotEnded& ended : snapshot.shotsEnded)
+        {
+          if (ended.targetId != snapshot.ownShipId || !headings.contains(ended.shotId))
+          {
+            continue;
+          }
+          const Neuron::Direction heading = headings.at(ended.shotId);
+          const Game::HullPose now = playerAt.at(ended.tick - 1);
+          const Game::HullPose earlier = playerAt.at(ended.tick - 1 - 6);
+          Assert::IsTrue(Neuron::Length(now.positionWorld - earlier.positionWorld) > 0.05f); // the player is moving
+          Assert::IsTrue(OnEnteredFace(ContactOf(ended, heading), heading, now, Game::FRIGATE_HULL_BOX));
+          Assert::IsFalse(OnEnteredFace(ContactOf(ended, heading), heading, earlier, Game::FRIGATE_HULL_BOX));
+          return;
+        }
+      }
+    }
+    Assert::IsTrue(false); // the drone never struck the player
+  }
+
+  TEST_METHOD(AShipPlacedInTheSectorIsNeverMetWhereItWasBefore)
+  {
+    // A drone destroyed and back: a new ship where it arrived, at every frame a shot can be rewound to, though the history holds
+    // frames from before it came.
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones());
+    TestPilot pilot(server);
+    server.AddDrone(NEAR_PATROL);
+    pilot.Send(FIRE);
+    static_cast<void>(
+      TickUntil(server, pilot, 10 * 60, [](const Game::SectorSnapshot& _snapshot) { return !_snapshot.destroyed.empty(); }));
+    pilot.Send(HOLD);
+    const std::vector<Game::SectorSnapshot> back = TickUntil(
+      server, pilot, Game::DRONE_RESPAWN_TICKS + 1, [](const Game::SectorSnapshot& _snapshot) { return !_snapshot.arrived.empty(); });
+    const Game::ShipArrived arrived = back.back().arrived[0];
+    for (std::uint32_t ticksBefore = 1; ticksBefore <= static_cast<std::uint32_t>(Game::REWIND_MAX_TICKS) + 5; ++ticksBefore)
+    {
+      AssertHullAt(HullOf(server.DebugShotHulls(arrived.tick - ticksBefore), arrived.shipId), {NEAR_PATROL[0], Neuron::Direction::D1},
+                   Game::ShipClass::Destroyer);
+    }
+
+    // A player who joins: where they arrived, before their first frame.
+    TestPilot late(server, {Game::SHIP_START_WORLD.x + 3.0f, Game::SHIP_START_WORLD.y});
+    server.Tick();
+    const Game::EntityId lateId = late.Latest().ownShipId;
+    AssertHullAt(HullOf(server.DebugShotHulls(server.CurrentTick() - 5), lateId),
+                 {{Game::SHIP_START_WORLD.x + 3.0f, Game::SHIP_START_WORLD.y}, Game::SHIP_START_FACING}, Game::ShipClass::Frigate);
+
+    // A restored universe: every ship where the universe has it, whatever frame is asked for, on either clock.
+    Game::FlightServer running(1);
+    running.AddDrone(FAR_PATROL);
+    TickTimes(running, 100);
+    const Game::UniverseRecord universe = running.Capture();
+    Game::FlightServer restored(1);
+    restored.AddDrone(FAR_PATROL);
+    TickTimes(restored, 30);
+    restored.Restore(universe);
+    const Game::ShipFlightState& kept = universe.drones[0].ship.flight;
+    for (const std::uint32_t tick : {0u, 29u, universe.tick - 1, universe.tick + 3})
+    {
+      const std::vector<Game::ShotHull> hulls = restored.DebugShotHulls(tick);
+      Assert::AreEqual(std::size_t{1}, hulls.size());
+      AssertHullAt(hulls[0], {kept.positionWorld, kept.facing}, Game::ShipClass::Destroyer);
+    }
   }
 
   TEST_METHOD(AfterARestoreAConnectionIsSentNothingUntilItsHelloAndThenTheWholeBelt)

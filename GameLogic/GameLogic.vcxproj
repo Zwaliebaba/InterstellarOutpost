@@ -87,6 +87,7 @@
     <ClInclude Include="LaserShots.h" />
     <ClInclude Include="Mining.h" />
     <ClInclude Include="OrderPilot.h" />
+    <ClInclude Include="PoseHistory.h" />
     <ClInclude Include="SafeZones.h" />
     <ClInclude Include="SensorRange.h" />
     <ClInclude Include="SpatialGrid.h" />
@@ -103,6 +104,7 @@
     <ClCompile Include="LaserShots.cpp" />
     <ClCompile Include="Mining.cpp" />
     <ClCompile Include="OrderPilot.cpp" />
+    <ClCompile Include="PoseHistory.cpp" />
     <ClCompile Include="SafeZones.cpp" />
     <ClCompile Include="SensorRange.cpp" />
     <ClCompile Include="SpatialGrid.cpp" />
