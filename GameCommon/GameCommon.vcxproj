@@ -86,6 +86,7 @@
     <ClInclude Include="MiningTuning.h" />
     <ClInclude Include="PlayerId.h" />
     <ClInclude Include="RockBlocking.h" />
+    <ClInclude Include="SafeZones.h" />
     <ClInclude Include="SegmentSweep.h" />
     <ClInclude Include="ShipFlight.h" />
     <ClInclude Include="StationField.h" />
@@ -97,6 +98,7 @@
     <ClCompile Include="HullBox.cpp" />
     <ClCompile Include="PlayerId.cpp" />
     <ClCompile Include="RockBlocking.cpp" />
+    <ClCompile Include="SafeZones.cpp" />
     <ClCompile Include="SegmentSweep.cpp" />
     <ClCompile Include="ShipFlight.cpp" />
     <ClCompile Include="StationField.cpp" />

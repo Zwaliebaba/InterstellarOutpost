@@ -8,6 +8,7 @@
 #include "GlyphRasterizer.h"
 #include "HullBox.h"
 #include "LaserArt.h"
+#include "SafeZones.h"
 #include "ShipEffects.h"
 #include "ShipFlight.h"
 #include "SpriteAnimator.h"
@@ -98,7 +99,7 @@ struct Drawable
 
 // Until the first snapshot arrives, the ship stands where every ship enters the field.
 FlightScene::FlightScene()
-  : m_prediction(ShipFlight(SHIP_START_WORLD, SHIP_START_FACING).State(), 0),
+  : m_prediction(ShipFlight(SHIP_START_WORLD, SHIP_START_FACING).State(), 0, MvpSafeZones()),
     m_lostWorld(SHIP_START_WORLD)
 {
   m_obstaclesWorld.reserve(STATION_PLACEMENTS.size());
@@ -412,7 +413,7 @@ void FlightScene::ApplySnapshot(const SectorSnapshot& _snapshot, std::span<const
   {
     // A new ship starts where the server put it, with nothing to blend from.
     m_ownShipPresent = true;
-    m_prediction = ShipPrediction(_snapshot.ownShip, _snapshot.ownLaserCooldownTicks);
+    m_prediction = ShipPrediction(_snapshot.ownShip, _snapshot.ownLaserCooldownTicks, MvpSafeZones());
     for (const ShipCommand& command : _unapplied)
     {
       static_cast<void>(
@@ -790,6 +791,7 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
   hud.delayMs = m_delayMs;
   hud.jitterMs = m_jitterMs;
   hud.ownShipPresent = m_ownShipPresent;
+  hud.inSafeZone = m_ownShipPresent && m_prediction.InSafeZone();
   hud.ownShipClass = m_ownShipClass;
   hud.ownFaction = m_ownFaction;
   hud.ownRampIndex = RampIndexFor(m_ownFaction);

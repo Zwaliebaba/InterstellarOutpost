@@ -91,8 +91,17 @@ The owner decided (2026-12-13):
 
 - **Rewound rocks.** A rock drifts with the belt at `BELT_DRIFT_TILES_PER_SECOND`, 0.1 tiles a second, so a full rewind would move it 0.025 tiles; not done.
 - **A hull shape other than a rectangle.** The Miner's hull is wider at its cutter than at its tail, and every hull is narrower at its ends than its middle; a rectangle covers the corners a sprite leaves empty.
-- **The cap tuned on Windows over QUIC.** 15 ticks is the brief's figure for 100 ms of draw delay and 150 ms of transport. Measured round trips over the real transport decide it.
+- **The cap tuned on Windows over QUIC.** 15 ticks was the brief's figure for 100 ms of draw delay and 150 ms of transport; it is 30 ticks now (see *Amended 2026-12-13* below). Measured round trips over the real transport still decide it.
 
 ## Verification
 
 All on Linux: the repository's portable code and every test suite, built with g++ and with clang++, and with g++ under AddressSanitizer and UndefinedBehaviorSanitizer; clang-tidy over every portable `.cpp` this change touched; `Build/CheckFormat.py`, `Build/CheckProjectFiles.py`, `Tools/BakeSprites.py --check` and `Tools/MeasureHulls.py Frigate Destroyer Miner`; `GameApp/FlightScene.cpp` and `InterstellarOutpost/Main.cpp`, which are Windows-only, compiled syntax-only with MinGW, with and without `_DEBUG`. **Not built with MSVC, not run on Windows, and F9 not looked at**: whether the yellow outlines now sit on the sprites is the owner's check.
+
+
+## Amended 2026-12-13: the cap is 30 ticks, 500 ms
+
+`REWIND_MAX_TICKS` goes from 15 to 30 on the owner's decision of 2026-12-13, made with [ADR-034](ADR-034-no-fire-in-safe-zones.md). F8's 200 ms setting delays each direction by 200 ms and the client draws the other ships a further 100 ms behind its newest snapshot, so a player on it sees ships about 500 ms behind the server; a 250 ms cap held its shots to half of that. A simulation of the real client and server loop at that setting, with the 15-tick cap, had 41 to 46 of about 80 visual hits miss. At 30 ticks that setting is rewound fully. The body above is as it was written; where it says 15 ticks or 250 ms, read 30 and 500 ms. What it forecloses grows with it: a target can be struck up to 500 ms after it reached cover, and a dishonest client can claim that much.
+
+**The history's memory.** 31 frames (`REWIND_MAX_TICKS + 1`) of 16 bytes a ship (`sizeof(ShipPose)`, as measured above) for 1,300 ships: 31 × 1,300 × 16 B = 644,800 B, about 645 KB once each frame's vector has grown, computed the way the 330 KB above was.
+
+The *Left open* item on the cap is amended in place: it stays open for the measurement over QUIC, at 30 ticks.

@@ -468,6 +468,30 @@ public:
                                          { return _separator.xPixels + 6 * 3 == icons[0].xPixels; }) == 1);
   }
 
+  TEST_METHOD(TheSafeZoneLabelShowsOnlyInsideAZoneAndMovesTheOreAlong)
+  {
+    const Game::HudArt art = ReadTestArt();
+    Game::Hud hud;
+    hud.SetArt(art);
+    Game::HudFrame frame;
+    frame.stockpileOre = 1240u;
+    Neuron::OverlayBatch outside(3);
+    hud.Build(frame, {1920, 1080}, outside);
+    const std::vector<Neuron::OverlayInstance> outsideIcons = InstancesOf(outside, art.oreIcon);
+    Assert::AreEqual(std::size_t{1}, outsideIcons.size());
+    // The title's separator, the ore's and the clock's.
+    Assert::AreEqual(std::size_t{3}, InstancesOf(outside, art.separator).size());
+
+    frame.inSafeZone = true;
+    Neuron::OverlayBatch inside(3);
+    hud.Build(frame, {1920, 1080}, inside);
+    const std::vector<Neuron::OverlayInstance> insideIcons = InstancesOf(inside, art.oreIcon);
+    Assert::AreEqual(std::size_t{1}, insideIcons.size());
+    // One more separator, and the ore, behind its own, is further right.
+    Assert::AreEqual(std::size_t{4}, InstancesOf(inside, art.separator).size());
+    Assert::IsTrue(insideIcons[0].xPixels > outsideIcons[0].xPixels);
+  }
+
   TEST_METHOD(TheMinimapShowsTheRocksAndTheOwnMinersInTheirRamp)
   {
     const Game::HudArt art = ReadTestArt();

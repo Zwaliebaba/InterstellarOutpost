@@ -10,6 +10,9 @@
     <Filter Include="Sector">
       <UniqueIdentifier>{fee6e42a-6125-585b-94b9-e62905b2caa2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Zones">
+      <UniqueIdentifier>{62e31048-50cc-5665-bba3-77215f0a44e8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Network">
       <UniqueIdentifier>{bf8a1913-b143-515d-a4d6-caf16e6bfeb1}</UniqueIdentifier>
     </Filter>
@@ -46,6 +49,9 @@
     </ClCompile>
     <ClCompile Include="RockBlockingTests.cpp">
       <Filter>Mining</Filter>
+    </ClCompile>
+    <ClCompile Include="SafeZonesTests.cpp">
+      <Filter>Zones</Filter>
     </ClCompile>
     <ClCompile Include="SegmentSweepTests.cpp">
       <Filter>Combat</Filter>

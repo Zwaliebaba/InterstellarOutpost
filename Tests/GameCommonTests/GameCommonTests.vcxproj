@@ -108,6 +108,7 @@
     <ClCompile Include="HullBoxTests.cpp" />
     <ClCompile Include="PlayerIdTests.cpp" />
     <ClCompile Include="RockBlockingTests.cpp" />
+    <ClCompile Include="SafeZonesTests.cpp" />
     <ClCompile Include="SegmentSweepTests.cpp" />
     <ClCompile Include="StationFieldTests.cpp" />
     <ClCompile Include="pch.cpp">

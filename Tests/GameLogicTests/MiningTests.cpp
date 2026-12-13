@@ -564,7 +564,7 @@ public:
 
   TEST_METHOD(InTheSafeZoneAMinerTakesNoDamage)
   {
-    // A rival Frigate inside the Starbase's zone, facing the first berth, fires and fires.
+    // A rival Frigate inside the Starbase's zone, facing the first berth, holds the trigger: its gun holds fire there (ADR-034).
     Game::FlightServer server(1);
     MiningPilot owner(server, MiningPlayerId(16));
     MiningPilot rival(server, MiningPlayerId(17), {Game::MinerDockWorld(0).x, Game::MinerDockWorld(0).y - 6.0f}, Game::Faction{2});
@@ -581,12 +581,10 @@ public:
       owner.Drain();
       rival.Drain();
     }
-    bool fired = false;
     for (const Game::SectorSnapshot& snapshot : rival.snapshots)
     {
-      fired = fired || !snapshot.shotsFired.empty();
+      Assert::IsTrue(snapshot.shotsFired.empty());
     }
-    Assert::IsTrue(fired);
     for (std::size_t index = 0; index < static_cast<std::size_t>(Game::MINERS_PER_PLAYER); ++index)
     {
       const Game::MinerRecord kept = KeptMiner(server, owner.playerId, index);

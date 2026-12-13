@@ -30,6 +30,8 @@ constexpr int ORE_ICON_GAP_ART = 3; // between the ore icon and its readout
 constexpr int CLOCK_RIGHT_ART = 6;
 constexpr std::string_view GAME_TITLE = "INTERSTELLAR OUTPOST";
 constexpr std::string_view SECTOR_LABEL = "Sector A-17"; // the sample screen's; sectors have no names yet (Design.md §2)
+// What the top bar says while the own ship is in a safe zone (Design/HUD.md §3).
+constexpr std::string_view SAFE_ZONE_LABEL = "Safe zone";
 
 // The minimap, from the bottom-left corner: the map inside a two-pixel frame.
 constexpr int MINIMAP_FRAME_ART = 2;
@@ -415,10 +417,20 @@ void Hud::BuildTopBar(const HudFrame& _frame, Neuron::PixelSize _windowPixels, N
   const int sectorLeft = (markerArt + m_art.marker.texelRect.width + MARKER_GAP_ART) * scale;
   const int sectorEnd = sectorLeft + AddText(m_body, SECTOR_LABEL, {sectorLeft, baseline}, TEXT_SOFT_BGRA, _batch);
 
+  // Then, while the own ship is in a safe zone, the label that says its gun holds fire, behind a separator of its own.
+  int labelsEnd = sectorEnd;
+  if (_frame.inSafeZone)
+  {
+    const int zoneSeparatorArt = (sectorEnd + scale - 1) / scale + SEPARATOR_GAP_ART;
+    _batch.AddArt(m_art.separator, {zoneSeparatorArt * scale, SEPARATOR_TOP_ART * scale});
+    const int zoneLeft = (zoneSeparatorArt + SEPARATOR_GAP_ART) * scale;
+    labelsEnd = zoneLeft + AddText(m_body, SAFE_ZONE_LABEL, {zoneLeft, baseline}, TEXT_BRIGHT_BGRA, _batch);
+  }
+
   // Then the ore, behind a separator of its own, once the server has said how much there is (Design/MVP-Mining.md §6).
   if (_frame.stockpileOre.has_value())
   {
-    const int oreSeparatorArt = (sectorEnd + scale - 1) / scale + SEPARATOR_GAP_ART;
+    const int oreSeparatorArt = (labelsEnd + scale - 1) / scale + SEPARATOR_GAP_ART;
     _batch.AddArt(m_art.separator, {oreSeparatorArt * scale, SEPARATOR_TOP_ART * scale});
     const int iconArt = oreSeparatorArt + SEPARATOR_GAP_ART;
     _batch.AddArt(m_art.oreIcon, {iconArt * scale, ORE_ICON_TOP_ART * scale});

@@ -482,7 +482,8 @@ void FlightServer::Fly(Ship& _ship, const ShipCommand& _command, std::span<const
   _ship.flight.Step(_command.throttle, _command.turn, m_obstaclesWorld, Rocks());
 
   _ship.laserCooldownTicks = std::max(0, _ship.laserCooldownTicks - 1);
-  if (!_command.fire || _ship.laserCooldownTicks > 0)
+  // A ship in a safe zone holds fire (ADR-034): its cooldown has counted down, and it fires the first tick it is out, if ready.
+  if (!_command.fire || _ship.laserCooldownTicks > 0 || m_safeZones.InSafeZone(_ship.flight.PositionWorld()))
   {
     return;
   }
