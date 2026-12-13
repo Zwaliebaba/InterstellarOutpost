@@ -67,7 +67,7 @@ struct ShipSighting
 /// Looks a ship up by id; nothing when it is not in the sector.
 using ShipLookup = std::function<std::optional<ShipSighting>(EntityId)>;
 
-/// The one of the 16 facings nearest the direction _offsetWorld points. _current when the offset is zero.
+/// The one of the 64 facings nearest the direction _offsetWorld points. _current when the offset is zero.
 [[nodiscard]] Neuron::Direction FacingToward(Neuron::WorldVector _offsetWorld, Neuron::Direction _current) noexcept;
 
 /// The turn that brings _current to _desired the shorter way; Right for an exact reversal, as on the keyboard.

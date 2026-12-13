@@ -18,7 +18,7 @@ namespace
 
 constexpr float TILES_PER_TICK = Game::LASER_SPEED_TILES_PER_SECOND * Game::TICK_SECONDS;
 constexpr Neuron::WorldVector SHIP_WORLD = {10.0f, 20.0f};
-constexpr Neuron::Direction ALONG_X = Neuron::Direction::D13;
+constexpr Neuron::Direction ALONG_X = Neuron::Direction::D49;
 
 } // namespace
 

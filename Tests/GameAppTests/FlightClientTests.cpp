@@ -58,7 +58,7 @@ public:
 
     Game::WorldSnapshot snapshot;
     snapshot.tick = 5;
-    snapshot.shotsFired.push_back({5u, 9u, 1u, 2u, {1.0f, 2.0f}, Neuron::Direction::D6});
+    snapshot.shotsFired.push_back({5u, 9u, 1u, 2u, {1.0f, 2.0f}, Neuron::Direction::D21});
     Assert::IsTrue(pair.server->Send(Game::Encode(snapshot)));
 
     Game::WorldSnapshot arrived;

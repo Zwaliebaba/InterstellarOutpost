@@ -36,18 +36,18 @@ namespace
   flying.id = IdEndingIn(2);
   flying.faction = 7;
   flying.arrivalWorld = {-30.25f, 24.5f};
-  flying.frigate.flight = {{23.7f, -0.1f}, {-4.0f, 1.0e-7f}, Neuron::Direction::D8, 3.25f, 12.5f};
+  flying.frigate.flight = {{23.7f, -0.1f}, {-4.0f, 1.0e-7f}, Neuron::Direction::D29, 3.25f, 12.5f};
   flying.frigate.hull = 61.5f;
   flying.frigate.shield = 0.125f;
   flying.stockpileOre = 0xFFFFFFF0u;
-  flying.miners[0].ship.flight = {{50.5f, -3.25f}, {0.0f, 2.0f}, Neuron::Direction::D5, 2.0f, 45.0f};
+  flying.miners[0].ship.flight = {{50.5f, -3.25f}, {0.0f, 2.0f}, Neuron::Direction::D17, 2.0f, 45.0f};
   flying.miners[0].ship.hull = 12.5f;
   flying.miners[0].ship.shield = 20.0f;
   flying.miners[0].cargoOre = Game::MINER_CAPACITY;
   flying.miners[0].phase = Game::MinerPhase::Hauling;
   flying.miners[0].orderRockId = 0xFFFFFFFEu;
   flying.miners[1].ship.flight.positionWorld = {44.0f, -1.5f};
-  flying.miners[1].ship.flight.facing = Neuron::Direction::D12;
+  flying.miners[1].ship.flight.facing = Neuron::Direction::D45;
   flying.miners[1].ship.destroyed = true;
   flying.miners[1].ship.respawnTicks = 899;
   flying.miners[1].phase = Game::MinerPhase::Docked;
@@ -59,7 +59,7 @@ namespace
   waiting.faction = Game::PLAYER_FACTION;
   waiting.arrivalWorld = {24.0f, 24.0f};
   waiting.frigate.flight.positionWorld = {1.0e9f, -1.0e-30f};
-  waiting.frigate.flight.facing = Neuron::Direction::D16;
+  waiting.frigate.flight.facing = Neuron::Direction::D61;
   waiting.frigate.destroyed = true;
   waiting.frigate.respawnTicks = 0xFFFFFFFFu;
   waiting.miners[0].ship.hull = 60.0f;
@@ -77,7 +77,7 @@ namespace
   Game::DroneRecord wreck;
   wreck.ship.destroyed = true;
   wreck.ship.respawnTicks = 17;
-  wreck.ship.flight.facing = Neuron::Direction::D3;
+  wreck.ship.flight.facing = Neuron::Direction::D9;
   world.drones.push_back(wreck);
 
   world.belt.randomState = 0x0123'4567'89AB'CDEFULL;
@@ -314,11 +314,11 @@ public:
     // A facing of none, written by hand: the encoder cannot express one.
     std::vector<std::byte> file = Game::EncodeWorld(FullWorld());
     const std::size_t facingOffset = PLAYERS_COUNT_OFFSET + 4 + 16 + 1 + 8 + 1 + 8 + 8; // first player's Frigate's facing
-    Assert::IsTrue(file[facingOffset] == std::byte{8});                                 // D8, as FullWorld set it
+    Assert::IsTrue(file[facingOffset] == std::byte{29});                                // D29, as FullWorld set it
     file[facingOffset] = std::byte{0};
     Reseal(file);
     static_cast<void>(Refusal(file));
-    file[facingOffset] = std::byte{17};
+    file[facingOffset] = std::byte{65};
     Reseal(file);
     static_cast<void>(Refusal(file));
 

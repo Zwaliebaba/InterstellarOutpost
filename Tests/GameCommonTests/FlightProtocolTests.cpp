@@ -35,7 +35,7 @@ Game::WorldSnapshot FullSnapshot()
   snapshot.tick = 123456u;
   snapshot.lastAppliedSequence = 0xFFFFFFF0u;
   snapshot.ownShipId = 7u;
-  snapshot.ownShip = {{23.7f, -0.1f}, {-4.0f, 1.0e-7f}, Neuron::Direction::D8, 3.25f, 12.5f};
+  snapshot.ownShip = {{23.7f, -0.1f}, {-4.0f, 1.0e-7f}, Neuron::Direction::D29, 3.25f, 12.5f};
   snapshot.ownLaserCooldownTicks = 11;
 
   Game::SensedShip ship;
@@ -46,19 +46,19 @@ Game::WorldSnapshot FullSnapshot()
   ship.shieldPercent = 0;
   ship.positionWorld = {-100.5f, 2000.25f};
   ship.velocityTilesPerSecond = {0.5f, -0.25f};
-  ship.facing = Neuron::Direction::D16;
+  ship.facing = Neuron::Direction::D61;
   ship.thrusting = true;
   Game::SensedShip miner;
   miner.id = 8u;
   miner.shipClass = Game::ShipClass::Miner;
-  miner.facing = Neuron::Direction::D3;
+  miner.facing = Neuron::Direction::D9;
   miner.ownedByYou = true;
   miner.mining = true;
   miner.cargoOre = Game::MINER_CAPACITY;
   miner.minerPhase = Game::MinerPhase::Hauling;
   snapshot.ships = {ship, Game::SensedShip{}, miner};
 
-  snapshot.shotsFired = {{123455u, 0xFFFFFFFFu, 7u, 99u, {3.5f, 4.25f}, Neuron::Direction::D2}};
+  snapshot.shotsFired = {{123455u, 0xFFFFFFFFu, 7u, 99u, {3.5f, 4.25f}, Neuron::Direction::D5}};
   snapshot.shotsEnded = {{123456u, 41u, {26.9f, 21.0f}, Game::ShotEndReason::Station, 0u},
                          {123450u, 40u, {-1.0f, 47.9f}, Game::ShotEndReason::Expired, 0u},
                          {123451u, 39u, {5.5f, 6.5f}, Game::ShotEndReason::Shield, 9u},
@@ -254,7 +254,7 @@ public:
     const std::size_t ownFacing = 1 + 4 + 4 + 4 + 8 + 8;
     const std::size_t firstShip = SHIP_COUNT_OFFSET + 4;
     Assert::IsTrue(rejectedWith(ownFacing, 0));                                                        // the own ship facing nowhere
-    Assert::IsTrue(rejectedWith(ownFacing, 17));                                                       // or past the sixteenth direction
+    Assert::IsTrue(rejectedWith(ownFacing, 65));                                                       // or past the 64th direction
     Assert::IsTrue(rejectedWith(firstShip + 5, 3));                                                    // a fourth ship class
     Assert::IsTrue(rejectedWith(firstShip + 6, 101));                                                  // hull over 100 %
     Assert::IsTrue(rejectedWith(firstShip + 7, 255));                                                  // shield over 100 %
@@ -377,9 +377,9 @@ public:
 
   TEST_METHOD(AShotFliesStraightFromItsOrigin)
   {
-    const Game::ShotFired shot{10u, 1u, 2u, 3u, {5.0f, 6.0f}, Neuron::Direction::D13};
+    const Game::ShotFired shot{10u, 1u, 2u, 3u, {5.0f, 6.0f}, Neuron::Direction::D49};
     const float tickFlightTiles = Game::LASER_SPEED_TILES_PER_SECOND * Game::TICK_SECONDS;
-    const Neuron::WorldVector along = Neuron::DirectionVector(Neuron::Direction::D13);
+    const Neuron::WorldVector along = Neuron::DirectionVector(Neuron::Direction::D49);
     const Neuron::WorldVector atGun = Game::ShotPositionWorld(shot, 0.0f);
     Assert::AreEqual(5.0f, atGun.x);
     Assert::AreEqual(6.0f, atGun.y);

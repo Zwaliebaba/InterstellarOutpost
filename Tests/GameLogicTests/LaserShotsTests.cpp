@@ -31,7 +31,7 @@ constexpr Game::Combatant PLAYER{Game::PLAYER_FACTION, Player(1)};
 constexpr Game::Combatant ALLY{Game::PLAYER_FACTION, Player(2)};
 constexpr Game::Combatant DRONE{Game::ENEMY_FACTION, Game::NO_PLAYER};
 constexpr Game::EntityId SHOOTER_ID = 1;
-constexpr Neuron::Direction HEADING = Neuron::Direction::D11;
+constexpr Neuron::Direction HEADING = Neuron::Direction::D41;
 
 /// A ship's square, _tiles along HEADING from the origin.
 [[nodiscard]] Game::ShotTarget TargetAhead(Game::EntityId _id, Game::Combatant _combatant, float _tiles)
@@ -62,7 +62,7 @@ public:
   TEST_METHOD(AShotStartsAtTheMuzzleAndFliesStraight)
   {
     Game::LaserShots shots;
-    shots.Fire({10.0f, 10.0f}, Neuron::Direction::D13, {});
+    shots.Fire({10.0f, 10.0f}, Neuron::Direction::D49, {});
     Assert::AreEqual(std::size_t{1}, shots.Shots().size());
     Assert::AreEqual(10.0f + Game::LASER_MUZZLE_TILES, shots.Shots()[0].positionWorld.x, 1.0e-5f);
 
@@ -103,7 +103,7 @@ public:
   {
     const std::array<Neuron::WorldRect, 1> station = {Neuron::WorldRect{20.0f, 8.0f, 25.0f, 13.0f}};
     Game::LaserShots shots;
-    shots.Fire({10.0f, 10.0f}, Neuron::Direction::D13, {station, {}});
+    shots.Fire({10.0f, 10.0f}, Neuron::Direction::D49, {station, {}});
     int hits = 0;
     Neuron::WorldVector hitWorld{};
     for (int tick = 0; tick < Game::LASER_LIFETIME_TICKS; ++tick)
@@ -130,7 +130,7 @@ public:
   {
     const std::array<Neuron::WorldRect, 1> station = {Neuron::WorldRect{10.5f, 8.0f, 15.0f, 13.0f}};
     Game::LaserShots shots;
-    shots.Fire({10.0f, 10.0f}, Neuron::Direction::D13, {station, {}});
+    shots.Fire({10.0f, 10.0f}, Neuron::Direction::D49, {station, {}});
     Assert::IsTrue(shots.Shots().empty());
     Assert::AreEqual(std::size_t{1}, shots.Ended().size());
     Assert::IsTrue(shots.Ended()[0].reason == Game::ShotEndReason::Station);
@@ -141,10 +141,10 @@ public:
   {
     // ShotPositionWorld, which the client draws with, puts a shot where the server has stepped it, tick after tick.
     Game::LaserShots shots;
-    const std::uint32_t id = shots.Fire({10.0f, 10.0f}, Neuron::Direction::D3, {});
+    const std::uint32_t id = shots.Fire({10.0f, 10.0f}, Neuron::Direction::D9, {});
     const Neuron::WorldVector muzzleWorld =
-      Neuron::WorldVector{10.0f, 10.0f} + Neuron::DirectionVector(Neuron::Direction::D3) * Game::LASER_MUZZLE_TILES;
-    const Game::ShotFired fired{1u, id, 1u, 1u, muzzleWorld, Neuron::Direction::D3};
+      Neuron::WorldVector{10.0f, 10.0f} + Neuron::DirectionVector(Neuron::Direction::D9) * Game::LASER_MUZZLE_TILES;
+    const Game::ShotFired fired{1u, id, 1u, 1u, muzzleWorld, Neuron::Direction::D9};
     for (int tick = 1; tick < Game::LASER_LIFETIME_TICKS; ++tick)
     {
       shots.Step({});
@@ -158,7 +158,7 @@ public:
   {
     // Space has no edge: a shot fired near where the stations end keeps going for its whole lifetime.
     Game::LaserShots shots;
-    shots.Fire({46.0f, 24.0f}, Neuron::Direction::D13, {});
+    shots.Fire({46.0f, 24.0f}, Neuron::Direction::D49, {});
     for (int tick = 0; tick < Game::LASER_LIFETIME_TICKS - 1; ++tick)
     {
       shots.Step({});

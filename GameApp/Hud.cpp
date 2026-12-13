@@ -36,8 +36,8 @@ constexpr Neuron::PixelSize MINIMAP_SIZE_ART{MINIMAP_WIDTH_CELLS + 2 * MINIMAP_F
 constexpr Neuron::PixelSize SHIP_PANEL_SIZE_ART{160, 52};
 constexpr Neuron::PixelRect PORTRAIT_ART{4, 4, 52, 44};
 constexpr Neuron::PixelPoint PORTRAIT_PIVOT_ART{30, 26}; // where the ship's Pivot sits in the panel
-constexpr std::string_view PORTRAIT_TAG = "Idle_D13";
-constexpr std::string_view PORTRAIT_PIVOT = "Pivot_D13";
+constexpr std::string_view PORTRAIT_TAG = "Idle_D49";
+constexpr std::string_view PORTRAIT_PIVOT = "Pivot_D49";
 constexpr Neuron::PixelPoint CLASS_NAME_BASELINE_ART{62, 15};
 constexpr int BAR_LABEL_LEFT_ART = 62;
 constexpr int BAR_TRACK_LEFT_ART = 86;

@@ -112,7 +112,7 @@ ADR-022 compared the three candidates. **The server writes one versioned binary 
 
 ## 4. Miners and their orders — *built; [ADR-024](ADR/ADR-024-miners-and-mining.md)*
 
-**The ship.** `ShipClass` gains **`Miner`**, drawn with `Spaceship-Miner` at its 16 facings with its engine animation, in its owner's faction ramp. Its numbers: `MINER_HULL` (60), `MINER_SHIELD` (20), the Frigate's flight model, a collision square of `SHIP_HALF_EXTENT_TILES` (it is 1×, `Design.md` §1), the small shield, explosion and arrival, and no gun. Each player owns `MINERS_PER_PLAYER` (two), made when the server first sees their id, docked at the Starbase.
+**The ship.** `ShipClass` gains **`Miner`**, drawn with `Spaceship-Miner` at its facings (64 since 2026-12-13, ADR-028) with its engine animation, in its owner's faction ramp. Its numbers: `MINER_HULL` (60), `MINER_SHIELD` (20), the Frigate's flight model, a collision square of `SHIP_HALF_EXTENT_TILES` (it is 1×, `Design.md` §1), the small shield, explosion and arrival, and no gun. Each player owns `MINERS_PER_PLAYER` (two), made when the server first sees their id, docked at the Starbase.
 
 **Ownership.** A ship's owner is the player id its `Combatant` already carries for the Frigate (step 1); drones have none. Orders are accepted only from the ship's owner (`FlightServer::OrderMiner`; the wire comes in §5). A player's Miners are their own sensors, alongside the Frigate. Ships of one player never damage or ram each other, so a player's Miners and Frigate pass through one another.
 

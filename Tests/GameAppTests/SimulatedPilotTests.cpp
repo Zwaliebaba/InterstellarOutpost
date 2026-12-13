@@ -48,11 +48,11 @@ constexpr Neuron::WorldRect AREA_WORLD{0.0f, 0.0f, 40.0f, 40.0f};
   return state;
 }
 
-/// Whether a pilot at the origin facing +X (D13) fires with one other ship at _otherWorld.
+/// Whether a pilot at the origin facing +X (D49) fires with one other ship at _otherWorld.
 [[nodiscard]] bool FiresAt(Neuron::WorldVector _otherWorld)
 {
   Game::SimulatedPilot pilot(1, AREA_WORLD);
-  return pilot.Next(SnapshotOf(FlyingAt({0.0f, 0.0f}, Neuron::Direction::D13), {_otherWorld})).fire;
+  return pilot.Next(SnapshotOf(FlyingAt({0.0f, 0.0f}, Neuron::Direction::D49), {_otherWorld})).fire;
 }
 
 /// A pilot flying a ship for _ticks, as the server would: its command is applied with ShipFlight, and the next snapshot is
@@ -137,7 +137,7 @@ public:
 
   TEST_METHOD(ItHeadsBackIntoItsAreaFromOutsideAndStaysNear)
   {
-    Flight flight(9, {-60.0f, 20.0f}, Neuron::Direction::D5); // far west of the area, nose pointing further west
+    Flight flight(9, {-60.0f, 20.0f}, Neuron::Direction::D17); // far west of the area, nose pointing further west
     flight.Fly(30 * Game::TICKS_PER_SECOND);
     Assert::IsTrue(flight.ship.PositionWorld().x > -1.0f);
     // From then on it never strays far: it turns for a point inside as soon as it is out.
@@ -168,21 +168,21 @@ public:
   TEST_METHOD(ItDoesNotFireAtItself)
   {
     Game::SimulatedPilot pilot(1, AREA_WORLD);
-    Assert::IsFalse(pilot.Next(SnapshotOf(FlyingAt({0.0f, 0.0f}, Neuron::Direction::D13))).fire);
+    Assert::IsFalse(pilot.Next(SnapshotOf(FlyingAt({0.0f, 0.0f}, Neuron::Direction::D49))).fire);
   }
 
   TEST_METHOD(ItFiresIfAnyOfSeveralShipsIsInTheSights)
   {
     Game::SimulatedPilot pilot(1, AREA_WORLD);
     const Game::WorldSnapshot snapshot =
-      SnapshotOf(FlyingAt({0.0f, 0.0f}, Neuron::Direction::D13), {{-5.0f, 0.0f}, {0.0f, 9.0f}, {6.0f, 0.0f}});
+      SnapshotOf(FlyingAt({0.0f, 0.0f}, Neuron::Direction::D49), {{-5.0f, 0.0f}, {0.0f, 9.0f}, {6.0f, 0.0f}});
     Assert::IsTrue(pilot.Next(snapshot).fire);
   }
 
   TEST_METHOD(WithNoShipItsCommandIsNeutral)
   {
     Game::SimulatedPilot pilot(1, AREA_WORLD);
-    Game::WorldSnapshot snapshot = SnapshotOf(FlyingAt({0.0f, 0.0f}, Neuron::Direction::D13), {{8.0f, 0.0f}});
+    Game::WorldSnapshot snapshot = SnapshotOf(FlyingAt({0.0f, 0.0f}, Neuron::Direction::D49), {{8.0f, 0.0f}});
     snapshot.ownShipId = 0;
     const Game::ShipCommand command = pilot.Next(snapshot);
     Assert::IsTrue(command.throttle == Game::ThrottleInput::Hold);

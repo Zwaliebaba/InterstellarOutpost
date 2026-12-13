@@ -41,8 +41,8 @@ and highlight.
 
 - **Ships** (Frigate, Electronic Warfare, Battleship, Carrier, Colonyship, Cruiser, Destroyer, Tanker, Freighter,
   Miner, Probe, Fighter) are in
-  ship coordinates: `f` forward, `r` right, `z` up, in world units, 16 to a tile. The renderer draws them at the 16
-  facings (`Neuron::DirectionVector`) and writes:
+  ship coordinates: `f` forward, `r` right, `z` up, in world units, 16 to a tile. The renderer draws them at the 64
+  facings (`Neuron::DirectionVector`; `FACINGS` in `RenderModels.lua`) and writes:
   - the `Idle_D<n>` and `Engine_D<n>_Start`/`_Loop`/`_Stop` tags
   - the `Pivot`, `Engine` and `Gun` slices
   - the engine plume, hidden wherever the hull is nearer the viewer

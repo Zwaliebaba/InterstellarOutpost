@@ -57,32 +57,32 @@ public:
     for (int index = 0; index < Neuron::DIRECTION_COUNT; ++index)
     {
       const Neuron::Direction direction = Neuron::DirectionFromIndex(index);
-      Assert::IsTrue(Game::FacingToward(Neuron::DirectionVector(direction) * 7.0f, Neuron::Direction::D5) == direction);
+      Assert::IsTrue(Game::FacingToward(Neuron::DirectionVector(direction) * 7.0f, Neuron::Direction::D17) == direction);
     }
     // Nowhere to go: the facing stays.
-    Assert::IsTrue(Game::FacingToward({0.0f, 0.0f}, Neuron::Direction::D7) == Neuron::Direction::D7);
+    Assert::IsTrue(Game::FacingToward({0.0f, 0.0f}, Neuron::Direction::D25) == Neuron::Direction::D25);
   }
 
   TEST_METHOD(TurnTowardTakesTheShorterWay)
   {
     // Right is up the numbering, clockwise on screen.
     Assert::IsTrue(Game::TurnToward(Neuron::Direction::D1, Neuron::Direction::D1) == Game::TurnInput::None);
-    Assert::IsTrue(Game::TurnToward(Neuron::Direction::D1, Neuron::Direction::D2) == Game::TurnInput::Right);
-    Assert::IsTrue(Game::TurnToward(Neuron::Direction::D1, Neuron::Direction::D16) == Game::TurnInput::Left);
-    Assert::IsTrue(Game::TurnToward(Neuron::Direction::D16, Neuron::Direction::D3) == Game::TurnInput::Right);
-    Assert::IsTrue(Game::TurnToward(Neuron::Direction::D3, Neuron::Direction::D16) == Game::TurnInput::Left);
+    Assert::IsTrue(Game::TurnToward(Neuron::Direction::D1, Neuron::Direction::D5) == Game::TurnInput::Right);
+    Assert::IsTrue(Game::TurnToward(Neuron::Direction::D1, Neuron::Direction::D61) == Game::TurnInput::Left);
+    Assert::IsTrue(Game::TurnToward(Neuron::Direction::D61, Neuron::Direction::D9) == Game::TurnInput::Right);
+    Assert::IsTrue(Game::TurnToward(Neuron::Direction::D9, Neuron::Direction::D61) == Game::TurnInput::Left);
     // Straight behind is either way; it goes right, as both keys at once would not.
-    Assert::IsTrue(Game::TurnToward(Neuron::Direction::D1, Neuron::Direction::D9) == Game::TurnInput::Right);
+    Assert::IsTrue(Game::TurnToward(Neuron::Direction::D1, Neuron::Direction::D33) == Game::TurnInput::Right);
   }
 
   TEST_METHOD(DegreesOffNoseMeasuresFromWhereTheShipFaces)
   {
-    const Neuron::WorldVector noseWorld = Neuron::DirectionVector(Neuron::Direction::D11);
-    Assert::AreEqual(0.0f, Game::DegreesOffNose(Neuron::Direction::D11, noseWorld * 3.0f), 0.01f);
-    Assert::AreEqual(180.0f, Game::DegreesOffNose(Neuron::Direction::D11, noseWorld * -3.0f), 0.01f);
-    Assert::AreEqual(90.0f, Game::DegreesOffNose(Neuron::Direction::D11, Neuron::DirectionVector(Neuron::Direction::D15)), 0.01f);
+    const Neuron::WorldVector noseWorld = Neuron::DirectionVector(Neuron::Direction::D41);
+    Assert::AreEqual(0.0f, Game::DegreesOffNose(Neuron::Direction::D41, noseWorld * 3.0f), 0.01f);
+    Assert::AreEqual(180.0f, Game::DegreesOffNose(Neuron::Direction::D41, noseWorld * -3.0f), 0.01f);
+    Assert::AreEqual(90.0f, Game::DegreesOffNose(Neuron::Direction::D41, Neuron::DirectionVector(Neuron::Direction::D57)), 0.01f);
     Assert::AreEqual(HALF_STEP_DEGREES * 2.0f,
-                     Game::DegreesOffNose(Neuron::Direction::D11, Neuron::DirectionVector(Neuron::Direction::D12)), 0.01f);
+                     Game::DegreesOffNose(Neuron::Direction::D41, Neuron::DirectionVector(Neuron::Direction::D42)), 0.01f);
   }
 
   TEST_METHOD(MoveToArrivesAndStopsFromAnyStart)
@@ -175,7 +175,7 @@ public:
 
   TEST_METHOD(AttackClosesToRangeAndFiresOnlyWhenAimed)
   {
-    const Game::ShipSighting target{{20.0f, 3.0f}, Neuron::Direction::D5};
+    const Game::ShipSighting target{{20.0f, 3.0f}, Neuron::Direction::D17};
     const Game::ShipLookup findTarget = [&target](Game::EntityId _id) -> std::optional<Game::ShipSighting>
     { return _id == 7 ? std::optional(target) : std::nullopt; };
     for (int index = 0; index < Neuron::DIRECTION_COUNT; ++index)
@@ -223,7 +223,7 @@ public:
 
   TEST_METHOD(FollowKeepsStationBehindTheLeader)
   {
-    const Game::ShipSighting leader{{10.0f, 10.0f}, Neuron::Direction::D11};
+    const Game::ShipSighting leader{{10.0f, 10.0f}, Neuron::Direction::D41};
     const Game::ShipLookup findLeader = [&leader](Game::EntityId /*_id*/) -> std::optional<Game::ShipSighting> { return leader; };
     Game::ShipFlight ship({0.0f, 0.0f}, Neuron::Direction::D1);
     Game::OrderPilot pilot(Game::FollowOrder{2});

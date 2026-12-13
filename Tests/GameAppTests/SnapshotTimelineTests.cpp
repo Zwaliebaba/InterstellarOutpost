@@ -49,7 +49,7 @@ public:
   {
     Game::SnapshotTimeline timeline;
     timeline.Add(Snapshot(3, {Ship(1, {}), Ship(2, {0.0f, 0.0f}, Neuron::Direction::D1)}));
-    timeline.Add(Snapshot(6, {Ship(1, {}), Ship(2, {3.0f, 0.0f}, Neuron::Direction::D5)}));
+    timeline.Add(Snapshot(6, {Ship(1, {}), Ship(2, {3.0f, 0.0f}, Neuron::Direction::D17)}));
 
     const std::vector<Game::SensedShip> between = timeline.ShipsAt(4.0);
     Assert::IsNull(Find(between, 1)); // the own ship is the prediction's, not the timeline's
@@ -61,7 +61,7 @@ public:
     const std::vector<Game::SensedShip> pastShips = timeline.ShipsAt(9.5);
     const Game::SensedShip* past = Find(pastShips, 2);
     Assert::AreEqual(3.0f, past->positionWorld.x); // held at the newest, never run on
-    Assert::IsTrue(past->facing == Neuron::Direction::D5);
+    Assert::IsTrue(past->facing == Neuron::Direction::D17);
     const std::vector<Game::SensedShip> earlyShips = timeline.ShipsAt(1.0);
     Assert::AreEqual(0.0f, Find(earlyShips, 2)->positionWorld.x);
   }
