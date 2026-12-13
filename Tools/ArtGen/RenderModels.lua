@@ -24,6 +24,7 @@ local RAMPS = {
   redlamp = ramp{"#cf573c", "#cf573c", "#cf573c", "#cf573c", "#cf573c"},
   teal = ramp{"#253a5e", "#3c5e8b", "#4f8fba", "#73bed3", "#a4dddb"},
   glint = ramp{"#a4dddb", "#a4dddb", "#a4dddb", "#a4dddb", "#a4dddb"},
+  white = ramp{"#ebede9", "#ebede9", "#ebede9", "#ebede9", "#ebede9"},
 }
 local GLOW = ramp{"#ebede9", "#a4dddb", "#73bed3", "#4f8fba", "#3c5e8b", "#253a5e", "#172038"}
 local LIGHT = {-0.2, 0.55, 0.8}
@@ -249,6 +250,21 @@ local function render(F, parts)
         if onLat or onLon then rampName = "hull"; idx = math.max(2, idx)
         elseif b > 0.93 then rampName = "glint"
         else rampName = "green" end
+      end
+      if rampName == "energy" then
+        -- A glowing geodesic shield: cyan panels, a bright lattice, and a white core where it faces the viewer.
+        -- p.pulse (0 to 1) brightens the lattice and widens the core.
+        local th = math.asin(math.max(-1, math.min(1, nw[3])))
+        local band = math.floor(th / 0.5)
+        local ph = math.atan(nw[2], nw[1]) + band * math.pi / 5
+        local u = ph * 5 / (2 * math.pi)
+        local onLat = math.abs(th - math.floor(th / 0.5 + 0.5) * 0.5) < 0.05
+        local onLon = math.abs(u - math.floor(u + 0.5)) < 0.045 * (1 + th)
+        local facing = (nw[1] + nw[2] + nw[3]) / math.sqrt(3)
+        local pulse = p.pulse or 0
+        if facing > 0.99 - 0.006 * pulse then rampName = "white"
+        elseif onLat or onLon then rampName = (pulse > 0.75 or facing > 0.96) and "white" or "glint"
+        else rampName = "teal"; idx = (facing > 0.95 - 0.02 * pulse) and 5 or ((b > -0.05) and 4 or 3) end
       end
       local key = py * W + px
       col[key] = {rampName, idx, top}

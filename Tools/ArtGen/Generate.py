@@ -103,6 +103,7 @@ STATIONS = [
   ("Module", "Orbitals/Orbital-Module.aseprite", 1, 22, 4),
   ("PowerStation", "Structures/Structure-PowerStation.aseprite", 5, 40, 9),
   ("PowerPlant", "Structures/Structure-PowerPlant.aseprite", 2, 24, 5),
+  ("Fusionreactor", "Structures/Structure-Fusionreactor.aseprite", 2, 10, 5),
 ]
 
 STATES = [(kind, size, depth, headroom) for kind in ("Scaffold", "Wreck") for size, depth, headroom in ((2, 5, 28), (5, 9, 36), (6, 9, 40))]
@@ -152,12 +153,11 @@ def icons(job: Job) -> None:
 
 # Commit 2dc2eb25 put eleven stations on lit decks. The structures had first had darker decks (8c3ee13e), so their
 # input is the art before that; the rest come from just before 2dc2eb25. Name, input revision, deck and Deck.lua extras.
-# The PowerStation and the PowerPlant were among them until they became models (STATIONS).
+# The PowerStation, the PowerPlant and the Fusionreactor were among them until they became models (STATIONS).
 SHADOW = "recolor=#202e37>#202e37,#19332d>#202e37"
 DECKED = [
   ("Structures/Structure-Mine", "8c3ee13e~1", 2, 24, 31, 5, ("delete=Layer 5", "clip=shadow", "cliponly=#19332d", SHADOW)),
   ("Structures/Structure-FOB", "8c3ee13e~1", 2, 0, 23, 5, ("delete=Layer 6", "clip=Layer 8", SHADOW)),
-  ("Structures/Structure-Fusionreactor", "2dc2eb25~1", 2, 0, 25, 5, ()),
   ("Orbitals/Orbital-Biosphere", "2dc2eb25~1", 2, 0, 29, 5, ()),
   ("Orbitals/Orbital-City", "2dc2eb25~1", 2, 0, 38, 5, ()),
   ("Orbitals/Orbital-Depot", "2dc2eb25~1", 2, 0, 24, 5, ()),
@@ -200,7 +200,7 @@ def orbitals(job: Job) -> None:
 
 RECIPES = [
   Recipe("ships", list(SHIPS.values()), ships, "the twelve ship models (RenderModels.lua)"),
-  Recipe("stations", [s[1] for s in STATIONS], stations, "the six station models on decks (RenderModels.lua, Deck.lua)"),
+  Recipe("stations", [s[1] for s in STATIONS], stations, "the seven station models on decks (RenderModels.lua, Deck.lua)"),
   Recipe("starbase", ["Orbitals/Orbital-Starbase.aseprite"], starbase, "the HQ (Starbase.lua, Deck.lua, Accents.lua)"),
   Recipe("environment", ["Orbitals/Orbital-MiningRig.aseprite", "Orbitals/Orbital-Solarfield.aseprite"]
          + [f"Environment/{n}.aseprite" for n in ("Asteroid-Large", "Asteroid-Medium", "Asteroid-Small", "Planet")],
@@ -208,7 +208,7 @@ RECIPES = [
   Recipe("states", [f"Structures/Structure-{k}-{s}x{s}.aseprite" for k, s, _, _ in STATES] + ["Effects/Effect-StationDamage.aseprite"],
          states, "wreck and scaffold decks, station damage (StationStates.lua, StationDamage.lua)"),
   Recipe("icons", ["Icons/Icon-ShipClass.aseprite", "Effects/Effect-MiningSpark.aseprite"], icons, "class glyphs and the mining spark (Icons.lua)"),
-  Recipe("decks", [d[0] + ".aseprite" for d in DECKED], decks, "conversion: nine stations put on decks (Deck.lua, Accents.lua)"),
+  Recipe("decks", [d[0] + ".aseprite" for d in DECKED], decks, "conversion: eight stations put on decks (Deck.lua, Accents.lua)"),
   Recipe("orbitals", [f"Orbitals/Orbital-{n}.aseprite" for n in REWORKED] + [d[0] + ".aseprite" for d in DECKED_LATER], orbitals,
          "conversion: the remaining orbitals reworked (Orbitals.lua, Deck.lua, Accents.lua)"),
 ]

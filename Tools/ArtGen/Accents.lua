@@ -25,9 +25,6 @@ local SPECS = {
     recolor = {{"#c7cfcc", "#e8c170", {14, 26, 34, 14}}},
     beacons = {{5, 39, 9, "back"}},
   },
-  ["Structure-Fusionreactor"] = {
-    recolor = {{"#e7d5b3", "#e8c170"}, {"#ebede9", "#de9e41", {36, 39, 28, 14}}},
-  },
   ["Structure-Mine"] = { beacons = {{82, 47, 9, "back"}} },
 }
 
