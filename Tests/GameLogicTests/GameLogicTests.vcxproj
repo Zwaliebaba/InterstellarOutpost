@@ -105,6 +105,7 @@
     <ClCompile Include="BeltSimulationTests.cpp" />
     <ClCompile Include="CheckpointerTests.cpp" />
     <ClCompile Include="CombatTests.cpp" />
+    <ClCompile Include="DroneRoutesTests.cpp" />
     <ClCompile Include="FlightServerTests.cpp" />
     <ClCompile Include="LaserShotsTests.cpp" />
     <ClCompile Include="MiningTests.cpp" />

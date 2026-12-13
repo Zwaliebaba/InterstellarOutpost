@@ -1,7 +1,6 @@
 #include "pch.h"
 
 #include "CombatTuning.h"
-#include "DroneRoutes.h"
 #include "FlightTuning.h"
 #include "SafeZones.h"
 #include "StationField.h"
@@ -11,7 +10,7 @@
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
-namespace GameLogicTests
+namespace GameCommonTests
 {
 
 namespace
@@ -125,30 +124,6 @@ public:
       Assert::IsTrue(nearestCornerTiles >= 3.0f);
     }
   }
-
-  TEST_METHOD(EveryDroneRouteStaysOutsideTheZoneByATileAndThreeTilesFromEveryStation)
-  {
-    const Game::SafeZones zones = Game::MvpSafeZones();
-    const Neuron::WorldRect starbase = StarbaseWorld();
-    for (const auto& route : Game::DRONE_ROUTES)
-    {
-      for (std::size_t index = 0; index < route.size(); ++index)
-      {
-        const Neuron::WorldVector fromWorld = route[index];
-        const Neuron::WorldVector legWorld = route[(index + 1) % route.size()] - fromWorld;
-        for (int step = 0; step <= 100; ++step)
-        {
-          const Neuron::WorldVector pointWorld = fromWorld + legWorld * (static_cast<float>(step) / 100.0f);
-          Assert::IsFalse(zones.InSafeZone(pointWorld));
-          Assert::IsTrue(DistanceToRectTiles(pointWorld, starbase) >= Game::SAFE_ZONE_TILES + 1.0f);
-          for (const Game::StationPlacement& placement : Game::STATION_PLACEMENTS)
-          {
-            Assert::IsTrue(DistanceToRectTiles(pointWorld, Game::FootprintWorld(placement)) >= 3.0f);
-          }
-        }
-      }
-    }
-  }
 };
 
-} // namespace GameLogicTests
+} // namespace GameCommonTests

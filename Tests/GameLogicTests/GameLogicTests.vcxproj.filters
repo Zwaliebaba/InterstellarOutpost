@@ -35,6 +35,9 @@
     <ClCompile Include="CombatTests.cpp">
       <Filter>Combat</Filter>
     </ClCompile>
+    <ClCompile Include="DroneRoutesTests.cpp">
+      <Filter>Orders</Filter>
+    </ClCompile>
     <ClCompile Include="FlightServerTests.cpp">
       <Filter>Simulation</Filter>
     </ClCompile>
