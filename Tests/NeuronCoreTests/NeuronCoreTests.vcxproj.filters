@@ -41,6 +41,12 @@
     <ClCompile Include="LoopbackTransportTests.cpp">
       <Filter>Network</Filter>
     </ClCompile>
+    <ClCompile Include="MessageFramerTests.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="StreamTransportTests.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
     <ClCompile Include="TickClockTests.cpp">
       <Filter>Time</Filter>
     </ClCompile>

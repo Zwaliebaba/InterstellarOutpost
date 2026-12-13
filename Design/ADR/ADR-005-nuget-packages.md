@@ -29,6 +29,8 @@ The owner settled that the server runs on **Windows only** (`Design/Design.md`).
 ## Left open
 
 - **Linking.** A static library passes on neither the import library nor the DLL a package's `.targets` would copy. The first code that calls MsQuic or PIX adds that package to every project that links it, the executable and the test DLL, so that `msquic.dll` or `WinPixEventRuntime.dll` lands beside them.
+  *2026-12-13: settled for MsQuic by [ADR-019](ADR-019-quic-on-localhost.md). The executable imports it; no test DLL calls it.*
 - **What C++/WinRT is for.** No API was named when it was added. Its targets generate projection headers on every build of `NeuronClient`, which is a build-time cost paid before anything uses them.
 - **clang-tidy and package headers.** `Build/RunClangTidy.py` passes the include directories the project files list. A package adds its own through its `.props`, so the first file that includes a package header needs the runner to learn that directory.
+  *2026-12-13: settled by [ADR-019](ADR-019-quic-on-localhost.md). MsQuic adds its directory in its `.targets`, and the runner now reads it from there.*
 - **Licences.** The packages arrive through NuGet with their licence terms; whether any of them must ship a notice with the game is the owner's to settle before a release.

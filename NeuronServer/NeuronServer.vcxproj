@@ -79,10 +79,16 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="ConnectionTable.h" />
+    <ClInclude Include="QuicListener.h" />
+    <ClInclude Include="QuicServerApi.h" />
+    <ClInclude Include="ServerCertificate.h" />
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ConnectionTable.cpp" />
+    <ClCompile Include="QuicListener.cpp" />
+    <ClCompile Include="QuicServerApi.cpp" />
+    <ClCompile Include="ServerCertificate.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>

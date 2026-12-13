@@ -1,6 +1,6 @@
 # MVP 3 — One sector, many pilots, over QUIC
 
-**Status: drafted 2026-12-13 from the owner's answers (§0). Steps 1, 3, 4 and 5 are built: the measurement run ([ADR-016](ADR/ADR-016-measurement-run.md)), the scale fixes ([ADR-020](ADR/ADR-020-sensor-and-ram-grid.md)), the safe zone ([ADR-017](ADR/ADR-017-safe-zone.md)) and faction colours ([ADR-018](ADR/ADR-018-faction-colors.md)). Step 2 (MsQuic) is not yet. The build is planned in five steps (§8), each merged on its own. The HUD, added at the owner's request on 2026-12-13, is built too ([`HUD.md`](HUD.md), [ADR-021](ADR/ADR-021-hud-and-directwrite-text.md)).**
+**Status: drafted 2026-12-13 from the owner's answers (§0). All five steps are built: the measurement run ([ADR-016](ADR/ADR-016-measurement-run.md)), MsQuic on localhost ([ADR-019](ADR/ADR-019-quic-on-localhost.md)), the scale fixes ([ADR-020](ADR/ADR-020-sensor-and-ram-grid.md)), the safe zone ([ADR-017](ADR/ADR-017-safe-zone.md)) and faction colours ([ADR-018](ADR/ADR-018-faction-colors.md)). The build was planned in five steps (§8), each merged on its own. The HUD, added at the owner's request on 2026-12-13, is built too ([`HUD.md`](HUD.md), [ADR-021](ADR/ADR-021-hud-and-directwrite-text.md)).**
 
 The third playable build. MVP 2 made the sector a shared sky, but it was tested only with one pilot over an in-memory link. This slice puts load and a real network stack under that sky. **The server still runs inside the executable and the owner plays with one client.** But the client reaches the server through **MsQuic on localhost**, and a separate headless run fills the sector with **simulated players**, so what one server can carry is **measured** rather than assumed. The play build gains the two settled rules that a crowd needs: **a safe zone round the Starbase with open PvP everywhere else**, and **factions drawn in their own colours**.
 
@@ -80,35 +80,35 @@ The sessions arrive outside the safe zone, so PvP applies and sessions of any fa
 
 ---
 
-## 3. MsQuic on localhost — *proposed*
+## 3. MsQuic on localhost — *built; [ADR-019](ADR/ADR-019-quic-on-localhost.md)*
 
 **Both ends live in this process and talk over the loopback interface.**
 
 - **Server side (`NeuronServer`).** A `QuicListener` binds `127.0.0.1` on a port the OS chooses. Binding to loopback means no other machine can connect and Windows Firewall raises no prompt. The listener hands each accepted connection to the game as a `Transport`.
 - **Client side (`NeuronClient`).** A `QuicClientTransport` connects to that port.
-- **Who calls MsQuic.** ADR-005 already names `NeuronClient` and `NeuronServer` as the two libraries that reference MsQuic, and keeps the shared libraries free of it. The length-prefixed framing is plain bytes, so `NeuronCore` gets a `MessageFramer` that both sides use and that is tested without a socket.
+- **Who calls MsQuic.** ADR-005 already names `NeuronClient` and `NeuronServer` as the two libraries that reference MsQuic, and keeps the shared libraries free of it. The length-prefixed framing is plain bytes, so `NeuronCore` has a `MessageFramer` that both sides use and that is tested without a socket, and a `StreamTransport` that turns the bytes a stream delivers into the messages a `Transport` hands out.
 
-**One bidirectional stream per connection carries every message**, in both directions, framed as a 4-byte little-endian length followed by the message. A message longer than `MAX_MESSAGE_BYTES` closes the connection, as a malformed message does today.
+**One bidirectional stream per connection carries every message**, in both directions, framed as a 4-byte little-endian length followed by the message. The client opens it; the server accepts that one and refuses any other. An empty message is legal, as it is on the loopback. A message longer than `MAX_MESSAGE_BYTES` closes the connection, as a malformed message does today: the sender refuses to send it and closes, and a receiver that reads a longer length closes. A peer that sends faster than the game takes messages is cut off once 8 MiB of messages wait unread (`MAX_QUEUED_BYTES`).
 
 The stream is reliable and ordered, which is exactly what `Transport` promises and what the game code assumes. A loss on a reliable stream would stall every later snapshot (head-of-line blocking), but localhost does not lose packets. Snapshots on datagrams, and events with acknowledgements, are the out-of-process split's to design. ADR-010 already left them there.
 
 **Certificates: an ephemeral one, pinned.** QUIC always runs TLS 1.3, and Schannel needs a certificate with a private key.
 
-- **The server creates a self-signed certificate at start-up**, with `CertCreateSelfSignCertificate` and a CNG key from the Windows SDK. It is never written to a file.
-- **The client is handed that certificate's SHA-256 hash in the process.** It accepts the server only if the presented certificate matches, checked in `QUIC_CONNECTION_EVENT_PEER_CERTIFICATE_RECEIVED`.
-- **Validation is never turned off without the pin.** `NO_CERTIFICATE_VALIDATION` is set only together with `INDICATE_CERTIFICATE_RECEIVED` and the comparison.
-- **Known risk: Schannel may refuse an ephemeral key.** Historically it has refused keys it can't reach from LSASS. If it does, the fallback is a persisted key in the user's key store, created once and named for the game. The step's ADR records which one was used and why.
+- **The server creates a self-signed certificate at start-up**, with `CertCreateSelfSignCertificate` and a CNG key from the Windows SDK. The certificate is never written to a file or a certificate store.
+- **The key is the persisted one, from the start.** Schannel signs the handshake in LSASS, which cannot reach a key that lives only in the game's process, so the key is a 2048-bit RSA key in the user's key store, created once and named for the game, as MsQuic's own self-signed certificates do. It can sign and cannot be exported.
+- **The client is handed that certificate's DER bytes in the process**, not a hash of them: the bytes are already in the process, and comparing them whole needs no hashing code. It accepts the server only if the presented certificate is the same, byte for byte, checked in `QUIC_CONNECTION_EVENT_PEER_CERTIFICATE_RECEIVED`. A different certificate, no certificate or an empty pin fails the handshake.
+- **Validation is never turned off without the pin.** `NO_CERTIFICATE_VALIDATION` is set only together with `INDICATE_CERTIFICATE_RECEIVED` and the comparison, in a configuration only `QuicClientTransport` can use.
 
 **Threads stay out of the game.** MsQuic calls back on its own worker threads.
 
 - **Receiving.** The transport assembles frames on those threads and queues whole messages under a mutex.
 - **Sending.** `Send` copies the message into a buffer that lives until `QUIC_STREAM_EVENT_SEND_COMPLETE`.
 - **The game loop is unchanged.** It still polls `Receive` once a tick on one thread, as it does the loopback today.
-- **Closing.** `IsOpen` turns false at `SHUTDOWN_COMPLETE`.
+- **Closing.** `Close` finishes the stream gracefully, so what was sent before it still arrives. `IsOpen` turns false as soon as either end starts the shutdown, not only at `SHUTDOWN_COMPLETE`; messages that arrived before are still delivered. Destroying a transport shuts its connection down and waits, up to a second, for `SHUTDOWN_COMPLETE` before it frees anything.
 
-**The play build** starts the listener, connects its one client and wraps the client's end in `DelayedTransport`, so F8 adds delay on top of the real stack.
+**The play build** starts the listener, connects its one client and wraps both ends in `DelayedTransport`, so F8 adds delay each way on top of the real stack, as it did over the loopback. The server's ends join it between ticks, as the listener accepts them. The loopback is no longer in the play build. `InterstellarOutpost.exe --quic-check` runs the connection end to end without a window, and CI runs it after the tests.
 
-**Linking.** `msquic.dll` is copied beside the executable and beside each test DLL that exercises QUIC. That settles what ADR-005 left open about linking.
+**Linking.** The executable imports MsQuic's `.targets`, which link `msquic.lib` and copy `msquic.dll` beside it, and links `ncrypt.lib` and `crypt32.lib` for the certificate. No test DLL calls MsQuic, so none needs it. That settles what ADR-005 left open about linking.
 
 | Constant | Start | Intent |
 |---|---|---|
@@ -216,8 +216,8 @@ Each step is a PR of its own, merged before the next starts, with its ADR in the
 | Step | What | Why in this order |
 |---|---|---|
 | 1 | Simulated sessions and `--measure` over the loopback (§2). The first figures go into the ADR. *Built.* | It measures the current server before anything is changed, which is the baseline §6 needs. |
-| 2 | MsQuic on localhost (§3), the play build and `--measure` both | The biggest unknown: this Linux container can't run Schannel QUIC, so CI on Windows and the owner's machine are its first real runs. Starting it early leaves time if the certificate fallback is needed. |
-| 3 | Scale fixes (§6), measured before and after over both transports. *Built over loopback ([ADR-020](ADR/ADR-020-sensor-and-ram-grid.md)); the QUIC column waits for step 2.* | It needs step 1's baseline and step 2's stack cost. |
+| 2 | MsQuic on localhost (§3), the play build and `--measure` both. *Built ([ADR-019](ADR/ADR-019-quic-on-localhost.md)).* | The biggest unknown: this Linux container can't run Schannel QUIC, so CI on Windows and the owner's machine are its first real runs. Starting it early leaves time if the certificate fallback is needed. |
+| 3 | Scale fixes (§6), measured before and after over both transports. *Built over loopback ([ADR-020](ADR/ADR-020-sensor-and-ram-grid.md)); the QUIC figures, on the fixed server, are in ADR-019.* | It needs step 1's baseline and step 2's stack cost. |
 | 4 | The safe zone, the moved start point and drone routes (§4). *Built.* | Server rules only. Independent of 2 and 3. |
 | 5 | Faction colours (§5). *Built.* | Renderer only. Independent of all of the above. |
 | 6 | The HUD, added at the owner's request on 2026-12-13: top bar, minimap and ship panel, with DirectWrite text. *Built; [`HUD.md`](HUD.md), [ADR-021](ADR/ADR-021-hud-and-directwrite-text.md).* | Client only. Independent of all of the above. |

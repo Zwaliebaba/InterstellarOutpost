@@ -13,6 +13,9 @@
     <Filter Include="Rendering">
       <UniqueIdentifier>{18bfc8cb-7725-5d44-9b00-498fc3a98906}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Network">
+      <UniqueIdentifier>{bf8a1913-b143-515d-a4d6-caf16e6bfeb1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Sprites">
       <UniqueIdentifier>{c5de6f40-3d5d-5f8d-8c64-b51d60362cdd}</UniqueIdentifier>
     </Filter>
@@ -47,6 +50,12 @@
     </ClInclude>
     <ClInclude Include="OverlayBatch.h">
       <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="QuicApi.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="QuicClientTransport.h">
+      <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="SpriteAnimator.h">
       <Filter>Sprites</Filter>
@@ -94,6 +103,12 @@
     </ClCompile>
     <ClCompile Include="OverlayBatch.cpp">
       <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="QuicApi.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="QuicClientTransport.cpp">
+      <Filter>Network</Filter>
     </ClCompile>
     <ClCompile Include="SpriteAnimator.cpp">
       <Filter>Sprites</Filter>

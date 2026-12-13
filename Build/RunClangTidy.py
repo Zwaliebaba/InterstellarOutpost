@@ -28,9 +28,9 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
-from ProjectTree import ROOT, Project, expand, load_projects, relative, split_list
+from ProjectTree import ROOT, Project, expand, load_projects, relative, split_list, tag
 
 CONFIGURATION = "Debug"
 
@@ -90,7 +90,23 @@ def compiler_arguments(project: Project) -> list[str]:
     # a system directory, so clang-tidy reports nothing inside it.
     inside = path.resolve().is_relative_to(ROOT)
     arguments.append(("/I" if inside else "/imsvc") + str(path))
+  arguments += [f"/imsvc{path}" for path in package_include_directories(project)]
   return arguments
+
+
+def package_include_directories(project: Project) -> list[Path]:
+  """The include folders the project's NuGet packages add in their .targets, which this script does not evaluate. MsQuic
+  adds the include folder beside its .targets (ADR-019); a package with no such folder adds nothing here. Packages are
+  somebody else's headers, so they are system directories, though restored inside the repository."""
+  directories = []
+  for element in project.root.iter(tag("Import")):
+    targets = PureWindowsPath(element.get("Project", ""))
+    if "packages" not in targets.parts or targets.suffix != ".targets":
+      continue
+    include = (project.folder / targets.parent.as_posix() / "include").resolve()
+    if include.is_dir():
+      directories.append(include)
+  return directories
 
 
 def collect_units(projects: list[Project], only: set[Path]) -> list[Unit]:

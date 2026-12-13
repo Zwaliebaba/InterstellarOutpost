@@ -45,6 +45,12 @@
     <ClInclude Include="LoopbackTransport.h">
       <Filter>Network</Filter>
     </ClInclude>
+    <ClInclude Include="MessageFramer.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="StreamTransport.h">
+      <Filter>Network</Filter>
+    </ClInclude>
     <ClInclude Include="TickClock.h">
       <Filter>Time</Filter>
     </ClInclude>
@@ -81,6 +87,12 @@
       <Filter>Serialization</Filter>
     </ClCompile>
     <ClCompile Include="LoopbackTransport.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="MessageFramer.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="StreamTransport.cpp">
       <Filter>Network</Filter>
     </ClCompile>
     <ClCompile Include="TickClock.cpp">

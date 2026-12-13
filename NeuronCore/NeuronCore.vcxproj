@@ -84,6 +84,8 @@
     <ClInclude Include="IsoProjection.h" />
     <ClInclude Include="JsonValue.h" />
     <ClInclude Include="LoopbackTransport.h" />
+    <ClInclude Include="MessageFramer.h" />
+    <ClInclude Include="StreamTransport.h" />
     <ClInclude Include="TickClock.h" />
     <ClInclude Include="TickStatistics.h" />
     <ClInclude Include="Transport.h" />
@@ -98,6 +100,8 @@
     <ClCompile Include="Direction.cpp" />
     <ClCompile Include="JsonValue.cpp" />
     <ClCompile Include="LoopbackTransport.cpp" />
+    <ClCompile Include="MessageFramer.cpp" />
+    <ClCompile Include="StreamTransport.cpp" />
     <ClCompile Include="TickClock.cpp" />
     <ClCompile Include="TickStatistics.cpp" />
     <ClCompile Include="pch.cpp">

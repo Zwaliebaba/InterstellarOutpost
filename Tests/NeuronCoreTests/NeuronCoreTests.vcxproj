@@ -108,6 +108,8 @@
     <ClCompile Include="IsoProjectionTests.cpp" />
     <ClCompile Include="JsonValueTests.cpp" />
     <ClCompile Include="LoopbackTransportTests.cpp" />
+    <ClCompile Include="MessageFramerTests.cpp" />
+    <ClCompile Include="StreamTransportTests.cpp" />
     <ClCompile Include="TickClockTests.cpp" />
     <ClCompile Include="TickStatisticsTests.cpp" />
     <ClCompile Include="pch.cpp">
