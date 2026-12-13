@@ -1376,9 +1376,10 @@ public:
     Game::FlightServer running(1, Game::ZoneKind::PvP, NoSafeZones());
     running.AddDrone(FAR_PATROL);
     std::optional<TestPilot> target;
-    target.emplace(running, NewTestPlayerId(), Neuron::WorldVector{Game::SHIP_START_WORLD.x, Game::SHIP_START_WORLD.y + 8.0f}, 2);
+    target.emplace(running, NewTestPlayerId(), Neuron::WorldVector{Game::SHIP_START_WORLD.x, Game::SHIP_START_WORLD.y + 8.0f},
+                   Game::Faction{2});
     std::optional<TestPilot> shooter;
-    shooter.emplace(running, NewTestPlayerId(), Game::SHIP_START_WORLD, 2);
+    shooter.emplace(running, NewTestPlayerId(), Game::SHIP_START_WORLD, Game::Faction{2});
     const Game::PlayerId targetId = target->playerId;
     shooter->Send(FIRE);
     shooter->Send(HOLD);
