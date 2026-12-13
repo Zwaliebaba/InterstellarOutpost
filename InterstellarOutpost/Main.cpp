@@ -58,6 +58,12 @@ constexpr double MAX_FRAME_SECONDS = 0.25;
 // (Design/MVP-Combat.md §6). Debugging only: QUIC on 127.0.0.1 adds next to none.
 constexpr std::array<std::uint64_t, 4> DEBUG_DELAYS_MS = {0, 50, 100, 200};
 constexpr std::uint64_t DEBUG_JITTER_DIVISOR = 5;
+
+#if defined(_DEBUG)
+// A Debug build tells the debugger how many orders the server has refused, once this many ticks (a minute) and only when the
+// count has changed since it last did (ADR-029). A refused order is otherwise silent.
+constexpr std::uint32_t DROPPED_ORDERS_LOG_TICKS = 60 * static_cast<std::uint32_t>(Game::TICKS_PER_SECOND);
+#endif
 constexpr std::uint64_t DELAY_SEED_TO_SERVER = 0x5EED0001u;
 constexpr std::uint64_t DELAY_SEED_TO_CLIENT = 0x5EED0002u;
 
@@ -380,6 +386,9 @@ int Run(HINSTANCE _instance)
   std::uint64_t serverEndSeed = DELAY_SEED_TO_SERVER;
   std::size_t delayIndex = 0;
   bool delayKeyWasDown = false;
+#if defined(_DEBUG)
+  std::uint64_t droppedOrdersLogged = 0;
+#endif
   Neuron::TickClock clock(static_cast<double>(Game::TICK_SECONDS), MAX_FRAME_SECONDS);
 
   LARGE_INTEGER frequency{};
@@ -464,6 +473,13 @@ int Run(HINSTANCE _instance)
         scene.Tick(client.UnappliedCommands().back());
       }
       server.Tick();
+#if defined(_DEBUG)
+      if (server.CurrentTick() % DROPPED_ORDERS_LOG_TICKS == 0 && server.DroppedOrders() != droppedOrdersLogged)
+      {
+        droppedOrdersLogged = server.DroppedOrders();
+        OutputDebugStringA(("Server: " + std::to_string(droppedOrdersLogged) + " orders dropped so far.\n").c_str());
+      }
+#endif
       checkpointer.Tick(server.CurrentTick(), captureWorld);
       Game::WorldSnapshot snapshot;
       while (client.Receive(snapshot))

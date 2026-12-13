@@ -560,9 +560,10 @@ void FlightServer::ResolveRams()
       const Combatant secondStanding = standing[secondIndex];
       const Neuron::WorldRect firstBounds = boundsWorld[firstIndex];
       const Neuron::WorldRect secondBounds = boundsWorld[secondIndex];
-      // Ships that can't damage each other pass through each other.
+      // Ships that can't damage each other pass through each other, and so do two players' Miners (ADR-029).
       if (!Neuron::Overlaps(firstBounds, secondBounds) || !CanDamage(firstStanding, secondStanding, m_zone) ||
-          !CanDamage(secondStanding, firstStanding, m_zone))
+          !CanDamage(secondStanding, firstStanding, m_zone) ||
+          (first.shipClass == ShipClass::Miner && second.shipClass == ShipClass::Miner))
       {
         continue;
       }
@@ -936,6 +937,9 @@ void FlightServer::SendSnapshots()
     sensed.thrusting = ship.flight.IsThrusting();
   }
   std::vector<SensedShip> ownersView(sensedShips);
+  // A Miner at its berth is sensed by its owner alone (ADR-029): every player's Miners dock at the same two berths, so sending
+  // them to everyone cost more than all the rest of the snapshot.
+  std::vector<bool> dockedMiner(m_ships.size(), false);
   const auto indexOf = [this](EntityId _id)
   { return static_cast<std::size_t>(std::ranges::lower_bound(m_ships, _id, {}, &Ship::id) - m_ships.begin()); };
   for (const Pilot& pilot : m_pilots)
@@ -949,6 +953,7 @@ void FlightServer::SendSnapshots()
         ownersView[index].mining = miner.work.IsMining();
         ownersView[index].cargoOre = static_cast<std::uint8_t>(miner.work.CargoOre());
         ownersView[index].minerPhase = miner.work.Phase();
+        dockedMiner[index] = miner.work.Phase() == MinerPhase::Docked;
       }
     }
   }
@@ -995,18 +1000,30 @@ void FlightServer::SendSnapshots()
       // Nothing to fly: where it was lost, so the client's view can stay there.
       snapshot.ownShip.positionWorld = pilot.lostWorld;
     }
-    // What the player senses is some of the ships, in their order, so one pass along them finds every record.
+    // What the player senses is some of the ships, in their order, so one pass along them finds every record. Another player's
+    // docked Miner is dropped from what they sense, and so is not "sensed before" when it undocks: it appears once it is in
+    // range, as a ship coming into range does.
     ships.clear();
     std::size_t next = 0;
-    for (const EntityId id : pilot.sensed)
+    std::size_t kept = 0;
+    for (std::size_t sensedIndex = 0; sensedIndex < pilot.sensed.size(); ++sensedIndex)
     {
+      const EntityId id = pilot.sensed[sensedIndex];
       while (m_ships[next].id != id)
       {
         ++next;
       }
-      ships.push_back(m_ships[next].combatant.playerId == pilot.playerId ? ownerRecords[next] : records[next]);
+      const bool own = m_ships[next].combatant.playerId == pilot.playerId;
+      if (dockedMiner[next] && !own)
+      {
+        ++next;
+        continue;
+      }
+      pilot.sensed[kept++] = id;
+      ships.push_back(own ? ownerRecords[next] : records[next]);
       ++next;
     }
+    pilot.sensed.resize(kept);
     snapshot.shotsFired = std::move(pilot.events.fired);
     snapshot.shotsEnded = std::move(pilot.events.ended);
     snapshot.collisions = std::move(pilot.events.collisions);

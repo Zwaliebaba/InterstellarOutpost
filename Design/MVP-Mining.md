@@ -1,6 +1,6 @@
 # MVP 4 — Mine a belt, and keep it
 
-**Status: drafted 2026-12-13 from the owner's answers (§0). The build is planned in five steps (§9), each merged on its own. Step 1 is built: identity and the world store ([ADR-022](ADR/ADR-022-world-store.md)). Step 2 is built: the belt ([ADR-023](ADR/ADR-023-asteroid-belt.md)). The two are merged: the world store keeps the belt. Step 3 is built: the Miners, their orders and the stockpile ([ADR-024](ADR/ADR-024-miners-and-mining.md)). Step 4 is built: the mouse, selection and `OrderRequest` ([ADR-026](ADR/ADR-026-mouse-selection-and-orders.md)). Step 5 is built: the HUD's ore readout, Miners panel and minimap additions ([ADR-027](ADR/ADR-027-hud-mining.md)).**
+**Status: drafted 2026-12-13 from the owner's answers (§0). The build is planned in five steps (§9), each merged on its own. Step 1 is built: identity and the world store ([ADR-022](ADR/ADR-022-world-store.md)). Step 2 is built: the belt ([ADR-023](ADR/ADR-023-asteroid-belt.md)). The two are merged: the world store keeps the belt. Step 3 is built: the Miners, their orders and the stockpile ([ADR-024](ADR/ADR-024-miners-and-mining.md)). Step 4 is built: the mouse, selection and `OrderRequest` ([ADR-026](ADR/ADR-026-mouse-selection-and-orders.md)). Step 5 is built: the HUD's ore readout, Miners panel and minimap additions ([ADR-027](ADR/ADR-027-hud-mining.md)). The owner's four answers after steps 4 and 5 are built ([ADR-029](ADR/ADR-029-miner-visibility-and-ramming.md), §0 items 16 to 19).**
 
 The fourth playable build, and the first slice of the outpost game `Design.md` settles as the core of play. The first three MVPs built the pilot's half: flying, fighting, and a server that carries a crowd. This one builds the first piece of the other half. **An asteroid belt drifts past the field. The player orders two Miners to it with the mouse. They cut ore, haul it to the Starbase and add it to a stockpile the HUD shows. The drones can kill them on the way.** And from this build on, **the world is kept**: the stockpile, the ships, the drones and the rocks are as they were when the game last closed.
 
@@ -31,6 +31,10 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 13. **A player is a local profile**: an id made on first run and kept on this machine. No login, no password.
 14. **A fresh world is made by deleting the save files.** There is no flag and no migration. A save the game cannot read is refused with a message that names the file, never overwritten.
 15. **Built now, in parallel with the owner's Windows checks of MVP 3.** Nothing here waits for the bandwidth or sector decisions.
+16. **A docked Miner is sensed only by its owner** (2026-12-13, after the step 3 measurement). Every player's Miners dock at the same berths, so sending them to everyone multiplied the tick and the bytes by three or four at 400 sessions. A Miner appears to others once it undocks and leaves their view when it docks ([ADR-029](ADR/ADR-029-miner-visibility-and-ramming.md)).
+17. **Miners of different players do not ram each other** (2026-12-13). They pass through each other and take no damage from each other. Drones and Frigates still ram and damage Miners.
+18. **The minimap shows the whole belt** (2026-12-13), every rock, whether or not a ship of the player's senses it, as it does now. No code changes.
+19. **A refused order stays silent** (2026-12-13): no message to the player, and the order marker still shows. A Debug build logs the server's `DroppedOrders` count once a minute when it changed; a Release build logs nothing.
 
 ---
 
@@ -114,7 +118,7 @@ ADR-022 compared the three candidates. **The server writes one versioned binary 
 
 **The ship.** `ShipClass` gains **`Miner`**, drawn with `Spaceship-Miner` at its 16 facings with its engine animation, in its owner's faction ramp. Its numbers: `MINER_HULL` (60), `MINER_SHIELD` (20), the Frigate's flight model, a collision square of `SHIP_HALF_EXTENT_TILES` (it is 1×, `Design.md` §1), the small shield, explosion and arrival, and no gun. Each player owns `MINERS_PER_PLAYER` (two), made when the server first sees their id, docked at the Starbase.
 
-**Ownership.** A ship's owner is the player id its `Combatant` already carries for the Frigate (step 1); drones have none. Orders are accepted only from the ship's owner (`FlightServer::OrderMiner`; the wire comes in §5). A player's Miners are their own sensors, alongside the Frigate. Ships of one player never damage or ram each other, so a player's Miners and Frigate pass through one another.
+**Ownership.** A ship's owner is the player id its `Combatant` already carries for the Frigate (step 1); drones have none. Orders are accepted only from the ship's owner (`FlightServer::OrderMiner`; the wire comes in §5). A player's Miners are their own sensors, alongside the Frigate, docked or not. A docked Miner is sent to its owner alone (§0, 16). Ships of one player never damage or ram each other, so a player's Miners and Frigate pass through one another, and so do two players' Miners (§0, 17).
 
 **Two new orders** join ADR-011's `Order`, flown by `MinerWork` (`GameLogic/Mining.h`) with `OrderPilot`'s steering. A Miner is always in one of four phases: `Docked`, `ToRock`, `Mining`, `Hauling`.
 

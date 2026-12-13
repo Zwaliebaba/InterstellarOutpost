@@ -859,6 +859,165 @@ public:
     Assert::IsFalse(pilot.transport->IsOpen());
     Assert::AreEqual(std::uint64_t{0}, server.DroppedOrders());
   }
+
+  TEST_METHOD(AnotherPlayersDockedMinerIsNotSentAndAppearsOnceItUndocks)
+  {
+    // Two players in rival factions, both at the start: their Miners share the berths and each side senses the other's Frigate.
+    Game::FlightServer server(1);
+    server.Belt().Restore(BeltOf({RockAt(1, Game::ROCK_ORE_LARGE, 0, ROCK_WORLD)}));
+    MiningPilot mine(server, MiningPlayerId(30));
+    MiningPilot rival(server, MiningPlayerId(31), Game::SHIP_START_WORLD, Game::Faction{2});
+    TickTimes(server, mine, 2);
+    rival.Drain();
+    const std::vector<Game::EntityId> rivalMiners = server.MinerShips(rival.playerId);
+    const std::vector<Game::EntityId> myMiners = server.MinerShips(mine.playerId);
+    Assert::AreEqual(std::size_t{Game::MINERS_PER_PLAYER}, rivalMiners.size());
+    // Docked, the rival's Miners are not in my snapshot, though their Frigate is; mine are, and are mine.
+    Assert::IsNotNull(SensedShip(mine.latest, rival.latest.ownShipId));
+    for (const Game::EntityId minerId : rivalMiners)
+    {
+      Assert::IsNull(SensedShip(mine.latest, minerId));
+    }
+    for (const Game::EntityId minerId : myMiners)
+    {
+      const Game::SensedShip* own = SensedShip(mine.latest, minerId);
+      Assert::IsNotNull(own);
+      Assert::IsTrue(own->ownedByYou);
+    }
+    for (const Game::EntityId minerId : rivalMiners)
+    {
+      Assert::IsNotNull(SensedShip(rival.latest, minerId)); // the rival is sent their own
+    }
+
+    // The rival sends one out: it is in my snapshot once it is under way, and leaves it when it is docked again.
+    const Game::EntityId sentOut = rivalMiners.front();
+    Assert::IsTrue(server.OrderMiner(rival.playerId, sentOut, Game::MineOrder{1}));
+    TickUntil(server, mine, LEG_TICKS, [&] { return SensedShip(mine.latest, sentOut) != nullptr; });
+    Assert::IsFalse(InPhase(server, rival, 0, Game::MinerPhase::Docked));
+    Assert::IsNull(SensedShip(mine.latest, rivalMiners.back())); // the other is still docked
+    Assert::IsTrue(server.OrderMiner(rival.playerId, sentOut, Game::DockOrder{}));
+    TickUntil(server, mine, LEG_TICKS, [&] { return InPhase(server, rival, 0, Game::MinerPhase::Docked); });
+    TickTimes(server, mine, 1);
+    Assert::IsNull(SensedShip(mine.latest, sentOut));
+  }
+
+  TEST_METHOD(ADockedMinerStillSensesForItsSideAndIsSentToItsOwnersSide)
+  {
+    // The Frigate is far from the dock; a drone near it is sensed through the docked Miners, which stay observers, and a
+    // player of the same side sees none of them: only their owner is sent a docked Miner.
+    constexpr std::array<Neuron::WorldVector, 2> NEAR_DOCK = {{{47.0f, 33.0f}, {47.0f, 34.0f}}};
+    Game::FlightServer server(1);
+    const Game::EntityId droneId = server.AddDrone(NEAR_DOCK);
+    MiningPilot owner(server, MiningPlayerId(32), {-40.0f, -40.0f});
+    MiningPilot ally(server, MiningPlayerId(33), {-40.0f, -43.0f});
+    server.Tick();
+    owner.Drain();
+    ally.Drain();
+    Assert::IsNotNull(SensedShip(owner.latest, droneId));
+    Assert::IsNotNull(SensedShip(ally.latest, droneId)); // the allies' Miners at the dock are observers for both
+    for (const Game::EntityId minerId : server.MinerShips(owner.playerId))
+    {
+      Assert::IsNotNull(SensedShip(owner.latest, minerId));
+      Assert::IsNull(SensedShip(ally.latest, minerId));
+    }
+  }
+
+  TEST_METHOD(TwoPlayersMinersPassThroughEachOtherAndTakeNoDamage)
+  {
+    // No safe zone, so nothing but the Miners' own rule keeps them from ramming: they are on top of each other at the berths
+    // and then converge on one rock.
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones());
+    server.Belt().Restore(BeltOf({RockAt(1, Game::ROCK_ORE_LARGE, 0, ROCK_WORLD)}));
+    MiningPilot first(server, MiningPlayerId(34), {-40.0f, -40.0f});
+    MiningPilot second(server, MiningPlayerId(35), {-40.0f, -43.0f}, Game::Faction{2});
+    TickTimes(server, first, 2);
+    second.Drain();
+    for (const MiningPilot* pilot : {&first, &second})
+    {
+      for (std::size_t index = 0; index < static_cast<std::size_t>(Game::MINERS_PER_PLAYER); ++index)
+      {
+        // Not pushed apart where they entered.
+        const Game::MinerRecord kept = KeptMiner(server, pilot->playerId, index);
+        Assert::AreEqual(Game::MinerDockWorld(index).x, kept.ship.flight.positionWorld.x);
+        Assert::AreEqual(Game::MinerDockWorld(index).y, kept.ship.flight.positionWorld.y);
+      }
+    }
+    for (const MiningPilot* pilot : {&first, &second})
+    {
+      for (const Game::EntityId minerId : server.MinerShips(pilot->playerId))
+      {
+        Assert::IsTrue(server.OrderMiner(pilot->playerId, minerId, Game::MineOrder{1}));
+      }
+    }
+    for (int tick = 0; tick < 40 * Game::TICKS_PER_SECOND; ++tick)
+    {
+      server.Tick();
+      first.Drain();
+      second.Drain();
+    }
+    for (MiningPilot* pilot : {&first, &second})
+    {
+      for (const Game::WorldSnapshot& snapshot : pilot->snapshots)
+      {
+        Assert::IsTrue(snapshot.collisions.empty());
+        Assert::IsTrue(snapshot.destroyed.empty());
+      }
+      for (std::size_t index = 0; index < static_cast<std::size_t>(Game::MINERS_PER_PLAYER); ++index)
+      {
+        const Game::MinerRecord kept = KeptMiner(server, pilot->playerId, index);
+        Assert::AreEqual(Game::MINER_HULL, kept.ship.hull);
+        Assert::AreEqual(Game::MINER_SHIELD, kept.ship.shield);
+      }
+    }
+  }
+
+  TEST_METHOD(AFrigateStillRamsAndDamagesAnotherPlayersMiner)
+  {
+    // The rival's Frigate arrives south of the first berth, facing north, and flies into the Miner docked there.
+    const Neuron::WorldVector berthWorld = Game::MinerDockWorld(0);
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones());
+    MiningPilot owner(server, MiningPlayerId(36), {-40.0f, -40.0f});
+    MiningPilot rammer(server, MiningPlayerId(37), {berthWorld.x, berthWorld.y - 8.0f}, Game::Faction{2});
+    server.Tick();
+    owner.Drain();
+    rammer.Drain();
+    Assert::IsTrue(rammer.transport->Send(Game::Encode(Game::ShipCommand{1, Game::ThrottleInput::Raise, Game::TurnInput::None, false})));
+    const std::vector<Game::EntityId> miners = server.MinerShips(owner.playerId);
+    TickUntil(server, rammer, 20 * Game::TICKS_PER_SECOND,
+              [&]
+              {
+                return std::ranges::any_of(rammer.latest.collisions,
+                                           [&](const Game::ShipsCollided& _collision)
+                                           {
+                                             return std::ranges::find(miners, _collision.secondId) != miners.end() ||
+                                                    std::ranges::find(miners, _collision.firstId) != miners.end();
+                                           });
+              });
+    const Game::MinerRecord struck = KeptMiner(server, owner.playerId, 0);
+    Assert::IsTrue(struck.ship.shield < Game::MINER_SHIELD);
+  }
+
+  TEST_METHOD(APlayersOwnMinersPassThroughEachOther)
+  {
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones());
+    server.Belt().Restore(BeltOf({RockAt(1, Game::ROCK_ORE_LARGE, 0, ROCK_WORLD)}));
+    MiningPilot pilot(server, MiningPlayerId(38), {-40.0f, -40.0f});
+    server.Tick();
+    pilot.Drain();
+    for (const Game::EntityId minerId : server.MinerShips(pilot.playerId))
+    {
+      Assert::IsTrue(server.OrderMiner(pilot.playerId, minerId, Game::MineOrder{1}));
+    }
+    TickTimes(server, pilot, 40 * Game::TICKS_PER_SECOND);
+    for (const Game::WorldSnapshot& snapshot : pilot.snapshots)
+    {
+      Assert::IsTrue(snapshot.collisions.empty());
+    }
+    for (std::size_t index = 0; index < static_cast<std::size_t>(Game::MINERS_PER_PLAYER); ++index)
+    {
+      Assert::AreEqual(Game::MINER_SHIELD, KeptMiner(server, pilot.playerId, index).ship.shield);
+    }
+  }
 };
 
 } // namespace GameLogicTests

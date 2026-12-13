@@ -88,7 +88,7 @@ At 1920 × 1080, at the start position with four other ships sensed, two docked 
 
 - **What a click on the HUD's other panels does.** They swallow it and do nothing; the minimap does not move the view.
 - **Many Miners.** The panel grows a row at a time upward and has no scrolling; at two it does not need any.
-- **The rocks on the minimap are those the frame draws**, which is the whole belt: rocks go to every pilot with no sensor filtering (ADR-023), so the map shows rocks no ship of the player's can see. Whether the map should only show the sensed ones is the owner's.
+- **The rocks on the minimap are those the frame draws**, which is the whole belt: rocks go to every pilot with no sensor filtering (ADR-023), so the map shows rocks no ship of the player's can see. *Settled 2026-12-13 by the owner: the map keeps the whole belt ([ADR-029](ADR-029-miner-visibility-and-ramming.md)).*
 - **Gamma and the text's width** are as ADR-021 leaves them. The columns were checked in a preview drawn with a stand-in face, not with DirectWrite and Segoe UI, so whether `To rock` and `Destroyed 12 s` clear the hull bar at 56 is for the owner's machine to show.
 
 ## Verification
