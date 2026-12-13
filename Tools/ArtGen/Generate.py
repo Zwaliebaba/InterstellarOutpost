@@ -102,7 +102,7 @@ STATIONS = [
   ("Greenhouse", "Orbitals/Orbital-Greenhouse.aseprite", 2, 14, 5),
   ("Habitat", "Orbitals/Orbital-Habitat.aseprite", 2, 20, 5),
   ("Module", "Orbitals/Orbital-Module.aseprite", 1, 22, 4),
-  ("PowerStation", "Structures/Structure-PowerStation.aseprite", 5, 40, 9),
+  ("PowerStation", "Structures/Structure-PowerStation.aseprite", 5, None, None),  # floats, with no deck
   ("PowerPlant", "Structures/Structure-PowerPlant.aseprite", 2, 24, 5),
   ("Fusionreactor", "Structures/Structure-Fusionreactor.aseprite", 2, 10, 5),
 ]
@@ -117,6 +117,9 @@ def ships(job: Job) -> None:
 
 def stations(job: Job) -> None:
   for model, relative, size, top, depth in STATIONS:
+    if top is None:
+      job.aseprite("RenderModels.lua", model=model, out=job.out(relative).as_posix())
+      continue
     raw = job.work / f"{model}-raw.aseprite"
     job.aseprite("RenderModels.lua", model=model, out=raw.as_posix())
     job.deck(raw, job.out(relative), size, 0, top, depth)

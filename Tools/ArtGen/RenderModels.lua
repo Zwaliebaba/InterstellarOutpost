@@ -288,6 +288,7 @@ local function render(F, parts)
       end
       if rampName == "glass" then
         -- The energy dome with darker panels, so its bright lattice and white core stand out against them.
+        -- p.pulse (0 to 1) widens the core and lights the lattice and the panels.
         local th = math.asin(math.max(-1, math.min(1, nw[3])))
         local band = math.floor(th / 0.42)
         local ph = math.atan(nw[2], nw[1]) + band * math.pi / 6
@@ -295,9 +296,10 @@ local function render(F, parts)
         local onLat = math.abs(th - math.floor(th / 0.42 + 0.5) * 0.42) < 0.06
         local onLon = math.abs(u - math.floor(u + 0.5)) < 0.05 * (1 + th)
         local facing = (nw[1] + nw[2] + nw[3]) / math.sqrt(3)
-        if facing > 0.985 then rampName = "white"
-        elseif onLat or onLon then rampName = facing > 0.93 and "white" or "glint"
-        else rampName = "teal"; idx = facing > 0.93 and 4 or ((b > 0.2) and 3 or 2) end
+        local pulse = p.pulse or 0
+        if facing > 0.985 - 0.035 * pulse then rampName = "white"
+        elseif onLat or onLon then rampName = (facing > 0.93 - 0.2 * pulse or pulse > 0.6) and "white" or "glint"
+        else rampName = "teal"; idx = facing > 0.93 - 0.25 * pulse and 4 or ((b > 0.2 - 1.2 * pulse) and 3 or 2) end
       end
       if rampName == "energy" then
         -- A glowing geodesic shield: cyan panels, a bright lattice, and a white core where it faces the viewer.
