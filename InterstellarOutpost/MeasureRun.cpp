@@ -245,8 +245,17 @@ public:
 
   ~MeasureFolder()
   {
-    std::error_code ignored;
-    std::filesystem::remove_all(m_path, ignored);
+    try
+    {
+      std::error_code ignored;
+      std::filesystem::remove_all(m_path, ignored);
+    }
+    catch (...)
+    {
+      // A destructor must not throw, and even the error_code overload of remove_all copies paths, which can allocate.
+      // The folder is temporary, so a cleanup that fails is ignored.
+      return;
+    }
   }
 
   [[nodiscard]] const std::filesystem::path& Path() const noexcept
