@@ -1,6 +1,6 @@
 # MVP 3 — One sector, many pilots, over QUIC
 
-**Status: drafted 2026-12-13 from the owner's answers (§0). Nothing is built yet. The build is planned in five steps (§8), each merged on its own.**
+**Status: drafted 2026-12-13 from the owner's answers (§0). Step 4, the safe zone (§4), is built: [ADR-017](ADR/ADR-017-safe-zone.md). The build is planned in five steps (§8), each merged on its own.**
 
 The third playable build. MVP 2 made the sector a shared sky, but it was tested only with one pilot over an in-memory link. This slice puts load and a real network stack under that sky. **The server still runs inside the executable and the owner plays with one client.** But the client reaches the server through **MsQuic on localhost**, and a separate headless run fills the sector with **simulated players**, so what one server can carry is **measured** rather than assumed. The play build gains the two settled rules that a crowd needs: **a safe zone round the Starbase with open PvP everywhere else**, and **factions drawn in their own colours**.
 
@@ -119,17 +119,17 @@ The stream is reliable and ordered, which is exactly what `Transport` promises a
 
 ---
 
-## 4. The safe zone — *proposed; the size settled 2026-12-13 (§0)*
+## 4. The safe zone — *built; [ADR-017](ADR/ADR-017-safe-zone.md); the size settled 2026-12-13 (§0)*
 
-**The zone is a place, not the sector's setting.** `ZoneKind` stays, but `FlightServer` stops holding one kind for the whole sector. The sector is PvP, with a list of safe zones. A safe zone is a footprint rectangle grown by `SAFE_ZONE_TILES`: a point is inside it when its distance from the rectangle is `SAFE_ZONE_TILES` or less. This slice has one, round the Starbase (6 × 6 at 37, 22). It spans x 25–55 and y 10–40 with rounded corners. That is about 30 % of the 48 × 48 field, and it runs past the field's east edge.
+**The zone is a place, not the sector's setting.** `ZoneKind` stays, but a sector is PvP everywhere outside a list of safe zones (`SafeZones`, in `GameLogic`; `FlightServer` defaults to PvP with the MVP's list). A safe zone is a footprint rectangle grown by `SAFE_ZONE_TILES`: a point is inside it when its distance from the rectangle is `SAFE_ZONE_TILES` or less. This slice has one, round the Starbase (6 × 6 at 37, 22). It spans x 25–55 and y 10–40 with rounded corners. That is about 30 % of the 48 × 48 field, and it runs past the field's east edge.
 
 **The rule: nobody inside a safe zone damages or is damaged.**
 
-- `CanDamage` also takes whether the attacker and the target are in a safe zone, and returns false if either is.
+- `CanDamage` reads `Combatant::inSafeZone` of the attacker and the target, and returns false if either is set.
 - **No firing out of safety.** A shot from a ship inside the zone does no damage.
 - **No sheltering just inside the edge.** A ship inside the zone takes none.
 - **Shots and rams follow from it.** A shot sweeps through any ship it cannot damage, as it does today. Ships that cannot damage each other pass through each other rather than ram.
-- **Where a ship stands.** For shots and rams it is the ship's centre at the moment of the hit.
+- **Where a ship stands.** For shots and rams it is the ship's centre at the moment of the hit: the target's where the shot enters its square, the shooter's where it stands that tick, not where it stood when it fired.
 
 Outside every safe zone the PvP rule applies: anyone but your own ships. Drones are of another faction and nobody controls them, so for the one human player nothing outside the zone changes from MVP 2. The new rule shows only at the zone's edge, and among the simulated sessions.
 
@@ -137,8 +137,8 @@ Outside every safe zone the PvP rule applies: anyone but your own ships. Drones 
 
 **Placement changes.**
 
-- **The start point moves inside the zone.** `SHIP_START_WORLD`, today (24, 24), is just outside it. It moves next to the Starbase's deck, inside the zone, at a point at least three tiles clear of every footprint, so the player arrives and comes back in safety.
-- **Two drone routes move out.** Routes B (37–45, 6–18) and C (36–44, 32–42) pass 4 tiles from the deck, inside the zone. They move outward, beyond the zone and the field's edge where they need to (space has no edge). They keep `DroneRoutes.h`'s rules: 3 tiles off every footprint, and more than `DRONE_AGGRO_TILES` from the start point. The step measures and records both clearances, as ADR-011 did.
+- **The start point moves inside the zone.** `SHIP_START_WORLD` was (24, 24), just outside it. It is now (47, 25): four tiles east of the Starbase's deck, inside the zone, and 11 or more tiles from every other footprint, so the player arrives and comes back in safety.
+- **Two drone routes move out.** Routes B (37–45, 6–18) and C (36–44, 32–42) passed 4 tiles from the deck, inside the zone. They are now 10 × 5 loops at x 35–45, y 3–8 and y 42–47: 14 tiles from the deck, two beyond the zone's edge, and still inside the field. They keep `DroneRoutes.h`'s rules: 3 tiles off every footprint, and more than `DRONE_AGGRO_TILES` from the start point. ADR-017 records the measured clearances.
 
 **Nothing marks the edge on screen.** HUD and UI are out of this slice, so the player learns where the edge is when the drones stop shooting. That is the known cost. A drawn edge is the owner's call when the interface is designed.
 
@@ -214,7 +214,7 @@ Each step is a PR of its own, merged before the next starts, with its ADR in the
 | 1 | Simulated sessions and `--measure` over the loopback (§2). The first figures go into the ADR. | It measures the current server before anything is changed, which is the baseline §6 needs. |
 | 2 | MsQuic on localhost (§3), the play build and `--measure` both | The biggest unknown: this Linux container can't run Schannel QUIC, so CI on Windows and the owner's machine are its first real runs. Starting it early leaves time if the certificate fallback is needed. |
 | 3 | Scale fixes (§6), measured before and after over both transports | It needs step 1's baseline and step 2's stack cost. |
-| 4 | The safe zone, the moved start point and drone routes (§4) | Server rules only. Independent of 2 and 3. |
+| 4 | The safe zone, the moved start point and drone routes (§4). *Built.* | Server rules only. Independent of 2 and 3. |
 | 5 | Faction colours (§5) | Renderer only. Independent of all of the above. |
 
 Steps 4 and 5 are small and can go before 3 if the measurement asks for a pause to decide the target.

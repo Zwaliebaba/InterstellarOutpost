@@ -303,7 +303,11 @@ public:
   {
     Game::Camera camera;
     const Neuron::ViewLayout layout = Neuron::ComputeViewLayout(1920, 1080, Game::FieldZoom({1920, 1080}));
-    const Neuron::PixelPoint ship = Neuron::RoundToPixel(Neuron::Project(Game::SHIP_START_WORLD));
+    // The ship is at the field's centre, as it was when it started there: the start is now beside the Starbase, which is
+    // not the centre, and a view centred on the ship from there shows less of the far side.
+    const Neuron::WorldRect field = Game::FieldWorld();
+    const Neuron::PixelPoint ship =
+      Neuron::RoundToPixel(Neuron::Project({(field.minX + field.maxX) / 2.0f, (field.minY + field.maxY) / 2.0f}));
     const Neuron::PixelPoint topLeft = camera.TopLeftPixels(ship, layout.viewPixels);
     // The field's corners are at x = +-768, y = 0 and y = 768.
     Assert::IsTrue(topLeft.x <= -768 && topLeft.x + layout.viewPixels.widthPixels >= 768);

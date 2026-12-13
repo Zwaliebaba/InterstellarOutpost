@@ -6,6 +6,7 @@
 #include "FlightTuning.h"
 #include "LoopbackTransport.h"
 #include "OrderPilot.h"
+#include "SafeZones.h"
 #include "StationField.h"
 
 #include <algorithm>
@@ -115,9 +116,81 @@ std::vector<Game::WorldSnapshot> TickUntil(Game::FlightServer& _server, const Te
   return received;
 }
 
-/// A short patrol straight below the start, clear of every station: ATTACK_RANGE_TILES from a player who has just entered,
-/// so its drone attacks at once.
-constexpr std::array<Neuron::WorldVector, 2> NEAR_PATROL = {{{24.0f, 32.0f}, {24.0f, 33.0f}}};
+/// A short patrol straight ahead of the start (facing +y), clear of every station: ATTACK_RANGE_TILES from a player who has
+/// just entered, so its drone attacks at once.
+constexpr std::array<Neuron::WorldVector, 2> NEAR_PATROL = {
+  {{Game::SHIP_START_WORLD.x, Game::SHIP_START_WORLD.y + 8.0f}, {Game::SHIP_START_WORLD.x, Game::SHIP_START_WORLD.y + 9.0f}}};
+
+/// No safe zone anywhere: the sector is open PvP, where the fights these tests set up can happen. The player starts inside
+/// the Starbase's zone, so a test of damage or ramming turns it off.
+[[nodiscard]] Game::SafeZones NoSafeZones()
+{
+  return Game::SafeZones{};
+}
+
+/// One safe zone for a test to place: a 1 x 1 footprint on the start's column, its near edge _offsetYTiles from the start along
+/// y, grown by SAFE_ZONE_TILES as ever. A ship on that column is inside it within SAFE_ZONE_TILES of the footprint.
+[[nodiscard]] Game::SafeZones ZoneAtOffset(float _offsetYTiles)
+{
+  const float minY = Game::SHIP_START_WORLD.y + _offsetYTiles;
+  return Game::SafeZones({{Game::SHIP_START_WORLD.x, minY, Game::SHIP_START_WORLD.x + 1.0f, minY + 1.0f}});
+}
+
+/// What a shot and a ram do to a second ship that stops 6 tiles ahead of the start, in a sector with _zones: whether the first
+/// player's shot struck it, and whether the first player, flying into it, collided with it.
+struct PassThroughOutcome
+{
+  bool shotStruck = false;
+  bool collided = false;
+};
+
+[[nodiscard]] PassThroughOutcome ShootAndRamAShipAhead(const Game::SafeZones& _zones)
+{
+  Game::FlightServer server(1, Game::ZoneKind::PvP, _zones);
+  TestPilot shooter(server);
+  TestPilot ahead(server);
+  // The second ship, pushed ahead along +y on entry, flies north-south down the start's column and stops.
+  ahead.Send(FULL_AHEAD);
+  const float stopYWorld = Game::SHIP_START_WORLD.y + 6.0f;
+  Game::WorldSnapshot snapshot;
+  for (int tick = 0; snapshot.ownShip.positionWorld.y < stopYWorld; ++tick)
+  {
+    Assert::IsTrue(tick < 20 * 60);
+    server.Tick();
+    snapshot = ahead.Latest();
+  }
+  ahead.Send(ALL_STOP);
+  TickTimes(server, 3 * 60);
+  const Game::EntityId aheadId = ahead.Latest().ownShipId;
+  (void)shooter.Drain();
+
+  // One shot straight at it, 6 tiles off.
+  PassThroughOutcome outcome;
+  shooter.Send(FIRE);
+  shooter.Send(HOLD);
+  for (int tick = 0; tick < Game::LASER_LIFETIME_TICKS + 2; ++tick)
+  {
+    server.Tick();
+    for (const Game::WorldSnapshot& received : shooter.Drain())
+    {
+      for (const Game::ShotEnded& ended : received.shotsEnded)
+      {
+        outcome.shotStruck = outcome.shotStruck || ended.targetId == aheadId;
+      }
+    }
+  }
+  // Then the shooter flies into it.
+  shooter.Send(FULL_AHEAD);
+  for (int tick = 0; tick < 15 * 60; ++tick)
+  {
+    server.Tick();
+    for (const Game::WorldSnapshot& received : shooter.Drain())
+    {
+      outcome.collided = outcome.collided || !received.collisions.empty();
+    }
+  }
+  return outcome;
+}
 
 } // namespace
 
@@ -336,10 +409,11 @@ public:
 
   TEST_METHOD(ADroneIsAnEnemyDestroyerOnPatrol)
   {
-    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones()); // a snapshot every tick, so each tick can be checked
     const TestPilot pilot(server);
     // Beyond DRONE_AGGRO_TILES of the start, inside the sensors.
-    const std::vector<Neuron::WorldVector> patrolWorld = {{24.0f, 40.0f}, {24.0f, 44.0f}};
+    const std::vector<Neuron::WorldVector> patrolWorld = {{Game::SHIP_START_WORLD.x, Game::SHIP_START_WORLD.y + 12.0f},
+                                                          {Game::SHIP_START_WORLD.x, Game::SHIP_START_WORLD.y + 16.0f}};
     const Game::EntityId droneId = server.AddDrone(patrolWorld);
     Assert::AreEqual(std::size_t{2}, server.ShipCount());
     server.Tick();
@@ -374,7 +448,7 @@ public:
 
   TEST_METHOD(ADroneAttacksAPlayerWhoComesNear)
   {
-    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones()); // a snapshot every tick, so each tick can be checked
     const TestPilot pilot(server);
     const Game::EntityId droneId = server.AddDrone(NEAR_PATROL);
     int droneShots = 0;
@@ -396,7 +470,7 @@ public:
 
   TEST_METHOD(ADroneGivesUpOnAPlayerPastItsLeash)
   {
-    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones()); // a snapshot every tick, so each tick can be checked
     TestPilot pilot(server);
     const Game::EntityId droneId = server.AddDrone(NEAR_PATROL);
 
@@ -446,7 +520,7 @@ public:
   }
   TEST_METHOD(AShotDamagesTheDroneItStrikes)
   {
-    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones()); // a snapshot every tick, so each tick can be checked
     TestPilot pilot(server);
     const Game::EntityId droneId = server.AddDrone(NEAR_PATROL); // straight ahead of a player who has just entered
     pilot.Send(FIRE);
@@ -464,7 +538,7 @@ public:
 
   TEST_METHOD(SixHitsDestroyADroneWhichComesBackLater)
   {
-    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones()); // a snapshot every tick, so each tick can be checked
     TestPilot pilot(server);
     const Game::EntityId droneId = server.AddDrone(NEAR_PATROL);
     pilot.Send(FIRE);
@@ -498,7 +572,7 @@ public:
 
   TEST_METHOD(APlayersShipIsWornDownDestroyedAndComesBack)
   {
-    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones()); // a snapshot every tick, so each tick can be checked
     const TestPilot pilot(server);
     server.Tick();
     const Game::EntityId firstShipId = pilot.Latest().ownShipId;
@@ -546,7 +620,7 @@ public:
 
   TEST_METHOD(AlliesInPvEPassThroughEachOther)
   {
-    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
+    Game::FlightServer server(1, Game::ZoneKind::PvE, NoSafeZones()); // a snapshot every tick, so each tick can be checked
     const TestPilot first(server);
     const TestPilot second(server);
     TickTimes(server, 2);
@@ -559,7 +633,7 @@ public:
   TEST_METHOD(ARamStopsBothShipsAndDamagesByClosingSpeed)
   {
     // Two players in a PvP zone can ram each other. They enter on top of each other, and are only pushed apart.
-    Game::FlightServer server(1, Game::ZoneKind::PvP);
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones());
     TestPilot rammer(server);
     TestPilot rammed(server);
     server.Tick();
@@ -605,6 +679,191 @@ public:
     Assert::IsTrue(nudge.secondHit == Game::HitKind::None);
     Assert::AreEqual(0.0f, nudged.back().ownShip.speedTilesPerSecond);
     Assert::IsTrue(Sensed(nudged.back(), collision.secondId)->shieldPercent >= shieldBefore);
+  }
+
+  TEST_METHOD(ASectorIsPvPWithTheStarbasesSafeZoneByDefault)
+  {
+    // The player arrives inside the zone beside the Starbase, where a drone ahead of them neither fires nor is fired on.
+    Game::FlightServer server(1);
+    TestPilot pilot(server);
+    const Game::EntityId droneId = server.AddDrone(NEAR_PATROL);
+    Assert::IsTrue(Game::MvpSafeZones().InSafeZone(Game::SHIP_START_WORLD));
+    pilot.Send(FIRE);
+    int droneShots = 0;
+    bool anyDamage = false;
+    for (int tick = 0; tick < 5 * 60; ++tick)
+    {
+      server.Tick();
+      for (const Game::WorldSnapshot& snapshot : pilot.Drain())
+      {
+        for (const Game::ShotFired& shot : snapshot.shotsFired)
+        {
+          droneShots += shot.shooterId == droneId ? 1 : 0;
+        }
+        for (const Game::ShotEnded& ended : snapshot.shotsEnded)
+        {
+          anyDamage = anyDamage || ended.targetId != 0;
+        }
+      }
+    }
+    Assert::AreEqual(0, droneShots);
+    Assert::IsFalse(anyDamage);
+  }
+
+  TEST_METHOD(ADroneDoesNotTakeAPlayerInASafeZoneAsItsTarget)
+  {
+    // The player starts inside the zone and the drone, 8 tiles ahead, outside it.
+    const Game::SafeZones zones = ZoneAtOffset(-11.0f);
+    Assert::IsTrue(zones.InSafeZone(Game::SHIP_START_WORLD));
+    Assert::IsFalse(zones.InSafeZone(NEAR_PATROL[0]));
+    Game::FlightServer server(1, Game::ZoneKind::PvP, zones);
+    const TestPilot pilot(server);
+    const Game::EntityId droneId = server.AddDrone(NEAR_PATROL);
+    int droneShots = 0;
+    for (int tick = 0; tick < 5 * 60; ++tick)
+    {
+      server.Tick();
+      for (const Game::WorldSnapshot& snapshot : pilot.Drain())
+      {
+        for (const Game::ShotFired& shot : snapshot.shotsFired)
+        {
+          droneShots += shot.shooterId == droneId ? 1 : 0;
+        }
+      }
+    }
+    Assert::AreEqual(0, droneShots);
+
+    // The same drone attacks the same player once there is no zone.
+    Game::FlightServer open(1, Game::ZoneKind::PvP, NoSafeZones());
+    const TestPilot target(open);
+    const Game::EntityId attackerId = open.AddDrone(NEAR_PATROL);
+    int attackerShots = 0;
+    for (int tick = 0; tick < 5 * 60; ++tick)
+    {
+      open.Tick();
+      for (const Game::WorldSnapshot& snapshot : target.Drain())
+      {
+        for (const Game::ShotFired& shot : snapshot.shotsFired)
+        {
+          attackerShots += shot.shooterId == attackerId ? 1 : 0;
+        }
+      }
+    }
+    Assert::IsTrue(attackerShots > 0);
+  }
+
+  TEST_METHOD(ADroneBreaksOffWhenItsTargetEntersASafeZone)
+  {
+    // The zone begins 2 tiles north of the start. The drone is 8 tiles south of the start, 16 from the zone's edge: nearer
+    // than its leash, so only the zone can make it let go.
+    const Game::SafeZones zones = ZoneAtOffset(-15.0f);
+    Assert::IsFalse(zones.InSafeZone(Game::SHIP_START_WORLD));
+    Game::FlightServer server(1, Game::ZoneKind::PvP, zones);
+    TestPilot pilot(server);
+    const Game::EntityId droneId = server.AddDrone(NEAR_PATROL);
+
+    const Neuron::Direction away = Game::FacingToward({0.0f, -1.0f}, Game::SHIP_START_FACING);
+    Game::WorldSnapshot snapshot;
+    server.Tick();
+    snapshot = pilot.Latest();
+    int shotsOutside = 0;
+    for (int tick = 0; snapshot.ownShip.facing != away; ++tick)
+    {
+      Assert::IsTrue(tick < 60);
+      pilot.Send({0, Game::ThrottleInput::Hold, Game::TurnToward(snapshot.ownShip.facing, away), false});
+      server.Tick();
+      for (const Game::WorldSnapshot& received : pilot.Drain())
+      {
+        snapshot = received;
+        for (const Game::ShotFired& shot : received.shotsFired)
+        {
+          shotsOutside += shot.shooterId == droneId ? 1 : 0;
+        }
+      }
+    }
+    // Flying north out of the drone's reach, until well inside the zone.
+    const float stopYWorld = Game::SHIP_START_WORLD.y - 6.0f;
+    for (int tick = 0; snapshot.ownShip.positionWorld.y > stopYWorld; ++tick)
+    {
+      Assert::IsTrue(tick < 20 * 60);
+      pilot.Send(FULL_AHEAD);
+      server.Tick();
+      for (const Game::WorldSnapshot& received : pilot.Drain())
+      {
+        snapshot = received;
+        for (const Game::ShotFired& shot : received.shotsFired)
+        {
+          shotsOutside += shot.shooterId == droneId ? 1 : 0;
+        }
+      }
+    }
+    Assert::IsTrue(zones.InSafeZone(snapshot.ownShip.positionWorld));
+    Assert::IsTrue(shotsOutside > 0); // it was being attacked until the zone
+
+    // Inside, it is left alone; the drone goes back to its patrol, which is within its leash of the player all the while.
+    pilot.Send(ALL_STOP);
+    TickTimes(server, 60);
+    (void)pilot.Drain();
+    int shotsInside = 0;
+    for (int tick = 0; tick < 10 * 60; ++tick)
+    {
+      server.Tick();
+      for (const Game::WorldSnapshot& late : pilot.Drain())
+      {
+        snapshot = late;
+        for (const Game::ShotFired& shot : late.shotsFired)
+        {
+          shotsInside += shot.shooterId == droneId ? 1 : 0;
+        }
+      }
+    }
+    Assert::AreEqual(0, shotsInside);
+    const Game::SensedShip* drone = Sensed(snapshot, droneId);
+    Assert::IsNotNull(drone);
+    Assert::IsTrue(drone->positionWorld.y >= NEAR_PATROL[0].y - 1.0f);
+  }
+
+  TEST_METHOD(ShotsAndShipsPassThroughAShipInASafeZone)
+  {
+    // The zone begins 15 tiles ahead of the start, so the second ship's stopping place, 6 tiles ahead, is inside it, and the
+    // shooter's, at the start, is not.
+    const Game::SafeZones zones = ZoneAtOffset(15.0f);
+    Assert::IsFalse(zones.InSafeZone(Game::SHIP_START_WORLD));
+    Assert::IsTrue(zones.InSafeZone({Game::SHIP_START_WORLD.x, Game::SHIP_START_WORLD.y + 6.0f + 3.0f}));
+    const PassThroughOutcome inside = ShootAndRamAShipAhead(zones);
+    Assert::IsFalse(inside.shotStruck);
+    Assert::IsFalse(inside.collided);
+
+    // Without the zone the same shot strikes and the same flight rams.
+    const PassThroughOutcome open = ShootAndRamAShipAhead(NoSafeZones());
+    Assert::IsTrue(open.shotStruck);
+    Assert::IsTrue(open.collided);
+  }
+
+  TEST_METHOD(NobodyFiresOutOfASafeZone)
+  {
+    // The player starts inside the zone, with a drone 8 tiles ahead outside it, and holds the trigger.
+    const Game::SafeZones zones = ZoneAtOffset(-11.0f);
+    Game::FlightServer server(1, Game::ZoneKind::PvP, zones);
+    TestPilot pilot(server);
+    const Game::EntityId droneId = server.AddDrone(NEAR_PATROL);
+    pilot.Send(FIRE);
+    int shots = 0;
+    bool struck = false;
+    for (int tick = 0; tick < 3 * 60; ++tick)
+    {
+      server.Tick();
+      for (const Game::WorldSnapshot& snapshot : pilot.Drain())
+      {
+        shots += static_cast<int>(snapshot.shotsFired.size());
+        for (const Game::ShotEnded& ended : snapshot.shotsEnded)
+        {
+          struck = struck || ended.targetId == droneId;
+        }
+      }
+    }
+    Assert::IsTrue(shots > 0); // the gun fires, and the shots fly on through the drone
+    Assert::IsFalse(struck);
   }
 };
 

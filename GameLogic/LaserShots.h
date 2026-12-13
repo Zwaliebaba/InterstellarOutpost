@@ -22,7 +22,9 @@ struct ShotState
   Neuron::WorldVector positionWorld;
   Neuron::Direction heading = Neuron::Direction::D1;
   EntityId shooterId = 0; // which ship fired it; its shots never strike it
-  Combatant shooter;      // kept with the shot, so it still obeys the zone rule after its shooter is destroyed
+  Combatant shooter;      // kept with the shot, so it still obeys the zone rule after its shooter is destroyed; Step brings it up
+                          // to date from the ship while that is in the scene, so a shooter that has flown into a safe zone
+                          // since firing does no damage with a shot already in the air
 };
 
 /// A ship a shot can strike: its collision square, and what the zone rule needs.

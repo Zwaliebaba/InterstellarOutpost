@@ -4,6 +4,8 @@
 
 #include "FlightTuning.h"
 
+#include <algorithm>
+
 namespace Game
 {
 
@@ -14,6 +16,11 @@ void LaserShots::Step(const ShotScene& _scene)
   for (std::size_t index = 0; index < m_shots.size(); ++index)
   {
     ShotState shot = m_shots[index];
+    // The shooter stands where it does now, not where it stood when it fired; if it is gone, as it was.
+    if (const auto shooter = std::ranges::find(_scene.ships, shot.shooterId, &ShotTarget::id); shooter != _scene.ships.end())
+    {
+      shot.shooter = shooter->combatant;
+    }
     const Neuron::WorldVector toWorld =
       shot.positionWorld + Neuron::DirectionVector(shot.heading) * (LASER_SPEED_TILES_PER_SECOND * TICK_SECONDS);
     if (!Travel(shot, toWorld, _scene))

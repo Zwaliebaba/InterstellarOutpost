@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <iterator>
 #include <limits>
+#include <utility>
 
 namespace Game
 {
@@ -64,8 +65,9 @@ template <typename T> void Append(std::vector<T>& _to, const std::vector<T>& _fr
 
 } // namespace
 
-FlightServer::FlightServer(int _snapshotIntervalTicks, ZoneKind _zone)
-  : m_zone(_zone),
+FlightServer::FlightServer(int _snapshotIntervalTicks, ZoneKind _zone, SafeZones _safeZones)
+  : m_safeZones(std::move(_safeZones)),
+    m_zone(_zone),
     m_snapshotIntervalTicks(std::max(1, _snapshotIntervalTicks))
 {
   m_obstaclesWorld.reserve(STATION_PLACEMENTS.size());
@@ -221,13 +223,20 @@ void FlightServer::ReturnShips()
   }
 }
 
+Combatant FlightServer::Standing(const Ship& _ship) const noexcept
+{
+  Combatant combatant = _ship.combatant;
+  combatant.inSafeZone = m_safeZones.InSafeZone(_ship.flight.PositionWorld());
+  return combatant;
+}
+
 std::vector<ShotTarget> FlightServer::ShotTargets() const
 {
   std::vector<ShotTarget> targets;
   targets.reserve(m_ships.size());
   for (const Ship& ship : m_ships)
   {
-    targets.push_back({ship.id, ship.combatant, ship.flight.BoundsWorld()});
+    targets.push_back({ship.id, Standing(ship), ship.flight.BoundsWorld()});
   }
   return targets;
 }
@@ -256,7 +265,9 @@ void FlightServer::Fly(Ship& _ship, const ShipCommand& _command, std::span<const
   const Neuron::WorldVector shipWorld = _ship.flight.PositionWorld();
   const Neuron::Direction heading = _ship.flight.Facing();
   const std::size_t endedBefore = m_shots.Ended().size();
-  const std::uint32_t shotId = m_shots.Fire(shipWorld, heading, {m_obstaclesWorld, _targets, m_zone}, _ship.id, _ship.combatant);
+  // The shooter stands where it has just flown to, which _targets, taken before the tick's flying, may not show; the shot
+  // is kept up to date as it flies (LaserShots::Step).
+  const std::uint32_t shotId = m_shots.Fire(shipWorld, heading, {m_obstaclesWorld, _targets, m_zone}, _ship.id, Standing(_ship));
   m_events.fired.push_back(
     {0, shotId, _ship.id, _command.sequence, shipWorld + Neuron::DirectionVector(heading) * LASER_MUZZLE_TILES, heading});
   // A station or a ship inside the muzzle ends the shot in the tick it was fired.
@@ -274,11 +285,13 @@ void FlightServer::ResolveRams()
     {
       Ship& first = m_ships[firstIndex];
       Ship& second = m_ships[secondIndex];
+      const Combatant firstStanding = Standing(first);
+      const Combatant secondStanding = Standing(second);
       const Neuron::WorldRect firstBounds = first.flight.BoundsWorld();
       const Neuron::WorldRect secondBounds = second.flight.BoundsWorld();
       // Ships that can't damage each other pass through each other.
-      if (!Neuron::Overlaps(firstBounds, secondBounds) || !CanDamage(first.combatant, second.combatant, m_zone) ||
-          !CanDamage(second.combatant, first.combatant, m_zone))
+      if (!Neuron::Overlaps(firstBounds, secondBounds) || !CanDamage(firstStanding, secondStanding, m_zone) ||
+          !CanDamage(secondStanding, firstStanding, m_zone))
       {
         continue;
       }
@@ -357,8 +370,10 @@ void FlightServer::ChooseOrder(Drone& _drone)
 
   if (const auto* attack = std::get_if<AttackOrder>(&_drone.pilot.CurrentOrder()))
   {
+    // It breaks off at the edge of a safe zone, where the target can no longer be hurt, as it does at the leash.
     const Ship* target = FindShip(attack->targetId);
-    if (target != nullptr && DistanceToRouteTiles(target->flight.PositionWorld(), _drone.patrolWorld) <= DRONE_LEASH_TILES)
+    if (target != nullptr && !m_safeZones.InSafeZone(target->flight.PositionWorld()) &&
+        DistanceToRouteTiles(target->flight.PositionWorld(), _drone.patrolWorld) <= DRONE_LEASH_TILES)
     {
       return;
     }
@@ -377,12 +392,14 @@ void FlightServer::ChooseOrder(Drone& _drone)
 
   // On patrol: the nearest ship of another side within reach is attacked, unless it is already past the leash, which
   // would only turn the drone straight back.
+  // A player inside a safe zone cannot be hurt, so CanDamage turns them down.
+  const Combatant droneStanding = Standing(drone);
   const Ship* nearestEnemy = nullptr;
   float nearestTiles = DRONE_AGGRO_TILES;
   for (const Ship& ship : m_ships)
   {
     const float distanceTiles = Neuron::Length(ship.flight.PositionWorld() - droneWorld);
-    if (CanDamage(drone.combatant, ship.combatant, m_zone) && distanceTiles <= nearestTiles &&
+    if (CanDamage(droneStanding, Standing(ship), m_zone) && distanceTiles <= nearestTiles &&
         DistanceToRouteTiles(ship.flight.PositionWorld(), _drone.patrolWorld) <= DRONE_LEASH_TILES)
     {
       nearestEnemy = &ship;

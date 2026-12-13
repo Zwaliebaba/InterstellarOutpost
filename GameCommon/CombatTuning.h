@@ -28,6 +28,9 @@ inline constexpr float DRONE_AGGRO_TILES = 10.0f;     // a drone attacks a playe
 inline constexpr float DRONE_LEASH_TILES = 16.0f;     // and gives up on one this far from its patrol route
 inline constexpr int DRONE_LASER_COOLDOWN_TICKS = 24; // 2.5 shots a second, half the player's rate
 
+// The safe zone round the Starbase (MVP-Network.md §4).
+inline constexpr float SAFE_ZONE_TILES = 12.0f; // a station's footprint grown by this much: inside it nobody damages or is damaged
+
 // Damage (MVP-Combat.md §3). Hull and shield are points; what a snapshot carries is their percentage.
 inline constexpr float FRIGATE_HULL = 100.0f;
 inline constexpr float FRIGATE_SHIELD = 40.0f; // four laser hits

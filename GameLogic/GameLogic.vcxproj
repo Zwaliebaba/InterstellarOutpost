@@ -84,6 +84,7 @@
     <ClInclude Include="FlightServer.h" />
     <ClInclude Include="LaserShots.h" />
     <ClInclude Include="OrderPilot.h" />
+    <ClInclude Include="SafeZones.h" />
     <ClInclude Include="SensorRange.h" />
     <ClInclude Include="pch.h" />
   </ItemGroup>
@@ -93,6 +94,7 @@
     <ClCompile Include="FlightServer.cpp" />
     <ClCompile Include="LaserShots.cpp" />
     <ClCompile Include="OrderPilot.cpp" />
+    <ClCompile Include="SafeZones.cpp" />
     <ClCompile Include="SensorRange.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>

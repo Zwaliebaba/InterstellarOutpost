@@ -200,6 +200,31 @@ public:
     Assert::AreEqual(std::size_t{1}, shots.Ended().size());
     Assert::AreEqual(Game::EntityId{7}, shots.Ended()[0].targetId);
   }
+
+  TEST_METHOD(AShotPassesThroughAShipInASafeZoneAndFromAShooterWhoHasEnteredOne)
+  {
+    Game::Combatant safeDrone = DRONE;
+    safeDrone.inSafeZone = true;
+    const std::array<Game::ShotTarget, 1> safeShips = {TargetAhead(7, safeDrone, 5.0f)};
+    // The target is in a zone: the shot flies through it and runs out.
+    Assert::IsTrue(FireUntilEnded(safeShips).reason == Game::ShotEndReason::Expired);
+
+    // The shooter fires from outside, and has flown into a zone by the time the shot reaches the drone: no damage. The
+    // scene's copy of the shooter is what counts, and a shooter no longer in the scene keeps the standing it fired with.
+    Game::LaserShots shots;
+    const std::array<Game::ShotTarget, 1> openShips = {TargetAhead(7, DRONE, 5.0f)};
+    shots.Fire({0.0f, 0.0f}, HEADING, {{}, openShips, Game::ZoneKind::PvP}, SHOOTER_ID, PLAYER);
+    Game::Combatant safePlayer = PLAYER;
+    safePlayer.inSafeZone = true;
+    const std::array<Game::ShotTarget, 2> nowShips = {TargetAhead(7, DRONE, 5.0f), Game::ShotTarget{SHOOTER_ID, safePlayer, {}}};
+    for (int tick = 0; tick < Game::LASER_LIFETIME_TICKS; ++tick)
+    {
+      shots.Step({{}, nowShips, Game::ZoneKind::PvP});
+      Assert::IsTrue(shots.Ended().empty() || shots.Ended()[0].targetId == 0);
+    }
+    Assert::AreEqual(std::size_t{1}, shots.Ended().size()); // it ran out on the last tick, having struck nothing
+    Assert::IsTrue(shots.Ended()[0].reason == Game::ShotEndReason::Expired);
+  }
 };
 
 } // namespace GameLogicTests
