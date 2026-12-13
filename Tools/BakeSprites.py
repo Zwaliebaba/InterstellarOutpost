@@ -13,8 +13,8 @@ Design/ADR/ADR-001-sprite-textures.md records what this tool decides and why. In
   colour, which runtime faction recolouring matches.
 - The sidecar carries the frames, tags and slices the game needs, in the art's own canvas coordinates.
 - It enforces the art conventions in Design/Design.md and fails instead of guessing: a `BG` bottom layer,
-  normal blending only, every drawn pixel one of EGA's 64 colours (each channel 00, 55, AA or FF; alpha is free),
-  and a footprint slice on every station.
+  normal blending only, every drawn pixel one of VGA's default 256 colours (alpha is free), and a footprint slice on
+  every station.
 
 Usage:
   python Tools/BakeSprites.py                 # every sprite under Art/ into x64/Sprites/
@@ -60,8 +60,25 @@ SHEET_GAP_PIXELS = 1
 MAX_TEXTURE_PIXELS = 16384  # D3D12_REQ_TEXTURE2D_U_OR_V_DIMENSION
 SIDECAR_VERSION = 1
 
-# The palette: EGA's 64 colours, each of R, G and B one of four levels (Design.md, "Palette"; ADR-028).
-EGA_LEVELS = (0x00, 0x55, 0xAA, 0xFF)
+
+
+def _vga_palette() -> frozenset[int]:
+  """VGA's default 256 colours, mode 13h (Design.md, "Palette"; ADR-027), each packed as R | G << 8 | B << 16: the 16
+  EGA colours, a 16-step grey ramp, nine ramps of 24 hues, and black. A 6-bit DAC level v is v * 255 / 63, rounded."""
+  dac = [(0, 0, 0), (0, 0, 42), (0, 42, 0), (0, 42, 42), (42, 0, 0), (42, 0, 42), (42, 21, 0), (42, 42, 42),
+         (21, 21, 21), (21, 21, 63), (21, 63, 21), (21, 63, 63), (63, 21, 21), (63, 21, 63), (63, 63, 21), (63, 63, 63)]
+  dac += [(v, v, v) for v in (0, 5, 8, 11, 14, 17, 20, 24, 28, 32, 36, 40, 45, 50, 56, 63)]
+  for a, b, c, d, e in ((0, 16, 31, 47, 63), (31, 39, 47, 55, 63), (45, 49, 54, 58, 63),
+                        (0, 7, 14, 21, 28), (14, 17, 21, 24, 28), (20, 22, 24, 26, 28),
+                        (0, 4, 8, 12, 16), (8, 10, 12, 14, 16), (11, 12, 13, 15, 16)):
+    dac += [(a, a, e), (b, a, e), (c, a, e), (d, a, e), (e, a, e), (e, a, d), (e, a, c), (e, a, b),
+            (e, a, a), (e, b, a), (e, c, a), (e, d, a), (e, e, a), (d, e, a), (c, e, a), (b, e, a),
+            (a, e, a), (a, e, b), (a, e, c), (a, e, d), (a, e, e), (a, d, e), (a, c, e), (a, b, e)]
+  level = [round(v * 255 / 63) for v in range(64)]
+  return frozenset(level[r] | level[g] << 8 | level[b] << 16 for r, g, b in dac)
+
+
+VGA_COLORS = _vga_palette()
 OPAQUE_RUN = re.compile(b"\xff+")
 TRANSLUCENT = re.compile(b"[\x01-\xfe]")
 VISIBLE = re.compile(b"[\x01-\xff]")
@@ -343,13 +360,12 @@ def _blend_normal(canvas: bytearray, at: int, source: bytes, offset: int, opacit
 
 
 def _check_palette(cel: Cel) -> None:
-  """Every visible pixel of a cel is an EGA colour. The cel is checked, not the composite: translucent layers blended
-  over each other make colours between the levels, as they are meant to."""
-  odd = sorted({v & 0xFFFFFF for v in set(memoryview(cel.rgba).cast("I")) if v >> 24 and
-                not all(((v >> shift) & 0xFF) in EGA_LEVELS for shift in (0, 8, 16))})
+  """Every visible pixel of a cel is a VGA colour. The cel is checked, not the composite: translucent layers blended
+  over each other make colours between the palette's, as they are meant to."""
+  odd = sorted({v & 0xFFFFFF for v in set(memoryview(cel.rgba).cast("I")) if v >> 24 and (v & 0xFFFFFF) not in VGA_COLORS})
   if odd:
     shown = ", ".join(f"#{v & 0xFF:02x}{(v >> 8) & 0xFF:02x}{(v >> 16) & 0xFF:02x}" for v in odd[:5])
-    raise SpriteError(f"{len(odd)} colour{'s' if len(odd) > 1 else ''} outside the EGA palette ({shown})")
+    raise SpriteError(f"{len(odd)} colour{'s' if len(odd) > 1 else ''} outside the VGA palette ({shown})")
 
 
 def _blit(canvas: bytearray, width: int, height: int, cel: Cel, opacity: int) -> None:

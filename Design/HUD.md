@@ -24,7 +24,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 | Minimap | Bottom left | The sector round the ship: space, stations, the safe zone with its edge, sensed ships as blips (own side cyan, everyone else red), the own ship, and the view's outline |
 | Ship panel | Bottom right | The own ship's sprite in its faction's colours, its class name, and the **hull** and **shield** bars with their points |
 
-**Display only.** Nothing on the HUD can be clicked: clicks go to the world, to select and order Miners ([`MVP-Mining.md`](MVP-Mining.md) §5, [ADR-026](ADR/ADR-026-mouse-selection-and-orders.md)). The window title keeps the delay as well (MVP-Combat §6).
+**Display only.** Nothing on the HUD can be clicked: clicks go to the world, to select and order Miners ([`MVP-Mining.md`](MVP-Mining.md) §5, [ADR-028](ADR/ADR-028-mouse-selection-and-orders.md)). The window title keeps the delay as well (MVP-Combat §6).
 
 **Left out, because no system exists behind them yet:**
 
@@ -156,7 +156,7 @@ A bar's label and value stand on the line 4 below the bar's top. **The fill roun
 
 ## 7. Colours and art — *proposed*
 
-**Apollo only, and opaque.** The sample screen's panels are translucent glass. The opacity rule (`Design.md`, "Opacity") turned them into **opaque dark panels with a lit edge**. *2026-12-13: both rules are lifted (ADR-025); the panels stay opaque as built until they are redrawn. The same day the palette became EGA's 64 colours (ADR-028): the colours below are the Apollo ones the HUD was designed in, and `Tools/ArtGen/Ega.lua` gives what each became (`#10141f` is `#000000`, `#4f8fba` is `#0055ff`, `#253a5e` is `#0000aa`, `#ebede9` is `#ffffff`, `#c7cfcc` is `#aaffff`, `#819796` is `#55aaaa`).* fill `#10141f`, a top and left edge lit in `#4f8fba`, a bottom and right edge in shade `#253a5e`, rounded corners. The top bar is `#10141f` with a `#3c5e8b` and `#4f8fba` rule along its bottom edge and a `#151d28` line under it. Text is in the three lightest neutrals: `#ebede9` for values, `#c7cfcc` for labels, `#819796` for muted ones.
+**Apollo only, and opaque.** The sample screen's panels are translucent glass. The opacity rule (`Design.md`, "Opacity") turned them into **opaque dark panels with a lit edge**. *2026-12-13: both rules are lifted (ADR-025); the panels stay opaque as built until they are redrawn. The same day the palette became VGA's default 256 colours (ADR-027): the colours below are the Apollo ones the HUD was designed in, and `Tools/ArtGen/Vga.lua` gives what each became (`#10141f` is `#141414`, `#4f8fba` is `#007dff`, `#253a5e` is `#003971`, `#ebede9` is `#e3e3e3`, `#c7cfcc` is `#cacaca`, `#819796` is `#929292`).* fill `#10141f`, a top and left edge lit in `#4f8fba`, a bottom and right edge in shade `#253a5e`, rounded corners. The top bar is `#10141f` with a `#3c5e8b` and `#4f8fba` rule along its bottom edge and a `#151d28` line under it. Text is in the three lightest neutrals: `#ebede9` for values, `#c7cfcc` for labels, `#819796` for muted ones.
 
 **Text is the one thing that is not opaque**: a glyph's edge is blended over the panel at its coverage. That blending happens on screen; nothing translucent is in the art.
 
@@ -211,7 +211,7 @@ On the owner's machine, built through the solution and run:
 
 ---
 
-## 10. Mining: the ore, the Miners panel and the belt on the map — *proposed; built in [ADR-027](ADR/ADR-027-hud-mining.md)*
+## 10. Mining: the ore, the Miners panel and the belt on the map — *proposed; built in [ADR-029](ADR/ADR-029-hud-mining.md)*
 
 MVP 4 ([`MVP-Mining.md`](MVP-Mining.md) §6) gives the HUD three more things the sample screen has a place for.
 
@@ -233,4 +233,4 @@ New slices in `Art/UI/UI-Hud.aseprite`, drawn by `Tools/ArtGen/Hud.py`:
 | `BlipMiner` | 2 × 2 | As drawn, in the faction's ramp |
 | `BlipSelected` | 4 × 4 | As drawn, round a selected Miner's blip |
 
-With the belt, two Miners, a stockpile and one Miner selected, a frame's HUD at the start position on a 1920 × 1080 window is **436 rectangles**, up from §8's 327. ADR-027 says how that was measured.
+With the belt, two Miners, a stockpile and one Miner selected, a frame's HUD at the start position on a 1920 × 1080 window is **436 rectangles**, up from §8's 327. ADR-029 says how that was measured.

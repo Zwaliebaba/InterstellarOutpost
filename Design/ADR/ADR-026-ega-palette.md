@@ -1,8 +1,8 @@
-# ADR-028 — EGA's 64 colours as the palette
+# ADR-026 — EGA's 64 colours as the palette
 
-**Status:** accepted, 2026-12-13, on the owner's decision that day: a palette of 64 colours, 2 bits per channel, like EGA. It supersedes ADR-025's "any colour"; ADR-025's alpha stands. Amends ADR-001 (what the bake checks) and ADR-018 (the ramps' colours).
+*Committed as ADR-023 (2f1d40f5); renumbered the same day, because the asteroid belt (ADR-023) had taken that number first.*
 
-*Renumbered 2026-12-13 from ADR-023, which ADR-023-asteroid-belt.md took when both merged the same day.*
+**Status:** superseded the same day by [ADR-027](ADR-027-vga-palette.md) (VGA's default 256 colours): the art was converted again, from the Apollo originals, and `Tools/ArtGen/Ega.lua` was removed (it is in the history at 2f1d40f5). Accepted 2026-12-13, on the owner's decision that day: a palette of 64 colours, 2 bits per channel, like EGA. It supersedes ADR-025's "any colour"; ADR-025's alpha stands. Amends ADR-001 (what the bake checks) and ADR-018 (the ramps' colours).
 
 ## Context
 

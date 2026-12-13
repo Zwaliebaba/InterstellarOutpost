@@ -416,7 +416,7 @@ public:
     const Game::WorldSnapshot secondSnapshot = second.Latest();
     Assert::IsTrue(firstSnapshot.ownShipId != secondSnapshot.ownShipId);
     // Allies share their sensors, so the players' ships always see each other; each is sent its own Miners and not the other's,
-    // which are docked (ADR-029).
+    // which are docked (ADR-030).
     Assert::AreEqual(std::size_t{2} + Game::MINERS_PER_PLAYER, firstSnapshot.ships.size());
     Assert::AreEqual(std::size_t{2} + Game::MINERS_PER_PLAYER, secondSnapshot.ships.size());
   }

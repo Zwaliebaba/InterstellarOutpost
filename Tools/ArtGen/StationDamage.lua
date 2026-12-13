@@ -11,8 +11,8 @@ local function hash(x, y, s)
   n = ((n ~ (n >> 13)) * 1274126177) % 4294967296
   return ((n ~ (n >> 16)) % 10000) / 10000
 end
-local SMOKE = {hex("#55aaaa"), hex("#555555"), hex("#555555"), hex("#000055")}
-local FIRE = {hex("#ffffff"), hex("#ffaa55"), hex("#ffaa00"), hex("#ff5555"), hex("#ff0000")}
+local SMOKE = {hex("#929292"), hex("#717171"), hex("#454545"), hex("#2d2d2d")}
+local FIRE = {hex("#e3e3e3"), hex("#ffdf7d"), hex("#ffbe00"), hex("#ff0000"), hex("#aa0000")}
 
 local function disc(img, x, y, r, col)
   for dy = -r, r do for dx = -r, r do
@@ -47,8 +47,8 @@ for f = 1, 2 * N do
   if not heavy then
     smoke(img, lf, 4, 30, 3, 1)
     -- The breach: a dark gash with a glowing lip.
-    for dx = -2, 2 do img:drawPixel(BX + dx, BY, hex("#000000")) end
-    img:drawPixel(BX - 1, BY - 1, hex("#ff5555")); img:drawPixel(BX + 1, BY - 1, (lf % 2 == 0) and hex("#ffaa00") or hex("#ff0000"))
+    for dx = -2, 2 do img:drawPixel(BX + dx, BY, hex("#202020")) end
+    img:drawPixel(BX - 1, BY - 1, hex("#ff0000")); img:drawPixel(BX + 1, BY - 1, (lf % 2 == 0) and hex("#ffbe00") or hex("#aa0000"))
     -- Sparks: a burst every six frames, flying out and cooling.
     for burst = 0, 1 do
       local t = (lf - 1 - burst * 6) % N
@@ -64,10 +64,10 @@ for f = 1, 2 * N do
     end
     -- A red warning light beside the breach, on for half the loop.
     if lf <= N / 2 then
-      img:drawPixel(BX + 6, BY - 2, hex("#ff5555"))
-      img:drawPixel(BX + 5, BY - 2, hex("#ff0000")); img:drawPixel(BX + 7, BY - 2, hex("#ff0000")); img:drawPixel(BX + 6, BY - 3, hex("#ff0000"))
+      img:drawPixel(BX + 6, BY - 2, hex("#ff0000"))
+      img:drawPixel(BX + 5, BY - 2, hex("#aa0000")); img:drawPixel(BX + 7, BY - 2, hex("#aa0000")); img:drawPixel(BX + 6, BY - 3, hex("#aa0000"))
     else
-      img:drawPixel(BX + 6, BY - 2, hex("#aa0000"))
+      img:drawPixel(BX + 6, BY - 2, hex("#71001c"))
     end
   else
     smoke(img, lf, 6, 46, 6, 2)
@@ -97,7 +97,7 @@ for f = 1, 2 * N do
       local y = BY - 10 - math.floor(age * 20)
       img:drawPixel(x, y, age < 0.5 and FIRE[2] or FIRE[4])
     end
-    for dx = -3, 3 do img:drawPixel(BX + dx, BY + 1, hex("#000000")) end
+    for dx = -3, 3 do img:drawPixel(BX + dx, BY + 1, hex("#202020")) end
   end
   spr:newCel(layers["Effect"], f, img, Point(0, 0))
   local fill = Image(W, H, ColorMode.RGB); fill:clear(hex("#000000"))

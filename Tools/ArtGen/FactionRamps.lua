@@ -2,16 +2,16 @@
 -- Renders one row per ramp: a swatch, then Idle facings of the Frigate and the Battleship. params: art, out.
 local pc = app.pixelColor
 local function hex(s) return pc.rgba(tonumber(s:sub(2, 3), 16), tonumber(s:sub(4, 5), 16), tonumber(s:sub(6, 7), 16), 255) end
-local HULL = {"#555555", "#55aaaa", "#aaaaaa", "#aaffff"}
+local HULL = {"#454545", "#929292", "#b6b6b6", "#cacaca"}
 local RAMPS = {
-  {"Grey", {"#555555", "#55aaaa", "#aaaaaa", "#aaffff"}},
-  {"Navy", {"#000055", "#0000aa", "#0055aa", "#0055ff"}},
-  {"Cyan", {"#0055aa", "#0055ff", "#55aaff", "#55ffff"}},
-  {"Green", {"#005500", "#00aa00", "#55aa55", "#55ff55"}},
-  {"Brown", {"#550055", "#550000", "#aa5500", "#ffaa55"}},
-  {"Red", {"#550000", "#aa0000", "#ff0000", "#ff5555"}},
-  {"Purple", {"#000055", "#550055", "#aa00aa", "#aa55aa"}},
-  {"Pink", {"#aa00aa", "#aa55aa", "#ff55aa", "#ffaaff"}},
+  {"Grey", {"#454545", "#929292", "#b6b6b6", "#cacaca"}},
+  {"Navy", {"#002041", "#003971", "#005571", "#007dff"}},
+  {"Cyan", {"#005571", "#007dff", "#00beff", "#7ddfff"}},
+  {"Green", {"#204128", "#00711c", "#00aa00", "#55ff55"}},
+  {"Brown", {"#412028", "#412d35", "#714539", "#aa5500"}},
+  {"Red", {"#412031", "#71001c", "#aa0000", "#ff0000"}},
+  {"Purple", {"#202041", "#412041", "#713971", "#aa00aa"}},
+  {"Pink", {"#713971", "#aa00aa", "#ff00be", "#ff7dbe"}},
 }
 local SHIPS = {
   {"Spaceships/Spaceship-Frigate", {"Idle_D1", "Idle_D5", "Idle_D9", "Idle_D13"}},

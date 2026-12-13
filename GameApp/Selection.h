@@ -1,4 +1,4 @@
-// The player's selected Miners, what the mouse's buttons do to them (Design/MVP-Mining.md §5; ADR-026), and the art that
+// The player's selected Miners, what the mouse's buttons do to them (Design/MVP-Mining.md §5; ADR-028), and the art that
 // shows them: a bracket round each selected Miner, and a marker where an order was given.
 #pragma once
 
@@ -75,7 +75,7 @@ struct ClickOutcome
                                       std::span<const std::size_t> _backToFront, Neuron::PixelPoint _cursorWindowPixels,
                                       const Neuron::ViewLayout& _layout);
 
-/// The baked selection art, under the sprites folder: Art/UI/UI-Selection (ADR-026).
+/// The baked selection art, under the sprites folder: Art/UI/UI-Selection (ADR-028).
 inline constexpr std::string_view SELECTION_SPRITE = "UI/UI-Selection";
 
 /// How long an order's marker shows where the order was given.

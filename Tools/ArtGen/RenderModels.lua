@@ -9,24 +9,30 @@ local function ramp(t) local r = {} for i, s in ipairs(t) do r[i] = hex(s) end r
 
 -- Ramps, darkest first: 1 underside, 2 shade side, 3 lit side, 4 top, 5 highlight.
 local RAMPS = {
-  hull = ramp{"#555555", "#55aaaa", "#aaaaaa", "#aaffff", "#ffffff"},
-  stripe = ramp{"#aa5500", "#ff5500", "#ffaa00", "#ffaa55", "#ffaa55"},
-  red = ramp{"#550000", "#aa0000", "#ff0000", "#ff5555", "#ff5500"},
-  nose = ramp{"#aa0000", "#ff0000", "#ff5555", "#ff5500", "#ffaa55"},
-  green = ramp{"#005500", "#00aa00", "#55aa55", "#55ff55", "#aaff55"},
-  blue = ramp{"#000055", "#0000aa", "#0055aa", "#0055ff", "#55aaff"},
-  window = ramp{"#000000", "#0000aa", "#0055aa", "#55aaff", "#55ffff"},
-  dark = ramp{"#000000", "#000055", "#555555", "#555555", "#55aaaa"},
-  dish = ramp{"#555555", "#aaaaaa", "#aaffff", "#ffffff", "#ffffff"},
-  panel = ramp{"#000055", "#0000aa", "#0055aa", "#0055ff", "#55aaff"},
-  station = ramp{"#555555", "#555555", "#55aaaa", "#aaaaaa", "#aaffff"},
-  amber = ramp{"#ffaa00", "#ffaa00", "#ffaa55", "#ffaa55", "#ffaa55"},
-  redlamp = ramp{"#ff5555", "#ff5555", "#ff5555", "#ff5555", "#ff5555"},
-  teal = ramp{"#0000aa", "#0055aa", "#0055ff", "#55aaff", "#55ffff"},
-  glint = ramp{"#55ffff", "#55ffff", "#55ffff", "#55ffff", "#55ffff"},
-  white = ramp{"#ffffff", "#ffffff", "#ffffff", "#ffffff", "#ffffff"},
+  hull = ramp{"#454545", "#929292", "#b6b6b6", "#cacaca", "#e3e3e3"},
+  stripe = ramp{"#715539", "#ff7d00", "#ffbe00", "#ffdf7d", "#ffdf7d"},
+  red = ramp{"#412031", "#71001c", "#aa0000", "#ff0000", "#ff7d00"},
+  nose = ramp{"#71001c", "#aa0000", "#ff0000", "#ff7d00", "#ffdf7d"},
+  green = ramp{"#204128", "#00711c", "#00aa00", "#55ff55", "#beff00"},
+  blue = ramp{"#002041", "#003971", "#005571", "#007dff", "#00beff"},
+  window = ramp{"#202020", "#003971", "#005571", "#00beff", "#7ddfff"},
+  dark = ramp{"#202020", "#2d2d2d", "#454545", "#717171", "#929292"},
+  dish = ramp{"#717171", "#b6b6b6", "#cacaca", "#e3e3e3", "#e3e3e3"},
+  panel = ramp{"#002041", "#003971", "#005571", "#007dff", "#00beff"},
+  station = ramp{"#454545", "#717171", "#929292", "#b6b6b6", "#cacaca"},
+  amber = ramp{"#ffbe00", "#ffbe00", "#ffdf7d", "#ffdf7d", "#ffdf7d"},
+  redlamp = ramp{"#ff0000", "#ff0000", "#ff0000", "#ff0000", "#ff0000"},
+  teal = ramp{"#003971", "#005571", "#007dff", "#00beff", "#7ddfff"},
+  glint = ramp{"#7ddfff", "#7ddfff", "#7ddfff", "#7ddfff", "#7ddfff"},
+  white = ramp{"#e3e3e3", "#e3e3e3", "#e3e3e3", "#e3e3e3", "#e3e3e3"},
+  solar = ramp{"#002041", "#003971", "#0000aa", "#0000aa", "#5555ff"},
+  solargrid = ramp{"#003971", "#005571", "#5555ff", "#5555ff", "#7d7dff"},
+  yellow = ramp{"#717100", "#ffbe00", "#ffff00", "#ffff00", "#ffff7d"},
+  hot = ramp{"#71001c", "#aa0000", "#ff4100", "#ff4100", "#ff7d00"},
+  grille = ramp{"#141414", "#202020", "#2d2d2d", "#2d2d2d", "#454545"},
+  black = ramp{"#141414", "#141414", "#141414", "#141414", "#202020"},
 }
-local GLOW = ramp{"#ffffff", "#55ffff", "#55aaff", "#0055ff", "#0055aa", "#0000aa", "#000055"}
+local GLOW = ramp{"#e3e3e3", "#7ddfff", "#00beff", "#007dff", "#005571", "#003971", "#002041"}
 local LIGHT = {-0.2, 0.55, 0.8}
 do local l = math.sqrt(LIGHT[1] ^ 2 + LIGHT[2] ^ 2 + LIGHT[3] ^ 2) for i = 1, 3 do LIGHT[i] = LIGHT[i] / l end end
 
@@ -250,6 +256,19 @@ local function render(F, parts)
         if onLat or onLon then rampName = "hull"; idx = math.max(2, idx)
         elseif b > 0.93 then rampName = "glint"
         else rampName = "green" end
+      end
+      if rampName == "glass" then
+        -- The energy dome with darker panels, so its bright lattice and white core stand out against them.
+        local th = math.asin(math.max(-1, math.min(1, nw[3])))
+        local band = math.floor(th / 0.42)
+        local ph = math.atan(nw[2], nw[1]) + band * math.pi / 6
+        local u = ph * 6 / (2 * math.pi)
+        local onLat = math.abs(th - math.floor(th / 0.42 + 0.5) * 0.42) < 0.06
+        local onLon = math.abs(u - math.floor(u + 0.5)) < 0.05 * (1 + th)
+        local facing = (nw[1] + nw[2] + nw[3]) / math.sqrt(3)
+        if facing > 0.985 then rampName = "white"
+        elseif onLat or onLon then rampName = facing > 0.93 and "white" or "glint"
+        else rampName = "teal"; idx = facing > 0.93 and 4 or ((b > 0.2) and 3 or 2) end
       end
       if rampName == "energy" then
         -- A glowing geodesic shield: cyan panels, a bright lattice, and a white core where it faces the viewer.

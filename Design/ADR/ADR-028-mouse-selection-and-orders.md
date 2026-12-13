@@ -1,4 +1,4 @@
-# ADR-026 — The mouse: screen to world, picking by opaque pixels, selection, and `OrderRequest`
+# ADR-028 — The mouse: screen to world, picking by opaque pixels, selection, and `OrderRequest`
 
 **Status:** accepted, 2026-12-13. Step 4 of MVP 4 ([`MVP-Mining.md`](../MVP-Mining.md) §5, §7, §9). Built on ADR-002's internal image, ADR-009's zoom and upscale pass, ADR-010's snapshot, ADR-021's HUD and ADR-024's Miners and `FlightServer::OrderMiner`. It replaces ADR-024's Debug test key.
 
@@ -64,7 +64,7 @@ Other players' ships, drones, the own Frigate and every other station are `None`
 
 ### The HUD claims first
 
-`FlightScene::Click` asks `HudClaimsClick(cursor, button, shift)` before the world. It answers yes on any HUD panel (`Hud::HitTest`, ADR-027), and a click it claims never reaches picking. A left-click on a Miner's row in the Miners panel goes to `Selection::Click` with that Miner's id, exactly as a click on its sprite would, so Shift toggles there too; any other click on a panel is swallowed.
+`FlightScene::Click` asks `HudClaimsClick(cursor, button, shift)` before the world. It answers yes on any HUD panel (`Hud::HitTest`, ADR-029), and a click it claims never reaches picking. A left-click on a Miner's row in the Miners panel goes to `Selection::Click` with that Miner's id, exactly as a click on its sprite would, so Shift toggles there too; any other click on a panel is swallowed.
 
 ### The bracket and the marker
 
@@ -73,7 +73,7 @@ Other players' ships, drones, the own Frigate and every other station are `None`
 - **`SelectionBracket`**, 9 × 9 with a nine-patch centre of its middle pixel: four L-shaped corners in pale cyan `#55ffff` with white `#ffffff` points. The game draws only the corners, each at its corner of the selected Miner's `OpaqueBounds`, one pixel clear of them (`BRACKET_GAP_PIXELS`), and nothing between, so the bracket fits every facing's shape.
 - **`OrderMarker`**, 13 × 7: a ring on the ground's 2:1 diamond in `#55ffff` and `#55aaff`, with white points.
 
-The colours are the sample screen's selection cyan, the colour it outlines the chosen tab and fleet card with and brackets the minimap in (`Design.md`, Art direction; `HUD.md` §4). Both are opaque, over a `BG` layer of `#000000`, and use none of the four hull greys that faction recolour reserves (`#555555`, `#55aaaa`, `#aaaaaa`, `#aaffff`; ADR-018, ADR-028). They were drawn in Apollo (`#a4dddb`, `#73bed3`, `#ebede9` over `#090a14`) and are in EGA's 64 colours since the palette became that (ADR-028): `Tools/ArtGen/Ega.lua` maps those to `#55ffff`, `#55aaff`, `#ffffff` and `#000000`, and the art holds the EGA ones. A translucent glow like the sample screen's would now be allowed and is left for a later pass. The art is a file of its own rather than more slices of `UI-Hud.aseprite`, so step 5, which adds to that file, does not conflict with this one in a binary.
+The colours are the sample screen's selection cyan, the colour it outlines the chosen tab and fleet card with and brackets the minimap in (`Design.md`, Art direction; `HUD.md` §4). Both are opaque, over a `BG` layer of `#000000`, and use none of the four hull greys that faction recolour reserves (`#555555`, `#55aaaa`, `#aaaaaa`, `#aaffff`; ADR-018, ADR-026). They were drawn in Apollo (`#a4dddb`, `#73bed3`, `#ebede9` over `#090a14`) and are in EGA's 64 colours since the palette became that (ADR-026): `Tools/ArtGen/Ega.lua` maps those to `#55ffff`, `#55aaff`, `#ffffff` and `#000000`, and the art holds the EGA ones. A translucent glow like the sample screen's would now be allowed and is left for a later pass. The art is a file of its own rather than more slices of `UI-Hud.aseprite`, so step 5, which adds to that file, does not conflict with this one in a binary.
 
 **Both are drawn in the world's pixels, after the world and before the HUD**, so they scale with the zoom as the ships do and the HUD stays over them. **The marker shows for `ORDER_MARKER_MS` (500 ms) of render time**, centred on the rock and following it as it drifts; on the Starbase, centred where it was clicked (`WindowToWorld` of the cursor), since the Starbase does not move.
 

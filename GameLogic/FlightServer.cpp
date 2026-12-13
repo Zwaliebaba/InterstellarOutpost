@@ -560,7 +560,7 @@ void FlightServer::ResolveRams()
       const Combatant secondStanding = standing[secondIndex];
       const Neuron::WorldRect firstBounds = boundsWorld[firstIndex];
       const Neuron::WorldRect secondBounds = boundsWorld[secondIndex];
-      // Ships that can't damage each other pass through each other, and so do two players' Miners (ADR-029).
+      // Ships that can't damage each other pass through each other, and so do two players' Miners (ADR-030).
       if (!Neuron::Overlaps(firstBounds, secondBounds) || !CanDamage(firstStanding, secondStanding, m_zone) ||
           !CanDamage(secondStanding, firstStanding, m_zone) ||
           (first.shipClass == ShipClass::Miner && second.shipClass == ShipClass::Miner))
@@ -937,7 +937,7 @@ void FlightServer::SendSnapshots()
     sensed.thrusting = ship.flight.IsThrusting();
   }
   std::vector<SensedShip> ownersView(sensedShips);
-  // A Miner at its berth is sensed by its owner alone (ADR-029): every player's Miners dock at the same two berths, so sending
+  // A Miner at its berth is sensed by its owner alone (ADR-030): every player's Miners dock at the same two berths, so sending
   // them to everyone cost more than all the rest of the snapshot.
   std::vector<bool> dockedMiner(m_ships.size(), false);
   const auto indexOf = [this](EntityId _id)
@@ -1096,7 +1096,7 @@ void FlightServer::ReadCommands()
       continue;
     }
     // An order for one of the player's Miners takes effect in this tick, the one after it was sent. One the player may not give
-    // is dropped and counted, not trusted: a client is never trusted with another player's ships (ADR-026).
+    // is dropped and counted, not trusted: a client is never trusted with another player's ships (ADR-028).
     if (KindOf(message.bytes) == MessageKind::OrderRequest)
     {
       OrderRequest request;

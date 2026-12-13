@@ -1,4 +1,4 @@
-# ADR-027 — The HUD for mining: the ore readout, the Miners panel, rocks and Miners on the minimap, and each Miner's slot on the wire
+# ADR-029 — The HUD for mining: the ore readout, the Miners panel, rocks and Miners on the minimap, and each Miner's slot on the wire
 
 **Status:** accepted, 2026-12-13. Step 5 of MVP 4 ([`MVP-Mining.md`](../MVP-Mining.md) §6, §9). Built on ADR-021's overlay pass and DirectWrite text, ADR-018's faction ramps, ADR-023's belt and ADR-024's Miners and stockpile. The design is [`HUD.md`](../HUD.md) §10. Step 4's selection is read, not built here: the HUD answers which of its pixels a click lands on and which Miner's row it is, and step 4's `FlightScene::HudClaimsClick` acts on that.
 
@@ -42,7 +42,7 @@ And the step had to decide how thousands are set apart, where the panel sits and
 | Hold bar | The same at 92 in; its fill is `cargo · 28 / MINER_CAPACITY` rounded up, so one ore shows |
 
 - **One row per slot, in berth order**: `Docked`, `To rock`, `Mining`, `Hauling` from the Miner's phase, and `Destroyed 12 s` with the seconds rounded up. A slot whose Miner the snapshot does not carry reads `Docked` with empty bars, which only happens between the slot and the ship reaching the client.
-- **The state's colour says whether it is working**: at work in `#ffffff`, docked in `#aaffff`, destroyed in `#55aaaa`, the three text neutrals ADR-021 already uses (Apollo `#ebede9`, `#c7cfcc` and `#819796`, converted by ADR-028).
+- **The state's colour says whether it is working**: at work in `#ffffff`, docked in `#aaffff`, destroyed in `#55aaaa`, the three text neutrals ADR-021 already uses (Apollo `#ebede9`, `#c7cfcc` and `#819796`, converted by ADR-026).
 - **A selected row is highlighted** with the `Highlight` nine-slice over its band: a cyan `#55aaff` rim round the deepest navy `#000055`, the sample screen's selected fleet card (drawn in Apollo `#73bed3` and `#172038`).
 - **The layout and the hit test are pure functions** (`LayoutMinerPanel`, `MinerRowAt`), tested without a device; drawing goes through ADR-021's `OverlayBatch` like the rest of the HUD.
 
@@ -54,7 +54,7 @@ And the step had to decide how thousands are set apart, where the panel sits and
 
 ### Clicks on the HUD
 
-**`Hud::HitTest(point)`** is true on the pixels the last `Build` covered: the top bar, the minimap, the ship panel and the Miners panel. **`Hud::MinerShipAt(point)`** is the ship id of the Miners-panel row under the point, and nothing for a point on no row or on a destroyed Miner's row. `FlightScene::HudClaimsClick` (ADR-026) asks the first to keep the click from the world and the second to select, through `Selection::Click`; the selection reaches the HUD as `HudFrame::selectedShipIds`, which draws the row's highlight and the minimap's ring.
+**`Hud::HitTest(point)`** is true on the pixels the last `Build` covered: the top bar, the minimap, the ship panel and the Miners panel. **`Hud::MinerShipAt(point)`** is the ship id of the Miners-panel row under the point, and nothing for a point on no row or on a destroyed Miner's row. `FlightScene::HudClaimsClick` (ADR-028) asks the first to keep the click from the world and the second to select, through `Selection::Click`; the selection reaches the HUD as `HudFrame::selectedShipIds`, which draws the row's highlight and the minimap's ring.
 
 ### Ship classes
 
@@ -62,7 +62,7 @@ And the step had to decide how thousands are set apart, where the panel sits and
 
 ### The art
 
-Five pieces join `Art/UI/UI-Hud.aseprite`. They are opaque and in EGA colours, like the panels they sit on: the owner lifted the opacity rule and made EGA's 64 colours the palette the same day (ADR-025, ADR-028), and the HUD stays opaque until its panels are redrawn (`HUD.md` §7). They were drawn in Apollo, and `Hud.py` now draws each as the EGA colour `Ega.lua` gives it; the Apollo colour is named beside it below. `BlipMiner` is drawn in `#aaffff` (Apollo `#c7cfcc`), the lightest of the four hull steps the faction recolour reserves (`HULL_RAMP`, step 3), so that it takes the faction's ramp.
+Five pieces join `Art/UI/UI-Hud.aseprite`. They are opaque and in EGA colours, like the panels they sit on: the owner lifted the opacity rule and made EGA's 64 colours the palette the same day (ADR-025, ADR-026), and the HUD stays opaque until its panels are redrawn (`HUD.md` §7). They were drawn in Apollo, and `Hud.py` now draws each as the EGA colour `Ega.lua` gives it; the Apollo colour is named beside it below. `BlipMiner` is drawn in `#aaffff` (Apollo `#c7cfcc`), the lightest of the four hull steps the faction recolour reserves (`HULL_RAMP`, step 3), so that it takes the faction's ramp.
 
 | Slice | Size | Drawn |
 |---|---|---|
@@ -88,7 +88,7 @@ At 1920 × 1080, at the start position with four other ships sensed, two docked 
 
 - **What a click on the HUD's other panels does.** They swallow it and do nothing; the minimap does not move the view.
 - **Many Miners.** The panel grows a row at a time upward and has no scrolling; at two it does not need any.
-- **The rocks on the minimap are those the frame draws**, which is the whole belt: rocks go to every pilot with no sensor filtering (ADR-023), so the map shows rocks no ship of the player's can see. *Settled 2026-12-13 by the owner: the map keeps the whole belt ([ADR-029](ADR-029-miner-visibility-and-ramming.md)).*
+- **The rocks on the minimap are those the frame draws**, which is the whole belt: rocks go to every pilot with no sensor filtering (ADR-023), so the map shows rocks no ship of the player's can see. *Settled 2026-12-13 by the owner: the map keeps the whole belt ([ADR-030](ADR-030-miner-visibility-and-ramming.md)).*
 - **Gamma and the text's width** are as ADR-021 leaves them. The columns were checked in a preview drawn with a stand-in face, not with DirectWrite and Segoe UI, so whether `To rock` and `Destroyed 12 s` clear the hull bar at 56 is for the owner's machine to show.
 
 ## Verification

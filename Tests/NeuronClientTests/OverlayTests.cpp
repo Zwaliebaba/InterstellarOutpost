@@ -139,7 +139,7 @@ public:
   {
     const Neuron::GlyphAtlas atlas = TestAtlas();
     Neuron::OverlayBatch batch(3);
-    const int advance = batch.AddText(atlas, FONT_SLOT, "A V", {100, 200}, 0xFFFFFFFFu);
+    const int advance = batch.AddText(atlas, FONT_SLOT, "A V", {100, 200}, 0xFFE3E3E3u);
     // The space has nothing to draw: two glyphs, at the pen rounded to a whole pixel.
     Assert::AreEqual(std::size_t{2}, batch.Instances().size());
     Assert::AreEqual(100, batch.Instances()[0].xPixels);
@@ -147,7 +147,7 @@ public:
     Assert::AreEqual(110, batch.Instances()[1].xPixels); // 6.4 + 3.0 = 9.4 rounds to 9, then V's offset of 1
     Assert::AreEqual(5u, batch.Instances()[1].widthPixels);
     Assert::AreEqual(FONT_SLOT, batch.Instances()[1].textureSlot);
-    Assert::AreEqual(0xFFFFFFFFu, batch.Instances()[1].colorBgra);
+    Assert::AreEqual(0xFFE3E3E3u, batch.Instances()[1].colorBgra);
     Assert::AreEqual(16, advance); // 6.4 + 3.0 + 6.4 = 15.8
   }
 };

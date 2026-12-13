@@ -14,9 +14,9 @@ constexpr std::uint32_t STAR_SEED = 0x1A57E11Au;
 constexpr int FAR_STAR_COUNT = 140;
 constexpr int NEAR_STAR_COUNT = 60;
 
-// EGA greys and blues: dim for the far layer, bright for the near one.
-constexpr std::array<std::uint32_t, 3> FAR_COLORS = {0xFF555555u, 0xFF0055AAu, 0xFF0000AAu};
-constexpr std::array<std::uint32_t, 5> NEAR_COLORS = {0xFF55AAAAu, 0xFFAAAAAAu, 0xFFAAFFFFu, 0xFF55AAFFu, 0xFFFFFFFFu};
+// VGA greys and blues: dim for the far layer, bright for the near one.
+constexpr std::array<std::uint32_t, 3> FAR_COLORS = {0xFF454545u, 0xFF717171u, 0xFF003971u};
+constexpr std::array<std::uint32_t, 5> NEAR_COLORS = {0xFF929292u, 0xFFB6B6B6u, 0xFFCACACAu, 0xFF00BEFFu, 0xFFE3E3E3u};
 
 // The layers move at a quarter and a half of the camera: divide by 4 and by 2.
 constexpr std::array<int, 2> PARALLAX_DIVISORS = {4, 2};

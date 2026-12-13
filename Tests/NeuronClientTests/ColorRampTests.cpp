@@ -11,9 +11,9 @@ namespace
 {
 
 // The hull steps of Design.md, and the Navy ramp that replaces them there.
-const Neuron::ColorRamp HULL{{0x555555u, 0x55AAAAu, 0xAAAAAAu, 0xAAFFFFu}};
+const Neuron::ColorRamp HULL{{0x454545u, 0x929292u, 0xB6B6B6u, 0xCACACAu}};
 constexpr std::uint32_t RAMP_STEPS_NONE = 99;
-const Neuron::ColorRamp NAVY{{0x000055u, 0x0000AAu, 0x0055AAu, 0x0055FFu}};
+const Neuron::ColorRamp NAVY{{0x002041u, 0x003971u, 0x005571u, 0x007DFFu}};
 
 } // namespace
 
@@ -40,7 +40,7 @@ public:
 
   TEST_METHOD(TheOutlineTheStripeAndTheEngineBluesStayAsDrawn)
   {
-    for (const std::uint32_t color : {0x000000u, 0xFFAA55u, 0xFFAA00u, 0xFF5500u, 0x0055AAu, 0x0055FFu, 0x55AAFFu, 0xFFFFFFu})
+    for (const std::uint32_t color : {0x202020u, 0xFFDF7Du, 0xFFBE00u, 0xFF7D00u, 0x005571u, 0x007DFFu, 0x00BEFFu, 0xE3E3E3u})
     {
       Assert::IsFalse(Neuron::MatchRampStep(color, HULL).has_value());
       Assert::AreEqual(color, Neuron::SwapRampColor(color, HULL, NAVY));

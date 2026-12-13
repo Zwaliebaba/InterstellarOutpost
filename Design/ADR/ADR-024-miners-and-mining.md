@@ -140,11 +140,11 @@ What the figures say:
 
 ## Left open
 
-- **Every Miner at the dock was sensed by everyone near it.** *Settled by the owner on 2026-12-13: a docked Miner is sent to its owner alone ([ADR-029](ADR-029-miner-visibility-and-ramming.md)). The table above is as measured before that change.*
+- **Every Miner at the dock was sensed by everyone near it.** *Settled by the owner on 2026-12-13: a docked Miner is sent to its owner alone ([ADR-030](ADR-030-miner-visibility-and-ramming.md)). The table above is as measured before that change.*
 - **A destroyed Miner's countdown is not on the wire.** `OwnMiners()` holds only Miners in the sector, so step 5's `Destroyed 12 s` needs either the countdown in a record or the client counting from the `ShipDestroyed` it saw.
 - **`Hud.cpp` does not know a Miner**: `ShipClassName`, `FullHullPoints` and `FullShieldPoints` read a Miner as a Frigate. They are only asked about the own ship, which is never a Miner; step 5 changes them if its panel uses them.
 - **A drone can hold at a bearing it cannot fire on.** ADR-011's attack steering closes to `ATTACK_RANGE_TILES` and fires within half a facing step; a target a few degrees past that, as a docked Miner was in one test, is held at range and never shot. It was so before this step and is not changed here.
-- **Different players' Miners rammed each other** outside the safe zone. *Settled by the owner on 2026-12-13: they pass through each other ([ADR-029](ADR-029-miner-visibility-and-ramming.md)). The `mining` rows above include those rams.*
+- **Different players' Miners rammed each other** outside the safe zone. *Settled by the owner on 2026-12-13: they pass through each other ([ADR-030](ADR-030-miner-visibility-and-ramming.md)). The `mining` rows above include those rams.*
 - **Absent players' Miners stand still.** Whether a player's Miners should work while they are away is a design question.
 - **Path-finding**: still none (§4).
 

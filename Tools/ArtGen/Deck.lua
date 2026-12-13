@@ -13,10 +13,10 @@ local w, h = 16 * (a + b), 8 * (a + b)
 assert(x0 >= 0 and x0 + w <= spr.width, "deck does not fit across the canvas")
 
 -- Apollo colours.
-local TOP, SEAM = hex("#555555"), hex("#000055")
-local RIM, LIP_LEFT, LIP_RIGHT = hex("#555555"), hex("#55aaaa"), hex("#555555")
-local SIDE_LEFT, SIDE_RIGHT, SIDE_LOW = hex("#000055"), hex("#000000"), hex("#000000")
-local AMBER_LIT, AMBER_SHADE, AMBER_RIM = hex("#ffaa55"), hex("#ffaa00"), hex("#ffaa00")
+local TOP, SEAM = hex("#454545"), hex("#2d2d2d")
+local RIM, LIP_LEFT, LIP_RIGHT = hex("#717171"), hex("#929292"), hex("#717171")
+local SIDE_LEFT, SIDE_RIGHT, SIDE_LOW = hex("#2d2d2d"), hex("#202020"), hex("#141414")
+local AMBER_LIT, AMBER_SHADE, AMBER_RIM = hex("#ffdf7d"), hex("#ffbe00"), hex("#ffbe00")
 
 -- 1. Room below for the deck's sides, and a backdrop over the whole canvas.
 local need = y0 + h + T

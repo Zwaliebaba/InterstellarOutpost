@@ -2,7 +2,7 @@
 """Draw Art/UI/UI-Hud.aseprite: the HUD's pixel-art pieces, one frame, each piece a slice named for what it is.
 
 Design/HUD.md §7 and §10 list the pieces. They were drawn in Apollo, fully opaque, with a `BG` layer under the art and one
-frame; the owner made EGA's 64 colours the palette on 2026-12-13 (ADR-028) and converted the HUD with Ega.lua's table, so
+frame; the owner made EGA's 64 colours the palette on 2026-12-13 (ADR-026) and converted the HUD with Ega.lua's table, so
 every colour below is the EGA colour its Apollo one became, and this script checks each channel is 00, 55, AA or FF. The
 HUD stays opaque until its panels are redrawn (HUD.md §7). Unlike the Lua recipes beside it, this one needs no Aseprite: it writes the .aseprite
 format itself (https://github.com/aseprite/aseprite/blob/main/docs/ase-file-specs.md) with the standard library, the
