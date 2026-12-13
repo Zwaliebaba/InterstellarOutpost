@@ -1,6 +1,7 @@
 // The in-game HUD (Design/HUD.md, ADR-021, ADR-030): the top bar with the ore stockpile, the minimap, the own ship's panel and
-// the Miners panel, built afresh every frame as overlay rectangles at the standard level's whole-number scale, whatever the
-// zoom. A click on a Miner's row selects it; the rest is display only.
+// the Miners panel, and the story's objectives and comms panels (Design/Story.md §2, ADR-036), built afresh every frame as overlay
+// rectangles at the standard level's whole-number scale, whatever the zoom. A click on a Miner's row selects it and one on the
+// skip offer's buttons answers it; the rest is display only.
 #pragma once
 
 #include "FlightProtocol.h"
@@ -11,6 +12,7 @@
 #include "OverlayBatch.h"
 #include "RockView.h"
 #include "SpriteSheet.h"
+#include "StoryTeller.h"
 
 #include <cstdint>
 #include <optional>
@@ -132,6 +134,7 @@ struct HudFrame
   std::span<const MinerRow> minerRows;       // the Miners panel's rows, from the newest snapshot; no panel without
   std::span<const DrawnRock> rocks;          // the belt, where the frame draws it
   std::span<const EntityId> selectedShipIds; // the selected Miners
+  const StoryPanels* story = nullptr;        // the objectives and comms panels; neither without
 };
 
 class Hud
@@ -157,11 +160,22 @@ public:
   /// selects. Nothing between the rows, off the panel, or on a destroyed Miner's row.
   [[nodiscard]] std::optional<EntityId> MinerShipAt(Neuron::PixelPoint _windowPixels) const noexcept;
 
+  /// The skip offer's button under _windowPixels, as the last Build laid it out: what a click there chooses. Nothing while the
+  /// buttons are not shown.
+  [[nodiscard]] std::optional<StoryChoice> StoryChoiceAt(Neuron::PixelPoint _windowPixels) const noexcept;
+
 private:
+  struct StoryButton
+  {
+    Neuron::PixelRect windowPixels;
+    StoryChoice choice = StoryChoice::GoOn;
+  };
+
   void BuildTopBar(const HudFrame& _frame, Neuron::PixelSize _windowPixels, Neuron::OverlayBatch& _batch) const;
   void BuildMinimap(const HudFrame& _frame, Neuron::PixelSize _windowPixels, Neuron::OverlayBatch& _batch);
   void BuildShipPanel(const HudFrame& _frame, Neuron::PixelSize _windowPixels, Neuron::OverlayBatch& _batch) const;
   void BuildMinerPanel(const HudFrame& _frame, Neuron::PixelSize _windowPixels, Neuron::OverlayBatch& _batch);
+  void BuildStoryPanels(const HudFrame& _frame, Neuron::OverlayBatch& _batch);
 
   /// Text in _font with its baseline's left end at _baselinePixels; returns its advance, 0 while there is no font.
   int AddText(const HudFont& _font, std::string_view _text, Neuron::PixelPoint _baselinePixels, std::uint32_t _colorBgra,
@@ -181,6 +195,8 @@ private:
   std::vector<Neuron::PixelRect> m_coveredPixels; // the top bar and every panel, as the last Build drew them
   MinerPanelLayout m_minerPanel;                  // and the Miners panel's rows
   std::vector<EntityId> m_minerRowShips;          // each row's ship, 0 for a destroyed Miner
+  std::vector<Neuron::PixelRect> m_storyPixels;   // the objectives and comms panels, as the last Build drew them
+  std::vector<StoryButton> m_storyButtons;        // and the skip offer's buttons
 };
 
 } // namespace Game

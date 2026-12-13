@@ -321,6 +321,19 @@ void FlightScene::SetStockpileOre(std::optional<std::uint32_t> _ore) noexcept
   m_stockpileOre = _ore;
 }
 
+void FlightScene::SetStory(std::optional<StoryStep> _step)
+{
+  if (_step.has_value())
+  {
+    m_story.Hear(*_step, m_clientTick);
+  }
+}
+
+std::optional<StoryRequest> FlightScene::TakeStoryRequest() noexcept
+{
+  return std::exchange(m_storyRequest, std::nullopt);
+}
+
 void FlightScene::Tick(const ShipCommand& _command)
 {
   ++m_clientTick;
@@ -354,7 +367,20 @@ void FlightScene::ApplySnapshot(const SectorSnapshot& _snapshot, std::span<const
   {
     StartEffect(m_rockPuffAsset, ROCK_PUFF_TAG, puffWorld);
   }
-  m_minerRows = MinerRows(_snapshot.minerSlots, _snapshot.ships);
+  // The Steward speaks of a Miner lost, and of the first drone the sensors reach (Design/Story.md §4).
+  std::vector<MinerRow> minerRows = MinerRows(_snapshot.minerSlots, _snapshot.ships);
+  for (std::size_t index = 0; index < std::min(minerRows.size(), m_minerRows.size()); ++index)
+  {
+    if (minerRows[index].activity == MinerActivity::Destroyed && m_minerRows[index].activity != MinerActivity::Destroyed)
+    {
+      m_story.NoteMinerLost(m_clientTick);
+    }
+  }
+  m_minerRows = std::move(minerRows);
+  if (std::ranges::any_of(_snapshot.ships, [](const SensedShip& _sensed) { return _sensed.faction == ENEMY_FACTION; }))
+  {
+    m_story.NoteDroneSensed(m_clientTick);
+  }
 
   // The own ship's shots, which the client fired already: the server's is matched to the prediction by the command that
   // fired it. The ship may have been lost since, so the one it was counts too.
@@ -413,6 +439,10 @@ void FlightScene::ApplySnapshot(const SectorSnapshot& _snapshot, std::span<const
   const auto ownSensed = std::ranges::find(_snapshot.ships, _snapshot.ownShipId, &SensedShip::id);
   if (ownSensed != _snapshot.ships.end())
   {
+    if (ownSensed->id == m_ownShipId && m_ownShieldPercent > 0 && ownSensed->shieldPercent == 0)
+    {
+      m_story.NoteShieldsDown(m_clientTick);
+    }
     m_ownHullPercent = ownSensed->hullPercent;
     m_ownShieldPercent = ownSensed->shieldPercent;
     m_ownShipClass = ownSensed->shipClass;
@@ -434,7 +464,11 @@ void FlightScene::ApplySnapshot(const SectorSnapshot& _snapshot, std::span<const
   }
   else if (_snapshot.ownShipId != m_ownShipId)
   {
-    // A new ship starts where the server put it, with nothing to blend from.
+    // A new ship starts where the server put it, with nothing to blend from. One after another is the Frigate back from its loss.
+    if (m_ownShipId != 0 || !m_ownShipPresent)
+    {
+      m_story.NoteFrigateBack(m_clientTick);
+    }
     m_ownShipPresent = true;
     m_prediction = ShipPrediction(_snapshot.ownShip, _snapshot.ownLaserCooldownTicks);
     for (const ShipCommand& command : _unapplied)
@@ -883,6 +917,9 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
   hud.selectedShipIds = m_selection.Selected();
   const std::vector<DrawnRock> hudRocks = m_rocks.RocksAt(rockTick);
   hud.rocks = hudRocks;
+  m_story.NoteMinerSelection(!m_selection.Selected().empty(), m_clientTick);
+  const StoryPanels story = m_story.Panels(m_clientTick);
+  hud.story = &story;
   Neuron::OverlayBatch overlay(_renderer.Layout().standardScale);
   m_hud.Build(hud, _renderer.Layout().windowPixels, overlay);
   _renderer.DrawOverlays(overlay.Instances());
@@ -905,19 +942,26 @@ std::vector<OrderRequest> FlightScene::Click(Neuron::MouseButton _button, Neuron
   return std::move(outcome.orders);
 }
 
-// Until the Miners panel lands (MVP-Mining.md §9, step 5), nothing of the HUD takes a click: every click reaches the world.
 bool FlightScene::HudClaimsClick(Neuron::PixelPoint _cursorWindowPixels, Neuron::MouseButton _button, bool _shift)
 {
   if (!m_hud.HitTest(_cursorWindowPixels))
   {
     return false;
   }
-  // A left-click on a Miner's row selects it as a click on its sprite would; anything else on a panel is swallowed.
+  // A left-click on a Miner's row selects it as a click on its sprite would, and one on the skip offer's buttons answers it;
+  // anything else on a panel is swallowed.
   if (_button == Neuron::MouseButton::Left)
   {
     if (const std::optional<EntityId> shipId = m_hud.MinerShipAt(_cursorWindowPixels))
     {
       m_selection.Click(*shipId, _shift);
+    }
+    else if (const std::optional<StoryChoice> choice = m_hud.StoryChoiceAt(_cursorWindowPixels))
+    {
+      if (const std::optional<StoryChoice> chosen = m_story.Choose(*choice, m_clientTick))
+      {
+        m_storyRequest = StoryRequest{*chosen};
+      }
     }
   }
   return true;

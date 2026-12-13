@@ -91,6 +91,7 @@
     <ClInclude Include="SafeZones.h" />
     <ClInclude Include="SensorRange.h" />
     <ClInclude Include="SpatialGrid.h" />
+    <ClInclude Include="StoryProgress.h" />
     <ClInclude Include="UniverseRecord.h" />
     <ClInclude Include="UniverseStore.h" />
     <ClInclude Include="pch.h" />
@@ -108,6 +109,7 @@
     <ClCompile Include="SafeZones.cpp" />
     <ClCompile Include="SensorRange.cpp" />
     <ClCompile Include="SpatialGrid.cpp" />
+    <ClCompile Include="StoryProgress.cpp" />
     <ClCompile Include="UniverseRecord.cpp" />
     <ClCompile Include="UniverseStore.cpp" />
     <ClCompile Include="pch.cpp">

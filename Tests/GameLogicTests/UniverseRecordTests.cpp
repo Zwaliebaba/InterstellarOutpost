@@ -52,6 +52,7 @@ namespace
   flying.miners[1].ship.respawnTicks = 899;
   flying.miners[1].phase = Game::MinerPhase::Docked;
   flying.miners[1].orderRockId = 3;
+  flying.story = {Game::StoryStep::SendSecondMiner, true, true, {true, false}, false};
   universe.players.push_back(flying);
 
   Game::PlayerRecord waiting;
@@ -68,6 +69,7 @@ namespace
   waiting.miners[0].orderRockId = 8;
   waiting.miners[1].phase = Game::MinerPhase::ToRock;
   waiting.miners[1].orderRockId = 1;
+  waiting.story = {Game::StoryStep::DeliverOre, false, true, {false, true}, true};
   universe.players.push_back(waiting);
 
   Game::DroneRecord drone;
@@ -165,6 +167,7 @@ public:
       AssertSameBits(universe.players[index].arrivalWorld.y, read.players[index].arrivalWorld.y);
       AssertSameShip(universe.players[index].frigate, read.players[index].frigate);
       Assert::AreEqual(universe.players[index].stockpileOre, read.players[index].stockpileOre);
+      Assert::IsTrue(universe.players[index].story == read.players[index].story);
       for (std::size_t minerIndex = 0; minerIndex < Game::MINERS_PER_PLAYER; ++minerIndex)
       {
         const Game::MinerRecord& expected = universe.players[index].miners[minerIndex];
@@ -199,10 +202,11 @@ public:
 
   TEST_METHOD(TheLayoutIsTheOneTheHeaderDescribes)
   {
-    // Header 12, TICK 8 + 4, PLYR 8 + 4 + 161 a player (63 for the id, faction, arrival point and Frigate, 4 for the stockpile,
-    // and 47 for each Miner: its ship, cargo, phase and order), DRON 8 + 4 + 38 a drone, BELT 8 + 20 + 21 a rock, checksum 4.
+    // Header 12, TICK 8 + 4, PLYR 8 + 4 + 163 a player (63 for the id, faction, arrival point and Frigate, 4 for the stockpile,
+    // 47 for each Miner: its ship, cargo, phase and order, and 2 for the story: its step and its facts), DRON 8 + 4 + 38 a
+    // drone, BELT 8 + 20 + 21 a rock, checksum 4.
     const std::vector<std::byte> file = Game::EncodeUniverse(FullUniverse());
-    Assert::AreEqual(std::size_t{12 + 12 + (12 + 2 * 161) + (12 + 2 * 38) + (28 + 2 * 21) + 4}, file.size());
+    Assert::AreEqual(std::size_t{12 + 12 + (12 + 2 * 163) + (12 + 2 * 38) + (28 + 2 * 21) + 4}, file.size());
     Assert::IsTrue(file[file.size() - 4 - FULL_BELT_SECTION_BYTES] == std::byte{'B'});
     Assert::IsTrue(file[0] == std::byte{'I'} && file[1] == std::byte{'O'} && file[2] == std::byte{'U'} && file[3] == std::byte{'D'});
     Assert::IsTrue(file[4] == std::byte{Game::UNIVERSE_FORMAT_VERSION});
@@ -228,7 +232,10 @@ public:
     std::vector<std::byte> file = Game::EncodeUniverse(FullUniverse());
     SetUint32(file, 4, Game::UNIVERSE_FORMAT_VERSION + 1);
     Reseal(file);
-    Assert::IsTrue(Refusal(file).find("version 2") != std::string::npos);
+    // The reason names the file's version and the one this build reads.
+    const std::string reason = Refusal(file);
+    Assert::IsTrue(reason.find("version " + std::to_string(Game::UNIVERSE_FORMAT_VERSION + 1)) != std::string::npos);
+    Assert::IsTrue(reason.find("only version " + std::to_string(Game::UNIVERSE_FORMAT_VERSION)) != std::string::npos);
   }
 
   TEST_METHOD(AnyFlippedBitIsRefusedByTheChecksum)
@@ -336,6 +343,19 @@ public:
     phaseless[phaseOffset] = std::byte{4};
     Reseal(phaseless);
     static_cast<void>(Refusal(phaseless));
+
+    // A story step past Done, and a fact this version does not know, written by hand.
+    std::vector<std::byte> storyless = Game::EncodeUniverse(FullUniverse());
+    const std::size_t stepOffset = PLAYERS_COUNT_OFFSET + 4 + 161; // first player's story step, then its facts
+    Assert::IsTrue(storyless[stepOffset] == std::byte{6});         // SendSecondMiner, as FullUniverse set it
+    Assert::IsTrue(storyless[stepOffset + 1] == std::byte{0x0B});  // left the safe zone, destroyed a sentry, first Miner sent
+    storyless[stepOffset] = std::byte{9};
+    Reseal(storyless);
+    static_cast<void>(Refusal(storyless));
+    storyless[stepOffset] = std::byte{6};
+    storyless[stepOffset + 1] = std::byte{0x2B};
+    Reseal(storyless);
+    static_cast<void>(Refusal(storyless));
   }
 
   TEST_METHOD(ANilOrRepeatedPlayerIdIsRefused)

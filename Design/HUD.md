@@ -23,15 +23,17 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 | Top bar | The window's whole width, at the top | The chevron emblem and **INTERSTELLAR OUTPOST**; a sector marker and the sector's label; on the right, F8's debug delay and the session clock **T+ hh:mm:ss** |
 | Minimap | Bottom left | The sector round the ship: space, stations, the safe zone with its edge, sensed ships as blips (own side cyan, everyone else red), the own ship, and the view's outline |
 | Ship panel | Bottom right | The own ship's sprite in its faction's colours, its class name, and the **hull** and **shield** bars with their points |
+| Objectives and comms | Top left, under the top bar | The story's chapter, goal and hint, and the Steward's lines with the skip offer's buttons ([`Story.md`](Story.md) §2, [ADR-036](ADR/ADR-036-story-panels.md)) |
 
-**Display only.** Nothing on the HUD can be clicked: clicks go to the world, to select and order Miners ([`MVP-Mining.md`](MVP-Mining.md) §5, [ADR-029](ADR/ADR-029-mouse-selection-and-orders.md)). The window title keeps the delay as well (MVP-Combat §6).
+**Display only, with two exceptions.** A click on a Miner's row in the Miners panel selects it ([`MVP-Mining.md`](MVP-Mining.md) §6), and a click on the skip offer's buttons answers it ([ADR-036](ADR/ADR-036-story-panels.md)). A click anywhere else on a panel is the HUD's and is dropped; everywhere else it goes to the world, to select and order Miners ([ADR-029](ADR/ADR-029-mouse-selection-and-orders.md)). The window title keeps the delay as well (MVP-Combat §6).
+
+**Story text wraps.** Every other text on the HUD is one line. The story's goal, hint and Steward lines break at spaces to the panel's width (ADR-036).
 
 **Left out, because no system exists behind them yet:**
 
 - the resources (credits, metal, crystal, energy) and population counts;
 - pause and game speed, and the settings gear;
 - the base's name ("UED Outpost");
-- the objectives panel;
 - the fleets, build, research and logistics tabs;
 - the order buttons (move, attack, patrol, stop and the rest);
 - ship names and hull numbers ("Asteria", "F-1146"): ships have no names;

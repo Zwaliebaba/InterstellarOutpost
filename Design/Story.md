@@ -20,6 +20,14 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 8. **The drones are the colony's own defence drones, hijacked.** That is why they have human hulls. The aliens themselves (`Art/Aliens`) appear later, in chapter 6.
 9. **The AI is the Starbase's own**: the colony-era intelligence of the claimed Starbase, asleep for a generation. Every player's Starbase has its own.
 10. **Each player's claim is a site of its own, away from other claims.** Players do not start around the same station. A claim is the player's Starbase, its own ruins, and a belt and a sentry route near it. Players meet in the open space between claims, or by flying to one another's.
+11. **Every claim has its own belt.** It is part of the claim template, so every beginner can mine without competing. This replaces `Design.md`'s one or two belts a sector.
+12. **Claims start just beyond sensor range of each other**: a neighbour is not seen from home but is a short flight away. The spacing is tuned by feel.
+13. **There is no shared landmark.** A sector is claims and the open space between them. Players meet by chance or by flying to each other.
+14. **New commanders are protected from other players until chapter 3 ends**, or until they skip it. Until then other players can't damage them and they can't damage other players; the drones still can. The protection ends on the first delivery of ore.
+15. **The dark states are tags in each building's own sprite**, not files of their own: `Dark` and `Destroyed` on every building, and `Dark` and `PowerUp` on the Starbase ([ADR-034](ADR/ADR-034-station-state-sprites.md), [`StationStates.md`](StationStates.md)). Replaces "files of their own", the same day.
+16. **Flying off before answering the skip offer is going on.** Setting a speed on first arrival takes the offer away; nobody is held in front of a question.
+17. **The first arrival is (54, 25)**, eleven tiles east of the deck: the dark Starbase is on screen at zoom 1.0 (its centre 224 px left of and 112 px above the ship in the 640 × 360 view) and 1.2 is a real flight.
+18. **The Steward has no number.** Every claim's AI is *the Steward*.
 
 ---
 
@@ -43,8 +51,10 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 **Two HUD panels**, both on the left as in the sample screen, both display-only except the skip choice:
 
-- **Objectives**, under the top bar: the current chapter's name and **one goal at a time**, in the imperative ("Fly to the Starbase"). Once a goal is met it is ticked and fades, and the next one appears. A hint line under the goal names the keys, and appears only after a delay without progress (`HINT_DELAY_SECONDS`, starting at 8).
-- **Comms**, below the objectives: the Steward's lines, newest at the bottom, each on screen for long enough to read (`COMMS_SECONDS_PER_WORD`) and then fading. The panel holds the last four. Nothing pauses the game and no line needs a click, because it is a shared universe and the drones don't wait.
+- **Objectives**, under the top bar: the current chapter's name and **one goal at a time**, in the imperative ("Fly to the Starbase"). Once a goal is met it turns green and fades over two seconds, and the next one appears; the fonts have no tick mark. A hint line under the goal names the keys, and appears only after a delay without progress (`HINT_DELAY_TICKS`, 8 seconds).
+- **Comms**, below the objectives: the Steward's lines, newest at the bottom, each on screen for long enough to read (3 seconds and 0.4 a word, `COMMS_TICKS_PER_WORD`) and then fading. Lines that come together appear two seconds apart. The panel holds the last four, and a line too long for the panel wraps. Nothing pauses the game and no line needs a click, because it is a shared universe and the drones don't wait.
+
+The timings and the rules behind them are in [ADR-036](ADR/ADR-036-story-panels.md).
 
 Both panels use DirectWrite text over the pixel-art panels ([ADR-021](ADR/ADR-021-hud-and-directwrite-text.md)), in `Art/UI/UI-Hud` slices like the rest of the HUD ([`HUD.md`](HUD.md)).
 
@@ -74,9 +84,9 @@ A fresh wreck smoulders, which fits a wreck from today's fight but not one thirt
 
 **The claim.** The player's Starbase is the one station that isn't a ruin. It is **dark** until the first ore is delivered: hangar doors closed and unlit, windows dark, one beacon mast blinking slowly (the Steward is awake, barely). On the first delivery it **lights up** over about two seconds: the beacons first, then the window strips deck by deck, then the hangar glow. After that it is the lit Starbase of today. The lit state is per player and persists ([`MVP-Mining.md`](MVP-Mining.md) §0, 10).
 
-**Where the player arrives.** On their **first arrival only**, the Frigate jumps in at **`STORY_ARRIVAL_WORLD`** (proposed: (54, 25), eleven tiles east of the deck and just inside the safe zone), facing the Starbase, with the shared jump-in effect. That puts the dark Starbase on screen with room to fly to it. Every later arrival and respawn uses `SHIP_START_WORLD`, as now.
+**Where the player arrives.** On their **first arrival only**, the Frigate jumps in at **`STORY_ARRIVAL_WORLD`** ((54, 25), eleven tiles east of the deck and just inside the safe zone, §0, 17), facing the Starbase, with the shared jump-in effect. It puts the dark Starbase on screen with room to fly to it. Every later arrival and respawn uses `SHIP_START_WORLD`, as now.
 
-**The art this needs**, all generated through `Tools/ArtGen` as `Design.md` settles, with the owner retouching as wanted:
+### The art — *drawn by the owner (settled 2026-12-13); the file conventions proposed*
 
 1. `Orbital-Starbase`: a **dark state** and a **light-up** sequence.
 2. A **dark state** for each of the eleven ruins that stay. A layer or a tag, not a second file per station; the bake convention is the ADR's to decide.
@@ -104,6 +114,8 @@ The **skip offer** follows, the only clickable thing in the comms panel (§5):
 
 > If you've done this before, I can skip the introductions. **[Skip]  [Go on]**
 
+Setting a speed before answering counts as *Go on* (ADR-035), so a player who flies off at once is never held in front of the question.
+
 **1.2 Fly to the Starbase.** Trigger: the Frigate within 3 tiles of the Starbase's deck.
 Hint: *W raises your speed and S lowers it. A and D turn.*
 
@@ -124,7 +136,7 @@ Hint: *Hold S to slow to a stop. There is no reverse.*
 > They stopped answering to me on the night everyone left. They answer to something else now.
 > The ring on your map is as far as my protection reaches. Nothing fires inside it, not them and not you.
 
-**2.2 Destroy a sentry.** Trigger: a drone is destroyed, and the player's ship dealt damage to it in its last `STORY_KILL_CREDIT_TICKS` (proposed 300, five seconds). Another commander finishing it off still counts.
+**2.2 Destroy a sentry.** Trigger: a drone is destroyed, and the player's laser struck it in its last `STORY_KILL_CREDIT_TICKS` (300, five seconds; a strike on the shield counts). Another commander finishing it off still counts. A ram does not count: the goal teaches the laser.
 Hint, once a drone is sensed: *Space fires the laser along your heading.*
 
 > Red hull, closing. That one is ours. Was.
@@ -145,7 +157,7 @@ When the trigger fires:
 
 *Teaches: selecting with the mouse, ordering, the stockpile, protecting ships you don't fly.*
 
-**3.1 Select a Miner.** Trigger: either Miner selected. Hint: *Left-click a Miner, or its row in the Miners panel.*
+**3.1 Select a Miner.** Trigger: either Miner selected. Hint: *Left-click a Miner, or its row in the Miners panel.* A selection is the client's alone, so the server has no step for it: the client shows 3.1 inside 3.2 until a Miner is selected (ADR-035).
 
 > The hangar still has two mining ships. They've been waiting for an order for thirty-one years.
 > They're very patient. I'd like them to be less patient.
@@ -184,9 +196,9 @@ On the trigger, the **Starbase lights up** (§3), and the stockpile appears in t
 
 **Skipping** (§0, 6) sets the story step to *after chapter 3* and lights the Starbase. It changes nothing else: no ore is granted and the Miners stay docked. The offer appears once, on first arrival. Declining it is final, because a skip in the middle of chapter 2 has no clean definition.
 
-**Other players.** The tutorial runs in a shared sector (§0, 2), so beginners will meet other commanders, and outside the safe zone some will shoot them. This is the accepted cost of not instancing. What the tutorial guarantees is only that **every goal can be finished inside the safe zone or within sight of it**: 2.2 against the drone routes nearest the claim, 3.4 across the short haul `MVP-Mining.md` places. Whether new commanders get any protection in open space is a later decision, not this file's.
+**Other players.** The tutorial runs in a shared sector (§0, 2), so beginners will meet other commanders. **Until chapter 3 ends, or is skipped, no other player can damage them and they can damage no other player** (§0, 14); the drones still can, because the drones are the lesson. The server enforces it like the safe zone, as one more case of who may damage whom, and it ends on the commander's first delivery of ore. Beyond that, the tutorial guarantees that **every goal can be finished inside the safe zone or within sight of it**: 2.2 against the drone route nearest the claim, 3.4 across the short haul `MVP-Mining.md` places.
 
-**One claim today.** The game has one claim, the Starbase at (37, 22), and the one player holds it. Each new player will get a claim of their own, stamped from the template (§3) somewhere clear of every other claim. What is open (`Design.md` §2) is the spacing, and how a new claim's place is chosen. The spacing sets how often players meet: too close and a beginner's sentry route is shared with a stranger's; too far and the sector feels empty. It is set against sensor range and tuned by feel.
+**One claim today.** The game has one claim, the Starbase at (37, 22), and the one player holds it. Each new player will get a claim of their own, stamped from the template (§3) **just beyond sensor range of the nearest claim** (§0, 12), so a neighbour is not seen from home but is a short flight away. Too close and a beginner's sentry route is shared with a stranger's; too far and the sector feels empty. The spacing is tuned by feel. How a new claim's place is chosen is open.
 
 **What it costs.** Every claim brings its own drones and its own belt, so the server's load grows with the number of claims, including claims whose owner is offline. The measurement run ([ADR-016](ADR/ADR-016-measurement-run.md)) measured one field's worth of drones and rocks, not hundreds. Whether an empty claim's drones and rocks are simulated while nobody is near is an engineering decision for when claims are built. Every claim has its own belt: the owner settled the conflict with `Design.md`'s *Asteroids* that way (2026-12-13), and it is why 400 players' Miners at one belt is no target (`MVP-Mining.md` §0, 20).
 
@@ -210,17 +222,15 @@ In the order it can be built. Each piece that is an engineering decision gets it
 
 1. **Art** (§3): the dark Starbase and its light-up, the ruins' dark states and the cold wrecks. It doesn't depend on any code.
 2. **The scene**: the field as a claim template placed at an offset, so a second claim can be stamped beside the first; the ruins drawn dark, the two wreck swaps in the placement table, `STORY_ARRIVAL_WORLD` on first arrival, and the Starbase's lit state per player.
-3. **Story state on the server**: the step, the triggers in §4, skip, and persistence in the universe store.
-4. **The objectives and comms panels** in the HUD, with the skip choice as their one clickable control.
-5. **The text**: the lines of §4, kept in one table the client reads, so the owner can edit them without touching code.
+3. **Story state on the server**: the step, the triggers in §4, skip, and persistence in the universe store. *Built* ([ADR-035](ADR/ADR-035-story-state-on-the-server.md)), with newcomer protection and the step on the wire; the Starbase lighting up waits on the server's station state.
+4. **The objectives and comms panels** in the HUD, with the skip choice as their one clickable control. *Built* ([ADR-036](ADR/ADR-036-story-panels.md)); not yet run on the owner's machine.
+5. **The text**: the lines of §4, kept in one table. *Built* as `GameApp/StoryText.cpp`, a C++ table with nothing but the text in it, rather than a file read at run time: a line is edited there and the game rebuilt (ADR-036, decision 1).
 
 ---
 
 ## 8. Open
 
 - **The names** of §1, and every line of §4, are drafts until the owner reads them.
-- **The Steward's unit number.** Each claim has its own Steward. Whether they are numbered (so the player's is "Steward 7", say) and whether the number means anything is open.
+- **Three pieces of text the panels needed that §4 does not have**, drafted by Claude in `StoryText.cpp`: 2.1's hint, *The ring on the minimap is the edge of the safe zone.*; the Steward's answer to *Skip*, *Understood. The hangar is yours, Commander.*; and what the objectives panel shows once the tutorial is over, the heading *Standing orders* and the goal *Keep the ore coming*. Whether the panel should show anything at all after chapter 3 is the owner's call.
 - **Chapters 4–6** (§6).
-- **How far apart claims are**, and how a new claim's place is chosen (§5).
-- **A shared landmark**: whether a sector also has a place every player knows and meets at, such as the colony's old core.
-- **Protection for new commanders** in open space, if any (§5).
+- **How a new claim's place is chosen** (§5).

@@ -36,9 +36,19 @@ constexpr std::size_t CHECKSUM_BYTES = 4;     // after the payload
 constexpr std::size_t SECTION_HEAD_BYTES = 8; // tag, length
 constexpr std::size_t SHIP_RECORD_BYTES = 38; // destroyed, position, velocity, facing, speed, turn timer, hull, shield, respawn
 constexpr std::size_t MINER_RECORD_BYTES = SHIP_RECORD_BYTES + 4 + 1 + 4; // ship, cargo, phase, order's rock
-// id, faction, arrival, Frigate, stockpile, Miners
-constexpr std::size_t PLAYER_RECORD_BYTES = PlayerId::SIZE_BYTES + 1 + 8 + SHIP_RECORD_BYTES + 4 + MINERS_PER_PLAYER * MINER_RECORD_BYTES;
+// id, faction, arrival, Frigate, stockpile, Miners, story step, story facts
+constexpr std::size_t PLAYER_RECORD_BYTES =
+  PlayerId::SIZE_BYTES + 1 + 8 + SHIP_RECORD_BYTES + 4 + MINERS_PER_PLAYER * MINER_RECORD_BYTES + 1 + 1;
 constexpr std::uint8_t MINER_PHASE_COUNT = 4;
+constexpr std::uint8_t STORY_STEP_COUNT = 9;
+
+// The story's facts as one byte: one bit each, then a bit per Miner sent. Any other bit set is a damaged file.
+constexpr std::uint8_t LEFT_SAFE_ZONE_BIT = 1U << 0;
+constexpr std::uint8_t DESTROYED_SENTRY_BIT = 1U << 1;
+constexpr std::uint8_t DELIVERED_ORE_BIT = 1U << 2;
+constexpr unsigned FIRST_MINER_SENT_SHIFT = 3;
+static_assert(FIRST_MINER_SENT_SHIFT + MINERS_PER_PLAYER <= 8, "the story's facts fit in one byte");
+constexpr std::uint8_t STORY_FACT_BITS = static_cast<std::uint8_t>((1U << (FIRST_MINER_SENT_SHIFT + MINERS_PER_PLAYER)) - 1U);
 constexpr std::size_t DRONE_RECORD_BYTES = SHIP_RECORD_BYTES;
 
 void WriteVector(Neuron::ByteWriter& _writer, Neuron::WorldVector _vector)
@@ -126,11 +136,43 @@ template <typename Fn> void WriteSection(Neuron::ByteWriter& _writer, std::uint3
   return _outMiner.orderRockId != 0 || (_outMiner.phase != MinerPhase::ToRock && _outMiner.phase != MinerPhase::Mining);
 }
 
+[[nodiscard]] std::uint8_t StoryFacts(const StoryRecord& _story) noexcept
+{
+  std::uint32_t facts = (_story.leftSafeZone ? LEFT_SAFE_ZONE_BIT : 0U) | (_story.destroyedSentry ? DESTROYED_SENTRY_BIT : 0U) |
+                        (_story.deliveredOre ? DELIVERED_ORE_BIT : 0U);
+  for (std::size_t index = 0; index < _story.minerSent.size(); ++index)
+  {
+    facts |= _story.minerSent[index] ? 1U << (FIRST_MINER_SENT_SHIFT + index) : 0U;
+  }
+  return static_cast<std::uint8_t>(facts);
+}
+
+/// A story, read only if its step is one and no bit of its facts is one this version does not know.
+[[nodiscard]] bool ReadStory(Neuron::ByteReader& _reader, StoryRecord& _outStory) noexcept
+{
+  std::uint8_t step = 0;
+  std::uint8_t facts = 0;
+  if (!_reader.ReadUint8(step) || step >= STORY_STEP_COUNT || !_reader.ReadUint8(facts) || (facts & ~STORY_FACT_BITS) != 0)
+  {
+    return false;
+  }
+  _outStory.step = static_cast<StoryStep>(step);
+  _outStory.leftSafeZone = (facts & LEFT_SAFE_ZONE_BIT) != 0;
+  _outStory.destroyedSentry = (facts & DESTROYED_SENTRY_BIT) != 0;
+  _outStory.deliveredOre = (facts & DELIVERED_ORE_BIT) != 0;
+  for (std::size_t index = 0; index < _outStory.minerSent.size(); ++index)
+  {
+    _outStory.minerSent[index] = (facts & (1U << (FIRST_MINER_SENT_SHIFT + index))) != 0;
+  }
+  return true;
+}
+
 [[nodiscard]] bool ReadPlayer(Neuron::ByteReader& _reader, PlayerRecord& _outPlayer) noexcept
 {
   return PlayerId::Read(_reader, _outPlayer.id) && _reader.ReadUint8(_outPlayer.faction) && ReadVector(_reader, _outPlayer.arrivalWorld) &&
          ReadShip(_reader, _outPlayer.frigate) && _reader.ReadUint32(_outPlayer.stockpileOre) &&
-         std::ranges::all_of(_outPlayer.miners, [&_reader](MinerRecord& _miner) { return ReadMiner(_reader, _miner); });
+         std::ranges::all_of(_outPlayer.miners, [&_reader](MinerRecord& _miner) { return ReadMiner(_reader, _miner); }) &&
+         ReadStory(_reader, _outPlayer.story);
 }
 
 [[nodiscard]] bool ReadDrone(Neuron::ByteReader& _reader, DroneRecord& _outDrone) noexcept
@@ -225,6 +267,8 @@ std::vector<std::byte> EncodeUniverse(const UniverseRecord& _universe)
                    {
                      WriteMiner(_body, miner);
                    }
+                   _body.WriteUint8(static_cast<std::uint8_t>(player.story.step));
+                   _body.WriteUint8(StoryFacts(player.story));
                  }
                });
   WriteSection(payload, DRONES_SECTION,

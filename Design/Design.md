@@ -125,7 +125,7 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 
 ### Story
 
-The story is also the tutorial. Design in [`Story.md`](Story.md); nothing of it is built yet.
+The story is also the tutorial. Design in [`Story.md`](Story.md); the server's story state is built ([ADR-035](ADR/ADR-035-story-state-on-the-server.md)), and so are the objectives and comms panels with the story's text ([ADR-036](ADR/ADR-036-story-panels.md)).
 
 | Decision | Detail | Decided |
 |---|---|---|
@@ -133,10 +133,13 @@ The story is also the tutorial. Design in [`Story.md`](Story.md); nothing of it 
 | Where the tutorial runs | **In the player's own claim, in the shared sector.** There is no private instance; open PvP starts at the safe zone's edge as everywhere else. | 2026-12-13 |
 | How it is told | **The Starbase's own AI**, in short text lines in a comms panel, and the HUD's **objectives panel** with one goal at a time. No portraits or cutscenes. Every player's Starbase has its own AI. | 2026-12-13 |
 | Tone | **Quiet, with dry humour**: a dead place taken seriously, and an AI whose understatement keeps it from being bleak. | 2026-12-13 |
-| Claims | **Each player's claim is a site of its own, away from other claims.** Players do not start around the same station: each claim has its own Starbase, its own ruins, a stretch of belt and a sentry route. Players can still meet, in the open space between claims or by flying to another's. Space has no edge, so there is room for every claim. Replaces the single shared field the scene below first assumed. **Each claim has its own asteroids** (*Asteroids*, 2026-12-13), so claims do not share a belt. | 2026-12-13 |
+| Claims | **Each player's claim is a site of its own, away from other claims.** Players do not start around the same station: each claim has its own Starbase, its own ruins, **its own belt** (*Asteroids*) and a sentry route. Claims start **just beyond sensor range** of each other, so a neighbour is not seen from home but is a short flight away; the spacing is tuned by feel. **There is no shared landmark**: players meet in the open space between claims or by flying to one another's. Space has no edge, so there is room for every claim. Replaces the single shared field the scene below first assumed. | 2026-12-13 |
+| Newcomer protection | **Until a commander finishes chapter 3, or skips it, other players can't damage them and they can't damage other players.** The drones still can. It ends on their first delivery of ore. Amends *Combat*'s open PvP outside the safe zones, for newcomers only. | 2026-12-13 |
 | The scene | **The old field becomes dark ruins**: the stations keep their places but are drawn dead, with lights off, and some become wreck decks. **The ruins belong to the claim around them**, one cluster per claim; another player can fly in and see them, but they are not shared by the sector. The player's **Starbase starts dark** and **lights up on the first delivery of ore**, the end of the first session. Replaces "shared by everyone in the sector" the same day. | 2026-12-13 |
 | The drones | **The colony's own defence drones, hijacked**, still flying their old routes; hence the human hull. The aliens appear later. | 2026-12-13 |
-| Skipping | **Offered on first arrival**, and it ends where the tutorial does: the Starbase lit and the Miners free to order. | 2026-12-13 |
+| Skipping | **Offered on first arrival**, and it ends where the tutorial does: the Starbase lit and the Miners free to order. **Flying off before answering is going on**: setting a speed takes the offer away. | 2026-12-13 |
+| First arrival | A new commander's Frigate first arrives **eleven tiles east of the Starbase's deck**, at (54, 25) in today's field, facing it, so the dark Starbase is on screen with a flight to make. Every later arrival and respawn uses the usual start. | 2026-12-13 |
+| The Steward | **Unnumbered**: every claim's AI is simply *the Steward*. | 2026-12-13 |
 
 ---
 
@@ -147,5 +150,5 @@ These have come up and are not decided. Don't build on them until they move to �
 - **Sectors.** How many there are, and how long an FTL charge-up takes (§1 settles what a sector is and how ships travel). A safe zone **starts at 12 tiles** from its starbase's deck and is tuned by feel (2026-12-13, [`MVP-Network.md`](MVP-Network.md) §4). Whether one server process hosts every sector or one each is open too.
 - **Sensor groups.** How a group of allies who share sensors forms (a fleet or a squad, §1 Sensors), how large it may be, and how a player joins or leaves one (2026-12-13).
 - **Bandwidth.** The bytes-per-player-per-second target is set after the owner's Release measurement on Windows, not before ([`MVP-Network.md`](MVP-Network.md) §0; 2026-12-13).
-- **Story.** The names and lines drafted in [`Story.md`](Story.md), chapters 4–6 (which wait on the genre details below and on sectors), how far apart claims are and how a new claim's place is chosen, whether a sector has a shared landmark where players meet (such as the colony's old core), and whether new commanders get any protection outside their safe zone (2026-12-13).
+- **Story.** The names and lines drafted in [`Story.md`](Story.md), chapters 4–6 (which wait on the genre details below and on sectors), and how a new claim's place is chosen (2026-12-13).
 - **Genre details.** Which resources there are beyond ore (MVP 4's only one), what the stockpile is spent on, the research tree and what building costs (§1, Core of play).

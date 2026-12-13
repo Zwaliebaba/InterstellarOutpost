@@ -8,6 +8,7 @@
 #include "MiningTuning.h"
 #include "PlayerId.h"
 #include "ShipFlight.h"
+#include "StoryStep.h"
 
 #include <array>
 #include <cstddef>
@@ -21,7 +22,7 @@ namespace Game
 
 /// The protocol this build speaks, sent in Hello. A server closes a connection whose Hello names another, so a client and a
 /// server built from different records never misread each other. Raised by one whenever a record changes.
-inline constexpr std::uint32_t FLIGHT_PROTOCOL_VERSION = 3;
+inline constexpr std::uint32_t FLIGHT_PROTOCOL_VERSION = 4;
 
 /// A ship, or anything else the server simulates. Allocated in order and never reused while the server runs.
 using EntityId = std::uint32_t;
@@ -53,7 +54,9 @@ enum class MessageKind : std::uint8_t
   SectorSnapshot = 2,
   Hello = 3,
   Stockpile = 4,
-  OrderRequest = 5
+  OrderRequest = 5,
+  StoryStatus = 6,
+  StoryRequest = 7
 };
 
 /// Client to server, the first message on a connection and only then: who the player is (Design/MVP-Mining.md §2). Until it
@@ -224,6 +227,20 @@ struct Stockpile
   std::uint32_t ore = 0;
 };
 
+/// Server to client, to one player: the goal of the tutorial story they are on (Design/Story.md §4; ADR-035). Sent once after
+/// their Hello and again whenever it changes, after that tick's snapshot. A player without the tutorial is sent Done.
+struct StoryStatus
+{
+  StoryStep step = StoryStep::Done;
+};
+
+/// Client to server: the player's answer to the Steward's offer to skip the tutorial. The server takes it on Contact only and
+/// ignores it on any other step.
+struct StoryRequest
+{
+  StoryChoice choice = StoryChoice::GoOn;
+};
+
 /// One of the player's own Miners as the snapshot tells its owner, in the order the server made them, so each keeps its place in
 /// the HUD's Miners panel when it is destroyed and comes back as a new ship (Design/MVP-Mining.md §6).
 struct MinerSlot
@@ -271,6 +288,8 @@ void ApplyRockRecords(const SectorSnapshot& _snapshot, std::vector<Rock>& _rocks
 [[nodiscard]] std::vector<std::byte> Encode(const SectorSnapshot& _snapshot);
 [[nodiscard]] std::vector<std::byte> Encode(const Stockpile& _stockpile);
 [[nodiscard]] std::vector<std::byte> Encode(const OrderRequest& _request);
+[[nodiscard]] std::vector<std::byte> Encode(const StoryStatus& _status);
+[[nodiscard]] std::vector<std::byte> Encode(const StoryRequest& _request);
 
 /// The bytes of one SensedShip as a snapshot carries it: id, faction, class, hull, shield, position, velocity, facing, thrusting,
 /// owned by you, mining, cargo, phase.
@@ -297,5 +316,8 @@ using EncodedShip = std::array<std::byte, SENSED_SHIP_BYTES>;
 /// Also false for an order kind out of range, and for a Dock that names a rock. Whether the ship and the rock exist is the
 /// server's to check.
 [[nodiscard]] bool Decode(std::span<const std::byte> _message, OrderRequest& _outRequest) noexcept;
+/// Also false for a step or a choice out of range.
+[[nodiscard]] bool Decode(std::span<const std::byte> _message, StoryStatus& _outStatus) noexcept;
+[[nodiscard]] bool Decode(std::span<const std::byte> _message, StoryRequest& _outRequest) noexcept;
 
 } // namespace Game

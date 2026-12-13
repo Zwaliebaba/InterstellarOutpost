@@ -34,6 +34,9 @@
     <Filter Include="Diagnostics">
       <UniqueIdentifier>{2fad93cf-6ae8-5361-a2b1-12bfbc2208d5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Story">
+      <UniqueIdentifier>{aeea14f8-962f-4ded-8190-7dbc093fa56c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Camera.h">
@@ -104,6 +107,12 @@
     </ClInclude>
     <ClInclude Include="Starfield.h">
       <Filter>Presentation</Filter>
+    </ClInclude>
+    <ClInclude Include="StoryTeller.h">
+      <Filter>Story</Filter>
+    </ClInclude>
+    <ClInclude Include="StoryText.h">
+      <Filter>Story</Filter>
     </ClInclude>
     <ClInclude Include="ViewZoom.h">
       <Filter>Presentation</Filter>
@@ -181,6 +190,12 @@
     </ClCompile>
     <ClCompile Include="Starfield.cpp">
       <Filter>Presentation</Filter>
+    </ClCompile>
+    <ClCompile Include="StoryTeller.cpp">
+      <Filter>Story</Filter>
+    </ClCompile>
+    <ClCompile Include="StoryText.cpp">
+      <Filter>Story</Filter>
     </ClCompile>
     <ClCompile Include="ViewZoom.cpp">
       <Filter>Presentation</Filter>

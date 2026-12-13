@@ -34,6 +34,9 @@
     <Filter Include="Diagnostics">
       <UniqueIdentifier>{2fad93cf-6ae8-5361-a2b1-12bfbc2208d5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Story">
+      <UniqueIdentifier>{aeea14f8-962f-4ded-8190-7dbc093fa56c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -91,6 +94,9 @@
     </ClCompile>
     <ClCompile Include="SnapshotTimelineTests.cpp">
       <Filter>Prediction</Filter>
+    </ClCompile>
+    <ClCompile Include="StoryTellerTests.cpp">
+      <Filter>Story</Filter>
     </ClCompile>
     <ClCompile Include="pch.cpp">
       <Filter>Build</Filter>
