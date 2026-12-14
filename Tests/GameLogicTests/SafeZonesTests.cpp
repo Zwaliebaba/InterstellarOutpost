@@ -108,22 +108,26 @@ public:
     Assert::IsFalse(zones.InSafeZone({24.0f, 24.0f}));
   }
 
-  TEST_METHOD(TheStartIsInsideTheZoneAndThreeTilesClearOfEveryStation)
+  TEST_METHOD(TheStartAndTheStoryArrivalAreInsideTheZoneAndThreeTilesClearOfEveryStation)
   {
-    Assert::IsTrue(Game::MvpSafeZones().InSafeZone(Game::SHIP_START_WORLD));
-    const Neuron::WorldRect square = {
-      Game::SHIP_START_WORLD.x - Game::SHIP_HALF_EXTENT_TILES, Game::SHIP_START_WORLD.y - Game::SHIP_HALF_EXTENT_TILES,
-      Game::SHIP_START_WORLD.x + Game::SHIP_HALF_EXTENT_TILES, Game::SHIP_START_WORLD.y + Game::SHIP_HALF_EXTENT_TILES};
-    for (const Game::StationPlacement& placement : Game::STATION_PLACEMENTS)
+    for (const Neuron::WorldVector arrivalWorld : {Game::SHIP_START_WORLD, Game::STORY_ARRIVAL_WORLD})
     {
-      const Neuron::WorldRect footprint = Game::FootprintWorld(placement);
-      Assert::IsTrue(DistanceToRectTiles(Game::SHIP_START_WORLD, footprint) >= 3.0f);
-      // The ship's square, too: the corners of the square are the nearest points of it.
-      const float nearestCornerTiles =
-        std::min({DistanceToRectTiles({square.minX, square.minY}, footprint), DistanceToRectTiles({square.maxX, square.minY}, footprint),
-                  DistanceToRectTiles({square.minX, square.maxY}, footprint), DistanceToRectTiles({square.maxX, square.maxY}, footprint)});
-      Assert::IsTrue(nearestCornerTiles >= 3.0f);
+      Assert::IsTrue(Game::MvpSafeZones().InSafeZone(arrivalWorld));
+      const Neuron::WorldRect square = {arrivalWorld.x - Game::SHIP_HALF_EXTENT_TILES, arrivalWorld.y - Game::SHIP_HALF_EXTENT_TILES,
+                                        arrivalWorld.x + Game::SHIP_HALF_EXTENT_TILES, arrivalWorld.y + Game::SHIP_HALF_EXTENT_TILES};
+      for (const Game::StationPlacement& placement : Game::STATION_PLACEMENTS)
+      {
+        const Neuron::WorldRect footprint = Game::FootprintWorld(placement);
+        Assert::IsTrue(DistanceToRectTiles(arrivalWorld, footprint) >= 3.0f);
+        // The ship's square, too: the corners of the square are the nearest points of it.
+        const float nearestCornerTiles = std::min(
+          {DistanceToRectTiles({square.minX, square.minY}, footprint), DistanceToRectTiles({square.maxX, square.minY}, footprint),
+           DistanceToRectTiles({square.minX, square.maxY}, footprint), DistanceToRectTiles({square.maxX, square.maxY}, footprint)});
+        Assert::IsTrue(nearestCornerTiles >= 3.0f);
+      }
     }
+    // The story's arrival is eleven tiles east of the deck (Design/Story.md §3).
+    Assert::AreEqual(11.0f, DistanceToRectTiles(Game::STORY_ARRIVAL_WORLD, StarbaseWorld()));
   }
 
   TEST_METHOD(EveryDroneRouteStaysOutsideTheZoneByATileAndThreeTilesFromEveryStation)

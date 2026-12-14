@@ -140,10 +140,10 @@ FlightServer::FlightServer(int _snapshotIntervalTicks, ZoneKind _zone, SafeZones
 }
 
 Neuron::ConnectionId FlightServer::Connect(std::unique_ptr<Neuron::Transport> _transport, Neuron::WorldVector _arrivalWorld,
-                                           Faction _faction, bool _tutorial)
+                                           Faction _faction, bool _tutorial, std::optional<Neuron::WorldVector> _firstArrivalWorld)
 {
   const Neuron::ConnectionId connection = m_connections.Add(std::move(_transport));
-  m_pending.push_back({connection, _arrivalWorld, _faction, _tutorial});
+  m_pending.push_back({connection, _arrivalWorld, _faction, _tutorial, _firstArrivalWorld});
   return connection;
 }
 
@@ -184,7 +184,7 @@ bool FlightServer::Admit(const PendingConnection& _waiting, const Hello& _hello)
     pilot.faction = _waiting.faction;
     pilot.arrivalWorld = _waiting.arrivalWorld;
     pilot.story = _waiting.tutorial ? StoryProgress::Tutorial() : StoryProgress();
-    ArriveFrigate(pilot);
+    ArriveFrigate(pilot, _waiting.firstArrivalWorld);
     for (std::size_t index = 0; index < pilot.miners.size(); ++index)
     {
       ArriveMiner(pilot, index);
@@ -247,19 +247,24 @@ EntityId FlightServer::AddDrone(std::span<const Neuron::WorldVector> _patrolWorl
   return ArriveDrone(m_drones.back());
 }
 
-EntityId FlightServer::ArriveFrigate(Pilot& _pilot)
+EntityId FlightServer::ArriveFrigate(Pilot& _pilot, std::optional<Neuron::WorldVector> _firstArrivalWorld)
 {
   const EntityId shipId = m_nextEntityId++;
+  const Neuron::WorldVector arrivalWorld = _firstArrivalWorld.value_or(_pilot.arrivalWorld);
+  const Neuron::WorldVector starbaseCenterWorld{(m_starbaseWorld.minX + m_starbaseWorld.maxX) / 2.0f,
+                                                (m_starbaseWorld.minY + m_starbaseWorld.maxY) / 2.0f};
+  const Neuron::Direction facing =
+    _firstArrivalWorld.has_value() ? FacingToward(starbaseCenterWorld - arrivalWorld, SHIP_START_FACING) : SHIP_START_FACING;
   PlaceShip({shipId,
              CombatantOf(_pilot),
              ShipClass::Frigate,
-             ShipFlight(_pilot.arrivalWorld, SHIP_START_FACING, ShipHalfExtentTiles(ShipClass::Frigate)),
+             ShipFlight(arrivalWorld, facing, ShipHalfExtentTiles(ShipClass::Frigate)),
              FullDurability(ShipClass::Frigate),
              0,
              LASER_COOLDOWN_TICKS,
              {}});
   _pilot.shipId = shipId;
-  m_events.arrived.push_back({0, shipId, _pilot.arrivalWorld});
+  m_events.arrived.push_back({0, shipId, arrivalWorld});
   return shipId;
 }
 
@@ -476,10 +481,7 @@ void FlightServer::UpdateStory()
       }
       view = {true, DistanceToRectTiles(m_starbaseWorld, frigateWorld), frigate.SpeedTilesPerSecond()};
     }
-    if (pilot.story.Advance(view))
-    {
-      pilot.storySent = false;
-    }
+    pilot.story.Advance(view);
     // A delivery this tick, or the last goal met, ends the protection on every ship the player has.
     MarkNewcomer(pilot);
   }
@@ -1259,11 +1261,12 @@ void FlightServer::SendSnapshots()
       static_cast<void>(m_connections.Send(pilot.connection, Encode(Stockpile{pilot.stockpileOre})));
       pilot.stockpileSent = true;
     }
-    // So does the story's step, after the player's Hello and on the tick it changed.
-    if (!pilot.storySent)
+    // So does the story's status, after the player's Hello and on the tick it changed: a step moved on, or the Starbase lit by
+    // a delivery ahead of chapter 3.
+    if (const StoryStatus status{pilot.story.Step(), pilot.story.StarbaseLit()}; pilot.storySent != status)
     {
-      static_cast<void>(m_connections.Send(pilot.connection, Encode(StoryStatus{pilot.story.Step()})));
-      pilot.storySent = true;
+      static_cast<void>(m_connections.Send(pilot.connection, Encode(status)));
+      pilot.storySent = status;
     }
   }
 }
@@ -1323,7 +1326,6 @@ void FlightServer::ReadCommands()
       }
       else if (pilot->story.Choose(request.choice))
       {
-        pilot->storySent = false;
         MarkNewcomer(*pilot);
       }
       continue;
