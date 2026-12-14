@@ -90,6 +90,7 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 | Faction ramps, how | Claude **proposes eight ramps from Apollo only**, chosen to stay apart at game size, with a preview of the Frigate in each; the owner approves before anything depends on them. | 2026-12-12 |
 | Portrait cinematics and cover art | **Dropped:** `Slipspace`, `Cover-Test4`, `Probe-Voyager2`–`4`, `Spaceship-Carrier1`/`2`. | 2026-12-12 |
 | Superseded and duplicate files | **Deleted**, not archived; git history keeps them. The owner confirms which version of each set is current before anything is deleted. | 2026-12-12 |
+| `Upgrades-Spreadsheet` | `Art/Cover Art/Upgrades-Spreadsheet.aseprite` is **deleted**, at the owner's word; git history keeps it. No rule of the game drew on it. | 2026-12-14 |
 | Storage | `.aseprite` files stay in **plain git**. No Git LFS. | 2026-12-12 |
 | First asset through the pipeline | The **Frigate**. It goes from finished art to export to on screen before the other ships are finished. | 2026-12-12 |
 | Animation tag names | `<State>_D<n>_<Phase>`, for example `Engine_D3_Start`, `Engine_D3_Loop`, `Engine_D3_Stop`, `Idle_D3`. A tag that doesn't vary by direction leaves out `_D<n>` (`Explode`, `JumpIn`). | 2026-12-12 |

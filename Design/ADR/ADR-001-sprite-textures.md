@@ -54,6 +54,8 @@ The palette lock (`Design.md`: Apollo only, fully opaque, normal blending, a `BG
 | Size | 12.3 MiB of texture, against 50.0 MiB uncompressed at full canvas size | The sum of `width × height × 4` over the 63 sheets, and of `frames × canvasWidth × canvasHeight × 4`. The largest sheet is `Cover Art/Upgrades-Spreadsheet`, 1006 × 862 (3.3 MiB). The largest ship sheet is the Carrier, 566 × 610. |
 | Time | 1.2 s for all 63 sprites | Three runs of the full bake on the owner's Windows 11 machine, Python 3.14.7, each reporting 1.2 s from the tool's own timer. |
 
+*2026-12-14: `Cover Art/Upgrades-Spreadsheet` was deleted at the owner's word (`Design.md`, "Art in `Art/`"), so the sheet the Size row names as the largest no longer exists. The figures above are those of 2026-12-12. Measured the same way today, from the sheet sizes `Tools/BakeSprites.py --check` prints, the bake is 82 sheets and 54.3 MiB of texture, and the largest sheet is the Battleship, 1390 × 1458 (7.7 MiB).*
+
 ## What this forecloses
 
 - **No GPU texture compression for sprites.** If memory ever matters, the answer is fewer or smaller sheets or a palette-index texture, not BC.
