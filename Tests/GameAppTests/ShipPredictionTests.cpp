@@ -4,6 +4,7 @@
 #include "CombatTuning.h"
 #include "FlightTuning.h"
 #include "MiningTuning.h"
+#include "SafeZones.h"
 #include "ShipFlight.h"
 #include "ShipPrediction.h"
 #include "StationField.h"
@@ -25,12 +26,13 @@ struct ReferenceShip
 {
   Game::ShipFlight flight{Game::SHIP_START_WORLD, Game::SHIP_START_FACING};
   int laserCooldownTicks = 0;
+  Game::SafeZones zones; // where its gun holds fire (ADR-038)
 
   bool Fly(const Game::ShipCommand& _command, std::span<const Neuron::WorldRect> _obstaclesWorld)
   {
     flight.Step(_command.throttle, _command.turn, _obstaclesWorld);
     laserCooldownTicks = std::max(0, laserCooldownTicks - 1);
-    if (!_command.fire || laserCooldownTicks > 0)
+    if (!_command.fire || laserCooldownTicks > 0 || zones.InSafeZone(flight.PositionWorld()))
     {
       return false;
     }
@@ -38,6 +40,14 @@ struct ReferenceShip
     return true;
   }
 };
+
+/// A safe zone the start is inside, which a ship flying ahead from it leaves: a 1 x 1 footprint 11 tiles behind the start on its
+/// column, grown by SAFE_ZONE_TILES, so its edge is 2 tiles ahead of the start.
+Game::SafeZones ZoneAroundTheStart()
+{
+  const float minY = Game::SHIP_START_WORLD.y - 11.0f;
+  return Game::SafeZones({{Game::SHIP_START_WORLD.x, minY, Game::SHIP_START_WORLD.x + 1.0f, minY + 1.0f}});
+}
 
 /// A pilot's hands over a few seconds: speed up, turn both ways, slow down, with the trigger on and off.
 Game::ShipCommand ScriptedCommand(std::uint32_t _tick)
@@ -110,6 +120,68 @@ public:
       }
     }
     Assert::IsTrue(firedTicks == std::vector<int>{1, 1 + Game::LASER_COOLDOWN_TICKS, 1 + 2 * Game::LASER_COOLDOWN_TICKS});
+  }
+
+  TEST_METHOD(TheGunHoldsFireInASafeZoneAndFiresOutsideOne)
+  {
+    const Game::SafeZones zones = ZoneAroundTheStart();
+    Assert::IsTrue(zones.InSafeZone(Game::SHIP_START_WORLD));
+    Game::ShipCommand fire;
+    fire.fire = true;
+
+    Game::ShipPrediction inside(StartState(), 0, zones);
+    Assert::IsTrue(inside.InSafeZone());
+    for (int tick = 1; tick <= 3 * Game::LASER_COOLDOWN_TICKS; ++tick)
+    {
+      Assert::IsFalse(inside.Step(fire, {}));
+    }
+    Assert::AreEqual(0, inside.LaserCooldownTicks()); // counted down and never reset: the gun is ready the moment it is out
+
+    // The same ship with the zone somewhere else fires on its first tick; so does one built with no zones at all.
+    const Game::SafeZones elsewhere({{-200.0f, -200.0f, -199.0f, -199.0f}});
+    Game::ShipPrediction outside(StartState(), 0, elsewhere);
+    Assert::IsFalse(outside.InSafeZone());
+    Assert::IsTrue(outside.Step(fire, {}));
+    Game::ShipPrediction unzoned(StartState(), 0);
+    Assert::IsTrue(unzoned.Step(fire, {}));
+  }
+
+  TEST_METHOD(AShipFlyingOutOfAZoneWithTheTriggerHeldFiresAsTheServerDoesShotForShot)
+  {
+    const Game::SafeZones zones = ZoneAroundTheStart();
+    // The server lags the client by a few commands, as it does under delay, and Reconcile replays them through the same gun.
+    for (const std::size_t lagTicks : {std::size_t{0}, std::size_t{1}, std::size_t{7}})
+    {
+      ReferenceShip server;
+      server.zones = zones;
+      Game::ShipPrediction prediction(StartState(), 0, zones);
+      std::deque<Game::ShipCommand> unapplied;
+      int shotsInside = 0;
+      int shotsOutside = 0;
+      for (std::uint32_t tick = 1; tick <= 400; ++tick)
+      {
+        const Game::ShipCommand command{tick, Game::ThrottleInput::Raise, Game::TurnInput::None, true};
+        const bool predictedFire = prediction.Step(command, {});
+        (predictedFire && prediction.InSafeZone() ? shotsInside : shotsOutside) += predictedFire ? 1 : 0;
+        unapplied.push_back(command);
+        if (unapplied.size() > lagTicks)
+        {
+          const bool serverFire = server.Fly(unapplied.front(), {});
+          unapplied.pop_front();
+          if (lagTicks == 0)
+          {
+            Assert::AreEqual(serverFire, predictedFire);
+          }
+          const std::vector<Game::ShipCommand> replay(unapplied.begin(), unapplied.end());
+          prediction.Reconcile(server.flight.State(), server.laserCooldownTicks, replay, {});
+          Assert::AreEqual(0.0f, prediction.CorrectionWorld().x);
+          Assert::AreEqual(0.0f, prediction.CorrectionWorld().y);
+        }
+      }
+      Assert::AreEqual(0, shotsInside);
+      Assert::IsTrue(shotsOutside > 1);
+      Assert::IsFalse(zones.InSafeZone(server.flight.PositionWorld()));
+    }
   }
 
   TEST_METHOD(ASmallCorrectionIsBlendedAwayWithoutAJump)

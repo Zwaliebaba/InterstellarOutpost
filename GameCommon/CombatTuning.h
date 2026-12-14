@@ -17,8 +17,9 @@ inline constexpr int INTERPOLATION_DELAY_MS = 100;   // other ships are drawn th
 inline constexpr float PREDICTION_SNAP_TILES = 1.0f; // a correction of the own ship this large or larger snaps
 inline constexpr int PREDICTION_BLEND_MS = 100;      // and a smaller one is blended away over this long
 // The furthest back the server rewinds the ships a shot is tested against, to where its shooter's client drew them (ADR-033):
-// 250 ms, the draw delay above and 150 ms of transport there and back. A client that claims more is held to this.
-inline constexpr int REWIND_MAX_TICKS = 15;
+// 500 ms: F8's 200 ms setting puts a ship about 500 ms behind the server (200 out, 200 back and the 100 ms draw delay above), and
+// that is rewound fully. A client that claims more is held to this.
+inline constexpr int REWIND_MAX_TICKS = 30;
 
 // Orders and the drones (MVP-Combat.md §4).
 inline constexpr float ARRIVE_TILES = 0.5f;           // a MoveTo is done this near its point

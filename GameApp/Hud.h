@@ -130,6 +130,7 @@ struct HudFrame
   Neuron::PixelRect viewPixels;                      // the view in projected pixels: the camera's top-left corner and the view's size
   const Neuron::SpriteSheet* ownShipSheet = nullptr; // the own ship's sprite, for its portrait
   std::uint32_t ownShipTextureSlot = 0;
+  bool inSafeZone = false;                   // the own ship is inside a safe zone, where its gun holds fire: the top bar says so
   std::optional<std::uint32_t> stockpileOre; // the player's ore, once the server has said; no readout before
   std::span<const MinerRow> minerRows;       // the Miners panel's rows, from the newest snapshot; no panel without
   std::span<const DrawnRock> rocks;          // the belt, where the frame draws it

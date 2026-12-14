@@ -89,13 +89,15 @@ public:
   TEST_METHOD(OnlyTheFramesARewindCanReachAreKept)
   {
     Game::PoseHistory history;
-    RecordTicks(history, 1, 40, {7});
-    Assert::AreEqual(40u - static_cast<std::uint32_t>(Game::REWIND_MAX_TICKS), history.OldestTick().value_or(0));
-    Assert::AreEqual(40u, history.NewestTick().value_or(0));
-    Assert::AreEqual(25u, TickOf(history.PoseAt(7, 10)));
-    Assert::AreEqual(25u, TickOf(history.PoseAt(7, 25)));
+    const std::uint32_t oldestTick = 60u - static_cast<std::uint32_t>(Game::REWIND_MAX_TICKS);
+    RecordTicks(history, 1, 60, {7});
+    Assert::AreEqual(oldestTick, history.OldestTick().value_or(0));
+    Assert::AreEqual(60u, history.NewestTick().value_or(0));
+    Assert::AreEqual(oldestTick, TickOf(history.PoseAt(7, 10)));
+    Assert::AreEqual(oldestTick, TickOf(history.PoseAt(7, oldestTick - 1u)));
+    Assert::AreEqual(oldestTick + 1u, TickOf(history.PoseAt(7, oldestTick + 1u)));
     // A shot fired in the next tick, rewound as far as it can be, is tested against the oldest frame kept.
-    Assert::AreEqual(40u + 1u - 1u - static_cast<std::uint32_t>(Game::REWIND_MAX_TICKS), history.OldestTick().value_or(0));
+    Assert::AreEqual(60u + 1u - 1u - static_cast<std::uint32_t>(Game::REWIND_MAX_TICKS), history.OldestTick().value_or(0));
   }
 
   TEST_METHOD(AShipThatAppearsLateStandsWhereItAppearedBeforeThat)
@@ -113,8 +115,8 @@ public:
     Assert::AreEqual(7u, TickOf(history.PoseAt(9, 7)));
     Assert::AreEqual(90.0f, Known(history.PoseAt(9, 5)).positionWorld.x);
     // Once the oldest frame is after it appeared, the oldest frame stands for every tick before.
-    RecordTicks(history, 9, 30, {3, 9});
-    Assert::AreEqual(30u - static_cast<std::uint32_t>(Game::REWIND_MAX_TICKS), TickOf(history.PoseAt(9, 1)));
+    RecordTicks(history, 9, 60, {3, 9});
+    Assert::AreEqual(60u - static_cast<std::uint32_t>(Game::REWIND_MAX_TICKS), TickOf(history.PoseAt(9, 1)));
 
     // A ship the frames show only from some tick on, and never said to have appeared, has no pose before that.
     Game::PoseHistory unannounced;

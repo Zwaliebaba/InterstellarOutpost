@@ -712,7 +712,7 @@ public:
 
   TEST_METHOD(AShotIsSentOnceWhenFiredAndOnceWhenItEnds)
   {
-    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones()); // a snapshot every tick, so each tick can be checked
     TestPilot pilot(server);
     pilot.Send(FIRE);
     server.Tick();
@@ -751,7 +751,7 @@ public:
 
   TEST_METHOD(HoldingFireShootsAtTheCooldown)
   {
-    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones()); // a snapshot every tick, so each tick can be checked
     TestPilot pilot(server);
     pilot.Send(FIRE);
     TickTimes(server, Game::LASER_COOLDOWN_TICKS + 1);
@@ -769,7 +769,7 @@ public:
   TEST_METHOD(EventsWaitForTheNextSnapshot)
   {
     // Every third tick: what happens between snapshots is all in the next one, each with its own tick.
-    Game::FlightServer server(3);
+    Game::FlightServer server(3, Game::ZoneKind::PvP, NoSafeZones());
     TestPilot pilot(server);
     pilot.Send(FIRE);
     TickTimes(server, 2);
@@ -1349,8 +1349,51 @@ public:
         }
       }
     }
-    Assert::IsTrue(shots > 0); // the gun fires, and the shots fly on through the drone
+    Assert::AreEqual(0, shots); // the gun holds fire in the zone (ADR-038)
     Assert::IsFalse(struck);
+  }
+
+  TEST_METHOD(AShipInASafeZoneHoldsFireAndKeepsItsGunReady)
+  {
+    // The zone's edge is 2 tiles ahead of the start on its column; the player starts inside it, with the trigger held and nothing
+    // in the sector to shoot at: no shot leaves the gun, and the cooldown is never started.
+    const Game::SafeZones zones = ZoneAtOffset(-11.0f);
+    Assert::IsTrue(zones.InSafeZone(Game::SHIP_START_WORLD));
+    Game::FlightServer server(1, Game::ZoneKind::PvP, zones);
+    TestPilot pilot(server);
+    pilot.Send(FIRE);
+    for (int tick = 0; tick < 5 * 60; ++tick)
+    {
+      server.Tick();
+      for (const Game::SectorSnapshot& snapshot : pilot.Drain())
+      {
+        Assert::IsTrue(snapshot.shotsFired.empty());
+        Assert::AreEqual(std::uint8_t{0}, snapshot.ownLaserCooldownTicks);
+      }
+    }
+
+    // Flying out with the trigger held, it fires on the first tick it is outside, and not before.
+    const Game::ShipCommand outWithFire{0, Game::ThrottleInput::Raise, Game::TurnInput::None, true};
+    bool wasInside = true;
+    int shots = 0;
+    for (int tick = 0; tick < 20 * 60 && shots == 0; ++tick)
+    {
+      pilot.Send(outWithFire);
+      server.Tick();
+      for (const Game::SectorSnapshot& snapshot : pilot.Drain())
+      {
+        const bool inside = zones.InSafeZone(snapshot.ownShip.positionWorld);
+        shots += static_cast<int>(snapshot.shotsFired.size());
+        Assert::AreEqual(!inside, !snapshot.shotsFired.empty());
+        if (!snapshot.shotsFired.empty())
+        {
+          Assert::IsTrue(wasInside); // the first outside: the tick before it, the ship was inside
+          Assert::AreEqual(snapshot.tick, snapshot.shotsFired[0].tick);
+        }
+        wasInside = inside;
+      }
+    }
+    Assert::AreEqual(1, shots);
   }
 
   TEST_METHOD(EveryPlayerIsSentTheWholeBeltFirstAndThenWhatChanges)

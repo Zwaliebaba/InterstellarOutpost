@@ -87,6 +87,8 @@ From the right:
 
 Every text sits on baseline 9.
 
+**The safe zone label.** While the own ship is inside a safe zone, where its gun holds fire, the top bar says **`Safe zone`** after the sector label, behind a separator laid out as the ore readout's is, in the body font in `#ebede9`; the ore readout follows it. It is absent, and the bar is as laid out above, everywhere else (built 2026-12-13, [ADR-038](ADR/ADR-038-no-fire-in-safe-zones.md)).
+
 ---
 
 ## 4. The minimap — *proposed*

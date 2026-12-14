@@ -3,6 +3,7 @@
 
 #include "FlightProtocol.h"
 #include "RockBlocking.h"
+#include "SafeZones.h"
 #include "ShipFlight.h"
 
 #include <cstdint>
@@ -26,11 +27,13 @@ namespace Game
 class ShipPrediction
 {
 public:
-  /// A ship with no history: _state, its gun _laserCooldownTicks from ready, and nothing to blend.
-  ShipPrediction(const ShipFlightState& _state, int _laserCooldownTicks) noexcept;
+  /// A ship with no history: _state, its gun _laserCooldownTicks from ready, and nothing to blend. Its gun holds fire inside
+  /// _safeZones, the sector's, which the server holds it by too (ADR-038); the default has none.
+  ShipPrediction(const ShipFlightState& _state, int _laserCooldownTicks, SafeZones _safeZones = {}) noexcept;
 
   /// One tick of _command, as the server's Fly runs it: fly among _rocks where they are on the server tick that will apply
-  /// it, then count the gun down, then fire if the trigger is held and the gun is ready. True when it fires.
+  /// it, then count the gun down, then fire if the trigger is held, the gun is ready and the ship is not in a safe zone. True
+  /// when it fires.
   bool Step(const ShipCommand& _command, std::span<const Neuron::WorldRect> _obstaclesWorld, const RockScene& _rocks = {}) noexcept;
 
   /// Takes the server's state and gun as of the last command it applied, on _serverTick, and flies _unapplied, oldest
@@ -47,6 +50,11 @@ public:
   /// Where to draw the ship _tickFraction of the way from the last tick to this one, with what is left of the correction.
   [[nodiscard]] Neuron::WorldVector DrawnPositionWorld(float _tickFraction) const noexcept;
 
+  /// True when the ship, as of the newest command flown, is inside a safe zone: its gun holds fire.
+  [[nodiscard]] bool InSafeZone() const noexcept
+  {
+    return m_safeZones.InSafeZone(m_state.positionWorld);
+  }
   /// The ship as of the newest command flown.
   [[nodiscard]] const ShipFlightState& State() const noexcept
   {
@@ -63,6 +71,7 @@ public:
   }
 
 private:
+  SafeZones m_safeZones;
   ShipFlightState m_state;
   Neuron::WorldVector m_previousPositionWorld; // a tick before m_state, to draw between
   Neuron::WorldVector m_correctionWorld;

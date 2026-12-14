@@ -13,9 +13,6 @@
     <Filter Include="Combat">
       <UniqueIdentifier>{c08b41c5-2afe-5910-9eb0-4c203f6ec36a}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Zones">
-      <UniqueIdentifier>{62e31048-50cc-5665-bba3-77215f0a44e8}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Persistence">
       <UniqueIdentifier>{1c124c4c-e133-56eb-9773-af5b932e5885}</UniqueIdentifier>
     </Filter>
@@ -56,9 +53,6 @@
     </ClInclude>
     <ClInclude Include="PoseHistory.h">
       <Filter>Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="SafeZones.h">
-      <Filter>Zones</Filter>
     </ClInclude>
     <ClInclude Include="SensorRange.h">
       <Filter>Simulation</Filter>
@@ -106,9 +100,6 @@
     </ClCompile>
     <ClCompile Include="PoseHistory.cpp">
       <Filter>Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="SafeZones.cpp">
-      <Filter>Zones</Filter>
     </ClCompile>
     <ClCompile Include="SensorRange.cpp">
       <Filter>Simulation</Filter>

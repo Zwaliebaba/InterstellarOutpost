@@ -5,11 +5,14 @@
 #include "CombatTuning.h"
 #include "FlightTuning.h"
 
+#include <utility>
+
 namespace Game
 {
 
-ShipPrediction::ShipPrediction(const ShipFlightState& _state, int _laserCooldownTicks) noexcept
-  : m_state(_state),
+ShipPrediction::ShipPrediction(const ShipFlightState& _state, int _laserCooldownTicks, SafeZones _safeZones) noexcept
+  : m_safeZones(std::move(_safeZones)),
+    m_state(_state),
     m_previousPositionWorld(_state.positionWorld),
     m_laserCooldownTicks(_laserCooldownTicks)
 {
@@ -23,7 +26,7 @@ bool ShipPrediction::Step(const ShipCommand& _command, std::span<const Neuron::W
   m_state = flight.State();
 
   m_laserCooldownTicks = std::max(0, m_laserCooldownTicks - 1);
-  if (!_command.fire || m_laserCooldownTicks > 0)
+  if (!_command.fire || m_laserCooldownTicks > 0 || m_safeZones.InSafeZone(m_state.positionWorld))
   {
     return false;
   }
