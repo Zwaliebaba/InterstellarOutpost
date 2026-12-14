@@ -1,7 +1,8 @@
 -- Renders a ship model at the 64 facings (Design.md: D1 = world +Y, then 5.625 degrees clockwise), with the engine
 -- tags and the Pivot/Engine/Gun slices the game reads. Each pixel casts the isometric ray exactly into the model's
 -- primitives (boxes, cylinders along the ship, spheres, rods, a dish) and is shaded by its surface normal into
--- Apollo ramps. params: model (a file in Models/, e.g. Battleship), out, preview ("1" for D1, D17, D33, D49 only).
+-- Apollo ramps. params: model (a file in Models/, e.g. Battleship), out, preview ("1" for D1, D17, D33, D49 only),
+-- only (stations: the tags to render, one frame each, for review).
 local P = app.params
 local pc = app.pixelColor
 local function hex(s) return pc.rgba(tonumber(s:sub(2, 3), 16), tonumber(s:sub(4, 5), 16), tonumber(s:sub(6, 7), 16), 255) end
@@ -31,6 +32,12 @@ local RAMPS = {
   hot = ramp{"#71001c", "#aa0000", "#ff4100", "#ff4100", "#ff7d00"},
   grille = ramp{"#141414", "#202020", "#2d2d2d", "#2d2d2d", "#454545"},
   black = ramp{"#141414", "#141414", "#141414", "#141414", "#202020"},
+  -- The station states (Design/StationStates.md): lights switched off, cold glass, scorch and a dead lamp.
+  unlit = ramp{"#202020", "#202020", "#2d2d2d", "#2d2d2d", "#454545"},
+  coldglass = ramp{"#002041", "#002041", "#003971", "#003971", "#005571"},
+  soot = ramp{"#141414", "#202020", "#2d2d2d", "#454545", "#454545"},
+  rust = ramp{"#412031", "#412031", "#71001c", "#71001c", "#aa0000"},
+  deadlamp = ramp{"#412031", "#412031", "#412031", "#412031", "#71001c"},
 }
 local GLOW = ramp{"#e3e3e3", "#7ddfff", "#00beff", "#007dff", "#005571", "#003971", "#002041"}
 local LIGHT = {-0.2, 0.55, 0.8}
@@ -52,12 +59,15 @@ end
 local HERE = debug.getinfo(1, "S").source:match("^@(.*[/\\])") or ""
 local function loadModel(name)
   local chunk = assert(loadfile(HERE .. "Models/" .. name .. ".lua"))
-  return chunk({rb = rb, slots = slots})
+  return chunk({rb = rb, slots = slots, here = HERE})
 end
 local model = loadModel(P.model)
 if model.mode == "station" then
-  model.canvas = {16 * (model.a + model.b), model.up + 8 * (model.a + model.b) + 1}
-  model.origin = {16 * model.b, model.up}
+  -- pad widens the canvas on both sides, for a station that reaches past its footprint; down adds rows below it, for
+  -- parts that hang under the footprint.
+  model.pad = model.pad or 0
+  model.canvas = {16 * (model.a + model.b) + 2 * model.pad, model.up + 8 * (model.a + model.b) + 1 + (model.down or 0)}
+  model.origin = {16 * model.b + model.pad, model.up}
   model.engine, model.gun = {0, 0, 0}, {1, 0, 0}
 end
 local W, H = model.canvas[1], model.canvas[2]
@@ -237,7 +247,250 @@ local function hitRingZ(p, R)  -- a flat ring round a vertical axis at (f, r): i
   end
   return best, bn, bp
 end
-local HIT = {rbox = hitRBox, box = hitBox, cylf = hitCylF, cylz = hitCylZ, sphere = hitSphere, rod = hitRod, dish = hitDish, ringz = hitRingZ}
+-- A torus on any axis: centre, unit axis, ring radius and tube radius. bands = n paints n bands of bandMat round it,
+-- each bandWidth (default a quarter) of its share of the arc; phase (degrees) turns them, for a ring that spins.
+local function hitTorus(p, R)
+  local c, ax, rr, tr = p[2], p[3], p[4], p[5]
+  local reach = rr + tr
+  local u
+  if math.abs(ax[3]) < 0.9 then u = {ax[2], -ax[1], 0} else u = {1, 0, 0} end
+  local ul = math.sqrt(u[1] ^ 2 + u[2] ^ 2 + u[3] ^ 2); u = {u[1] / ul, u[2] / ul, u[3] / ul}
+  local v = {ax[2] * u[3] - ax[3] * u[2], ax[3] * u[1] - ax[1] * u[3], ax[1] * u[2] - ax[2] * u[1]}
+  return march(R, c[3] - reach, c[3] + reach, function(f, r, z)
+    local q = {f - c[1], r - c[2], z - c[3]}
+    local along = q[1] * ax[1] + q[2] * ax[2] + q[3] * ax[3]
+    local perp = {q[1] - along * ax[1], q[2] - along * ax[2], q[3] - along * ax[3]}
+    local pl = math.sqrt(perp[1] ^ 2 + perp[2] ^ 2 + perp[3] ^ 2)
+    if pl < 1e-6 then return nil end
+    local d = math.sqrt((pl - rr) ^ 2 + along * along)
+    if d > tr then return nil end
+    local n = {}
+    for i = 1, 3 do n[i] = (q[i] - rr * perp[i] / pl) / math.max(d, 1e-6) end
+    if p.bands then
+      local ang = math.deg(math.atan(perp[1] * v[1] + perp[2] * v[2] + perp[3] * v[3], perp[1] * u[1] + perp[2] * u[2] + perp[3] * u[3]))
+      local k = ((ang + (p.phase or 0)) % 360) * p.bands / 360
+      if k - math.floor(k) < (p.bandWidth or 0.25) then n.mat = p.bandMat or "amber" end
+    end
+    return n
+  end)
+end
+local HIT = {rbox = hitRBox, box = hitBox, cylf = hitCylF, cylz = hitCylZ, sphere = hitSphere, rod = hitRod, dish = hitDish, ringz = hitRingZ,
+             torus = hitTorus}
+
+-- ── Station states (Design/StationStates.md) ────────────────────────────────────────────────────────────────────
+-- DMG is the state being rendered, or nil (ships, and stations without states). It holds: state ("On", "Dark",
+-- "Damaged", "Destroyed" or "PowerUp"), stage (0 intact, 1 to 5, 6 destroyed), frame (the state's own frame),
+-- flicker (the second frame of a flickering stage), progress (PowerUp, 0 to 1), scale (damage size), breaches,
+-- and zlo/zhi (the height range of the lights, for the order they wake in).
+local DMG = nil
+
+local function hash3(i, j, k)
+  local h = (i * 73856093) ~ (j * 19349663) ~ (k * 83492791)
+  h = (h ~ (h >> 13)) * 1274126177
+  h = h ~ (h >> 16)
+  return (h & 0xffff) / 65535
+end
+local function vnoise(x, y, z)
+  local xi, yi, zi = math.floor(x), math.floor(y), math.floor(z)
+  local fx, fy, fz = x - xi, y - yi, z - zi
+  fx, fy, fz = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy), fz * fz * (3 - 2 * fz)
+  local function l(a, b, t) return a + (b - a) * t end
+  local function h(i, j, k) return hash3(xi + i, yi + j, zi + k) end
+  return l(l(l(h(0, 0, 0), h(1, 0, 0), fx), l(h(0, 1, 0), h(1, 1, 0), fx), fy),
+           l(l(h(0, 0, 1), h(1, 0, 1), fx), l(h(0, 1, 1), h(1, 1, 1), fx), fy), fz)
+end
+
+local function materialOf(p)
+  local mat = p[#p]
+  if type(mat) ~= "string" then for j = #p, 1, -1 do if type(p[j]) == "string" and j > 1 then mat = p[j] break end end end
+  return mat
+end
+-- Where a part stands, coarsely: a mast and the lamp on top of it share one key, so they share their fate.
+local function partKey(p)
+  local x, y = p[2], p[3]
+  if type(x) == "table" then x, y = x[1], x[2] end
+  return math.floor(x / 2), math.floor(y / 2)
+end
+local function zOf(p)
+  local k = p[1]
+  if k == "box" or k == "rbox" then return p[6] end
+  if k == "cylz" then return p[5] end
+  if k == "ringz" then return p[6] end
+  if k == "sphere" then return p[4] end
+  if k == "rod" then return math.min(p[4], p[7]) end
+  if k == "dish" or k == "torus" then return p[2][3] end
+  return 0
+end
+
+-- What gives light: lit windows, running lights, lamps, glowing vents and doors, and the glass and energy domes. A part
+-- marked lit = false is paint and never goes out; light = true makes any part a light.
+local LIGHT_MATS = {amber = true, glint = true, white = true, redlamp = true, hot = true, glass = true, energy = true, teal = true}
+local COLD = {stripe = "station", amber = "unlit", glint = "unlit", white = "unlit", redlamp = "deadlamp", hot = "rust", yellow = "unlit", teal = "coldglass", green = "black"}
+local function isLight(p)
+  if p.lit == false then return false end
+  return p.light or LIGHT_MATS[materialOf(p)] or false
+end
+local function wakeOf(p)
+  if p.wake then return p.wake end
+  local mat = materialOf(p)
+  if mat == "redlamp" then return 0 end
+  if mat == "glass" or mat == "energy" or mat == "hot" then return 0.85 end
+  local span = math.max(1, DMG.zhi - DMG.zlo)
+  return 0.2 + 0.55 * (zOf(p) - DMG.zlo) / span
+end
+-- Whether a light is on in the state being rendered.
+local function lightOn(p)
+  if not DMG or not isLight(p) then return true end
+  local st = DMG.state
+  if st == "On" then return true end
+  if st == "Dark" then return p.darkBlink and DMG.frame == 1 or false end
+  if st == "Destroyed" then return false end
+  if st == "PowerUp" then return wakeOf(p) <= DMG.progress + 1e-6 end
+  local kx, ky = partKey(p)
+  local h = hash3(kx, ky, 7 + math.floor(zOf(p)))
+  if DMG.stage >= 5 then return materialOf(p) == "redlamp" and not (DMG.flicker and h < 0.5) end
+  local off = ({0, 0.12, 0.45, 0.8})[DMG.stage]
+  if DMG.flicker then off = off + 0.25 end
+  return h >= off
+end
+
+-- Lit windows in a grid on a part's walls (p.windows): whether the window with hash h, at height z, is lit. A few are dark
+-- even when the station is working, and in a damaged stage they go out as its lights do.
+local function windowLit(h, z)
+  if h < 0.12 then return false end
+  if not DMG or DMG.state == "On" then return true end
+  if DMG.state == "Dark" or DMG.state == "Destroyed" then return false end
+  if DMG.state == "PowerUp" then
+    return 0.2 + 0.55 * (z - DMG.zlo) / math.max(1, DMG.zhi - DMG.zlo) <= DMG.progress + 1e-6
+  end
+  if DMG.stage >= 5 then return false end
+  local off = ({0, 0.12, 0.45, 0.8})[DMG.stage] + (DMG.flicker and 0.25 or 0)
+  return (h - 0.12) / 0.88 >= off
+end
+
+-- Fragile parts break off as the damage grows: thin rods (masts, struts), dishes, and the lamps on the masts.
+local function isFragile(p)
+  if p.fragile ~= nil then return p.fragile end
+  if p[1] == "dish" then return true end
+  if p[1] == "rod" then return p[8] < 0.9 end
+  if p[1] == "sphere" then return p[5] <= 1.5 and materialOf(p) == "redlamp" end
+  return false
+end
+local function survives(p)
+  if not DMG or DMG.stage < 3 or not isFragile(p) then return true end
+  if p[1] == "dish" and DMG.stage >= 4 then return false end
+  local kx, ky = partKey(p)
+  return hash3(kx, ky, 11) >= ({0, 0, 0.3, 0.55, 0.8, 1.01})[DMG.stage]
+end
+
+-- The damage at each breach, by stage: {scorch radius, hole radius, removal radius} in world units before DMG.scale.
+-- A hole shows the dark interior and its girders; a removal takes the structure away, so the silhouette changes.
+local WOUNDS = {
+  {{8, 0, 0}},
+  {{11, 2.4, 0}},
+  {{13, 3.2, 0}, {9, 2.4, 0}},
+  {{13, 0, 6}, {9, 3, 0}, {7, 2.2, 0}},
+  {{15, 0, 9}, {12, 0, 6}, {10, 3.5, 0}, {8, 2.5, 0}, {8, 2.5, 0}},
+  {{16, 0, 9}, {14, 0, 8}, {12, 0, 7}, {12, 0, 6}, {12, 0, 6}},
+}
+local function jag(q, k)
+  return 0.7 + 0.6 * vnoise(q[1] * 0.45 + k * 17.3, q[2] * 0.45, q[3] * 0.45)
+end
+local function dist(q, b) return math.sqrt((q[1] - b[1]) ^ 2 + (q[2] - b[2]) ^ 2 + (q[3] - b[3]) ^ 2) end
+-- Whether point q is inside a removal: the part is gone there.
+local function removed(q)
+  if not DMG or DMG.stage == 0 then return false end
+  for k, w in ipairs(WOUNDS[DMG.stage]) do
+    if w[3] > 0 and dist(q, DMG.breaches[k]) < w[3] * DMG.scale * jag(q, k) then return true end
+  end
+  return false
+end
+-- Whether point q is inside a part's solid, for the girders left standing in a removal. Thin shapes have none.
+local function insideSolid(p, q)
+  local k = p[1]
+  if k == "box" or k == "rbox" then
+    return q[1] >= p[2] and q[1] <= p[3] and q[2] >= p[4] and q[2] <= p[5] and q[3] >= p[6] and q[3] <= p[7]
+  end
+  if k == "cylz" then return (q[1] - p[2]) ^ 2 + (q[2] - p[3]) ^ 2 <= p[4] ^ 2 and q[3] >= p[5] and q[3] <= p[6] end
+  if k == "ringz" then
+    local d2 = (q[1] - p[2]) ^ 2 + (q[2] - p[3]) ^ 2
+    return d2 >= p[4] ^ 2 and d2 <= p[5] ^ 2 and q[3] >= p[6] and q[3] <= p[7]
+  end
+  if k == "sphere" then return dist(q, {p[2], p[3], p[4]}) <= p[5] and (not p.zmin or q[3] >= p.zmin) end
+  return false
+end
+local GIRDER = 5
+local function near(v, w) local m = v - math.floor(v / GIRDER + 0.5) * GIRDER return math.abs(m) < w end
+-- A hole's floor: a grid of girders on the surface, along whichever two axes the surface runs.
+local function onLattice(q, w)
+  local nx, ny, nz = near(q[1], w), near(q[2], w), near(q[3], w)
+  return (nx and ny) or (ny and nz) or (nx and nz) or (nz and (nx or ny))
+end
+-- What stands of a part where it was torn away: girders along its outer shell, a cage of its old shape. A grid on each
+-- wall of a box, posts and rings round a cylinder, and lines of latitude and longitude on a sphere.
+local SHELL = 1.0
+local function onCage(p, q)
+  local k = p[1]
+  if k == "box" or k == "rbox" then
+    local d = {math.min(q[1] - p[2], p[3] - q[1]), math.min(q[2] - p[4], p[5] - q[2]), math.min(q[3] - p[6], p[7] - q[3])}
+    local axis = (d[1] <= d[2] and d[1] <= d[3]) and 1 or ((d[2] <= d[3]) and 2 or 3)
+    if d[axis] > SHELL then return false end
+    for i = 1, 3 do if i ~= axis and near(q[i], 0.45) then return true end end
+    return false
+  end
+  if k == "cylz" or k == "ringz" then
+    local fc, rc = p[2], p[3]
+    local rad = math.sqrt((q[1] - fc) ^ 2 + (q[2] - rc) ^ 2)
+    local outer = (k == "cylz") and p[4] or p[5]
+    if math.abs(rad - outer) > SHELL and (k == "cylz" or math.abs(rad - p[4]) > SHELL) then return false end
+    local arc = math.atan(q[2] - rc, q[1] - fc) * rad
+    return near(q[3], 0.45) or near(arc, 0.45)
+  end
+  if k == "sphere" then
+    local c = {p[2], p[3], p[4]}
+    local d = dist(q, c)
+    if math.abs(d - p[5]) > SHELL then return false end
+    local arc = math.atan(q[2] - c[2], q[1] - c[1]) * math.sqrt((q[1] - c[1]) ^ 2 + (q[2] - c[2]) ^ 2)
+    return near(q[3], 0.45) or near(arc, 0.45)
+  end
+  return false
+end
+-- Below a removed surface, the first girder of the part's cage along the ray, if any: its t.
+local function girderBelow(p, R, t)
+  if not (p[1] == "box" or p[1] == "rbox" or p[1] == "cylz" or p[1] == "ringz" or p[1] == "sphere") then return nil end
+  local entered = false
+  for tt = t, t - 40, -0.25 do
+    local q = {R.Qf + tt * R.Df, R.Qr + tt * R.Dr, tt}
+    if insideSolid(p, q) then
+      entered = true
+      if removed(q) and onCage(p, q) then return tt end
+    elseif entered then return nil end
+  end
+end
+-- The damage at a surface point: "hole", "rim", "scorch", "singe" or nil.
+local function woundAt(q)
+  local st = DMG.stage
+  if st == 0 then return nil end
+  local mark
+  for k, w in ipairs(WOUNDS[st]) do
+    local d = dist(q, DMG.breaches[k])
+    local j = jag(q, k)
+    if w[2] > 0 and d < w[2] * DMG.scale * j then return "hole" end
+    if (w[2] > 0 and d < w[2] * DMG.scale * j * 1.4) or (w[3] > 0 and d < w[3] * DMG.scale * j * 1.15) then mark = "rim"
+    elseif mark ~= "rim" then
+      -- Scorch is mottled: soot only in its core and in patches, a darker shade round it.
+      local r = w[1] * DMG.scale * j
+      local mottle = vnoise(q[1] * 0.7 + 31, q[2] * 0.7, q[3] * 0.7)
+      if d < r * 0.4 and mottle > 0.35 then mark = "scorch"
+      elseif d < r and mottle > 0.3 + 0.5 * d / r and mark ~= "scorch" then mark = "singe" end
+    end
+  end
+  if st == 6 and not mark then
+    local n = vnoise(q[1] * 0.3, q[2] * 0.3, q[3] * 0.3)
+    mark = (n > 0.62) and "scorch" or "singe"
+  end
+  return mark
+end
 
 -- Renders one facing: colour, depth and part per pixel.
 local function render(F, parts)
@@ -248,10 +501,17 @@ local function render(F, parts)
     local X0, Y0 = v + u / 2, v - u / 2
     local sc = model.scale or 1
     local R = {Qf = (X0 * F.hx + Y0 * F.hy) / sc, Qr = (X0 * F.rx + Y0 * F.ry) / sc, Df = Df, Dr = Dr}
-    local best, bn, bp, bpart
+    local best, bn, bp, bpart, girder
     for i, p in ipairs(parts) do
-      local t, n, hp = HIT[p[1]](p, R)
-      if t and (not best or t > best) then best, bn, bp, bpart = t, n, hp, i end
+      if not DMG or survives(p) then
+        local t, n, hp = HIT[p[1]](p, R)
+        local g = false
+        if t and DMG and removed(hp) then
+          t = girderBelow(p, R, t)
+          if t then n, hp, g = {0, 0, 1}, {R.Qf + t * R.Df, R.Qr + t * R.Dr, t}, true end
+        end
+        if t and (not best or t > best) then best, bn, bp, bpart, girder = t, n, hp, i, g end
+      end
     end
     if best then
       local p = parts[bpart]
@@ -275,6 +535,25 @@ local function render(F, parts)
         if top and math.abs(bp[2]) < 1 then idx = 5 end
       end
       if bn.rim then idx = math.min(5, idx + 1) end
+      if bn.mat then rampName = bn.mat end
+      -- A part's own paint: p.paint(x, y, z) names a material for that point, or nil to keep the part's.
+      if p.paint then rampName = p.paint(bp[1], bp[2], bp[3]) or rampName end
+      -- Windows: {cell along the wall, cell up, lit fraction along, lit fraction up, z0 =, z1 =, flicker = frame}.
+      local wg = p.windows
+      if wg and math.abs(bn[3]) < 0.5 and bp[3] >= (wg.z0 or -1e9) and bp[3] <= (wg.z1 or 1e9) then
+        local along
+        if p[1] == "cylz" or p[1] == "ringz" then
+          along = math.atan(bp[2] - p[3], bp[1] - p[2]) * math.sqrt((bp[1] - p[2]) ^ 2 + (bp[2] - p[3]) ^ 2)
+        else
+          along = (math.abs(bn[1]) > math.abs(bn[2])) and bp[2] or bp[1]
+        end
+        local cs, cz = along / wg[1], (bp[3] - (wg.z0 or 0)) / wg[2]
+        if cs - math.floor(cs) < wg[3] and cz - math.floor(cz) < wg[4] then
+          local h = hash3(math.floor(cs), math.floor(cz), 3)
+          if wg.flicker and hash3(math.floor(cs), math.floor(cz), 100 + wg.flicker) < 0.06 then h = 0 end
+          if windowLit(h, bp[3]) then rampName = "amber"; idx = math.max(idx, 3) else rampName = "unlit" end
+        end
+      end
       if rampName == "dome" then
         local th = math.asin(math.max(-1, math.min(1, nw[3])))
         local band = math.floor(th / 0.33)
@@ -315,6 +594,27 @@ local function render(F, parts)
         if facing > 0.99 - 0.006 * pulse then rampName = "white"
         elseif onLat or onLon then rampName = (pulse > 0.75 or facing > 0.96) and "white" or "glint"
         else rampName = "teal"; idx = (facing > 0.95 - 0.02 * pulse) and 5 or ((b > -0.05) and 4 or 3) end
+      end
+      if DMG then
+        local base = materialOf(p)
+        if not lightOn(p) then
+          if base == "glass" or base == "energy" then
+            rampName = (rampName == "teal") and "coldglass" or "dark"
+            if rampName == "dark" then idx = math.min(idx, 3) end
+          else
+            rampName = COLD[rampName] or rampName
+          end
+        end
+        if girder then
+          rampName = "dark"; idx = ((math.floor(bp[3]) + math.floor(bp[1] + bp[2])) % 2 == 0) and 3 or 2
+        else
+          local w = woundAt(bp)
+          if w == "hole" then
+            rampName = onLattice(bp, 0.4) and "dark" or "black"; idx = (rampName == "dark") and 2 or 1
+          elseif w == "rim" then rampName = "soot"; idx = math.min(idx, 2)
+          elseif w == "scorch" and not LIGHT_MATS[base] then rampName = "soot"
+          elseif w == "singe" then idx = math.max(1, idx - 1) end
+        end
       end
       local key = py * W + px
       col[key] = {rampName, idx, top}
@@ -412,20 +712,91 @@ end
 if model.mode == "station" then
   local spr = Sprite(W, H, ColorMode.RGB)
   spr.layers[1].name = "BG"
+  -- model.backdrop(img, project, ctx, frame) paints what the model stands in front of, such as an asteroid, on its own
+  -- layer under the station.
+  local backLayer
+  if model.backdrop then backLayer = spr:newLayer(); backLayer.name = "Backdrop" end
   local layer = spr:newLayer(); layer.name = "Station"
   local F = frame(FACINGS * 3 // 4 + 1) -- D49: forward is +X and right is +Y, so ship coordinates are world coordinates
-  for fr = 1, model.frames do
+  -- The frames: On is the model's own animation. With breaches, the other seven states follow, each a tag
+  -- (Design/StationStates.md §3): Dark, Damaged1 to Damaged5 (stages 3 to 5 flicker over two frames) and Destroyed,
+  -- then PowerUp if the model has one.
+  local seq = {}
+  local function push(tag, ctx, seconds) seq[#seq + 1] = {tag = tag, ctx = ctx, seconds = seconds} end
+  for fr = 1, model.frames do push("On", {state = "On", stage = 0, frame = fr}, model.frameDurations and model.frameDurations[fr] or model.duration) end
+  if model.breaches then
+    assert(#model.breaches == 5, "a station with states has five breaches")
+    for i, seconds in ipairs(model.darkFrames or {1.0}) do push("Dark", {state = "Dark", stage = 0, frame = i}, seconds) end
+    for st = 1, 5 do
+      if st >= 3 then
+        push("Damaged" .. st, {state = "Damaged", stage = st, frame = 1}, 0.7)
+        push("Damaged" .. st, {state = "Damaged", stage = st, frame = 2, flicker = true}, 0.09)
+      else
+        push("Damaged" .. st, {state = "Damaged", stage = st, frame = 1}, 1.0)
+      end
+    end
+    push("Destroyed", {state = "Destroyed", stage = 6, frame = 1}, 1.0)
+    local up = model.powerUp
+    if up then
+      for i = 1, up.frames do push("PowerUp", {state = "PowerUp", stage = 0, frame = i, progress = (i - 1) / (up.frames - 1)}, up.duration) end
+    end
+  end
+  -- For review only: params.only names the tags to render (the first frame of each), to look at a change quickly.
+  if P.only then
+    local want, kept, seen = {}, {}, {}
+    for name in P.only:gmatch("[^,]+") do want[name] = true end
+    for _, item in ipairs(seq) do
+      if want[item.tag] and not seen[item.tag] then kept[#kept + 1] = item; seen[item.tag] = true end
+    end
+    seq = kept
+  end
+  -- The height range of the lights, for the order PowerUp wakes them in.
+  local zlo, zhi = math.huge, -math.huge
+  DMG = {state = "On", stage = 0, zlo = 0, zhi = 1}
+  for _, p in ipairs(model.parts(1, seq[1].ctx)) do
+    if isLight(p) then zlo = math.min(zlo, zOf(p)); zhi = math.max(zhi, zOf(p)) end
+  end
+  if zlo > zhi then zlo, zhi = 0, 1 end
+  -- How big the damage is: a one-tile building takes smaller wounds than the scale of the rest would give it.
+  local scale = model.damageScale or ((model.a + model.b <= 2) and 0.45 or math.max(0.7, (model.a + model.b) / 8))
+  for fr, item in ipairs(seq) do
     if fr > 1 then spr:newFrame() end
     local fill = Image(W, H, ColorMode.RGB); fill:clear(hex("#000000"))
     spr:newCel(spr.layers[1], fr, fill, Point(0, 0))
-    local img = render(F, model.parts(fr))
+    local ctx = item.ctx
+    DMG = {state = ctx.state, stage = ctx.stage, frame = ctx.frame, flicker = ctx.flicker, progress = ctx.progress,
+           scale = scale, breaches = model.breaches, zlo = zlo, zhi = zhi}
+    local modelFrame = (ctx.state == "On") and ctx.frame or 1
+    local img = render(F, model.parts(modelFrame, ctx))
     spr:newCel(layer, fr, img, Point(0, 0))
-    spr.frames[fr].duration = model.duration
+    if backLayer then
+      local back = Image(W, H, ColorMode.RGB)
+      model.backdrop(back, project, ctx, modelFrame)
+      spr:newCel(backLayer, fr, back, Point(0, 0))
+    end
+    spr.frames[fr].duration = item.seconds
   end
-  local sl = spr:newSlice(Rectangle(0, model.up, W, 8 * (model.a + model.b)))
+  DMG = nil
+  if model.breaches then
+    local first = 1
+    for fr = 2, #seq + 1 do
+      if fr > #seq or seq[fr].tag ~= seq[first].tag then
+        local tag = spr:newTag(first, fr - 1)
+        tag.name = seq[first].tag
+        first = fr
+      end
+    end
+    -- The breach points, where the game puts the damage overlays: 1 x 1 slices at their place on screen.
+    for k, b in ipairs(model.breaches) do
+      local sx, sy = project(b[1], b[2], b[3])
+      local sl = spr:newSlice(Rectangle(math.floor(sx), math.floor(sy), 1, 1))
+      sl.name = "Breach_" .. k
+    end
+  end
+  local sl = spr:newSlice(Rectangle(model.pad, model.up, 16 * (model.a + model.b), 8 * (model.a + model.b)))
   sl.name = string.format("Footprint_%dx%d", model.a, model.b)
   spr:saveAs(P.out)
-  print("saved station", model.frames, "frames", W, H)
+  print("saved station", #seq, "frames", W, H)
   return
 end
 local spr = Sprite(W, H, ColorMode.RGB)

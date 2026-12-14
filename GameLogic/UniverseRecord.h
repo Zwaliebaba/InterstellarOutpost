@@ -9,6 +9,7 @@
 #include "MiningTuning.h"
 #include "PlayerId.h"
 #include "ShipFlight.h"
+#include "StoryProgress.h"
 
 #include <array>
 #include <cstddef>
@@ -22,7 +23,7 @@ namespace Game
 
 /// The version of the layout EncodeUniverse writes and the only one DecodeUniverse reads. Raised by one whenever the layout
 /// changes; an older file is refused, never migrated (Design/MVP-Mining.md §0, 14).
-inline constexpr std::uint32_t UNIVERSE_FORMAT_VERSION = 2;
+inline constexpr std::uint32_t UNIVERSE_FORMAT_VERSION = 3;
 
 /// The largest universe file DecodeUniverse is asked to read. Far above any universe this slice makes (ADR-022 measures 400 players
 /// at about 25 KB), and low enough that a damaged or hostile file cannot make the server allocate much.
@@ -58,6 +59,7 @@ struct PlayerRecord
   ShipRecord frigate;
   std::uint32_t stockpileOre = 0; // delivered by their Miners, all told
   std::array<MinerRecord, MINERS_PER_PLAYER> miners;
+  StoryRecord story; // the tutorial: Done for a player who never had it or has finished it
 };
 
 /// A drone. Drones are kept in the order the server added them, which is how a restored server matches each to its route:

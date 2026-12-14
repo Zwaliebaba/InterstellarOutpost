@@ -4,6 +4,8 @@ local S = ...
 local rb, slots = S.rb, S.slots
 local model = {
   mode = "station", a = 2, b = 2, up = 14, frames = 1, duration = 0.1,
+  -- Where damage strikes, in order (Design/StationStates.md): the dome's front, the side module, the base ring, the dome's left and its top.
+  breaches = {{21.9, 21.9, 8.75}, {30, 26, 4}, {15, 27.5, 2}, {12.7, 24.8, 8.2}, {15, 15, 14.5}},
   parts = function()
     return {
       {"cylz", 15, 15, 12.5, 0, 3, "station"},

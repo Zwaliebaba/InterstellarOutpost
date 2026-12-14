@@ -22,6 +22,8 @@
 #include "SpritePickMask.h"
 #include "Starfield.h"
 #include "StationField.h"
+#include "StationState.h"
+#include "StoryTeller.h"
 #include "ViewLayout.h"
 
 #include <algorithm>
@@ -68,6 +70,12 @@ public:
   /// The player's ore as the server last said (FlightClient::StockpileOre), for the HUD's top bar; nothing before it has.
   void SetStockpileOre(std::optional<std::uint32_t> _ore) noexcept;
 
+  /// The story's step as the server last said (FlightClient::Story), for the objectives and comms panels; nothing before it has.
+  void SetStory(std::optional<StoryStep> _step);
+
+  /// The answer to the skip offer that a click on its buttons gave since the last call, for the client to send; nothing if none.
+  [[nodiscard]] std::optional<StoryRequest> TakeStoryRequest() noexcept;
+
   /// One client tick: flies the own ship by _command, the command just sent, with its sequence, and fires a predicted shot
   /// if the gun fires. The delayed clock moves on a tick too.
   void Tick(const ShipCommand& _command);
@@ -96,11 +104,20 @@ public:
   }
 
   /// A click of _button at _cursorWindowPixels, with Shift held or not, on what the last frame drew. The HUD has first claim on
-  /// it; otherwise a left-click selects (Selection::Click) and a right-click orders the selected Miners onto the rock or the
+  /// it (a Miner's row selects, the skip offer's buttons answer it); otherwise a left-click selects (Selection::Click) and a right-click orders the selected Miners onto the rock or the
   /// Starbase under the cursor, and flashes the order's marker there. Returns the orders, for the client to send.
   [[nodiscard]] std::vector<OrderRequest> Click(Neuron::MouseButton _button, Neuron::PixelPoint _cursorWindowPixels, bool _shift);
 
+  /// Shows _state on the station at _index in STATION_PLACEMENTS from now on (Design/StationStates.md §2): a worse stage plays
+  /// a small explosion at its newest breach, destruction the large one, and power coming on to an intact station its PowerUp.
+  /// Nothing sets it but F10 yet: the server will, once it holds the stations' states.
+  void SetStationState(std::size_t _index, StationState _state);
+
 #if defined(_DEBUG)
+  /// F10 steps every station through its states, to see the art, in a Debug build only: On, Dark, powering up, the five
+  /// damaged stages, Destroyed, and back to On.
+  void StepStationStatesForReview();
+
   /// F9's shot diagnostics, in a Debug build only (Design/MVP-Combat.md §6). The scene records the own shots into them from each
   /// snapshot and draws them over the world and under the HUD; the executable turns them on and off, hands them the server's
   /// hitboxes and reads their counts for the window title.
@@ -116,6 +133,12 @@ private:
     StationPlacement placement;
     Neuron::SpriteAsset asset;
     Neuron::PixelPoint topCornerPixels; // the footprint's top corner on the canvas
+    StationState state;
+    std::uint64_t changedMs = 0;                 // when the state last changed, on the render clock
+    std::optional<std::uint64_t> powerUpStartMs; // while its PowerUp plays
+    std::optional<std::uint64_t> blastStartMs;   // while the explosion of its latest damage plays
+    bool blastLarge = false;                     // the large explosion of its destruction, not a stage's small one
+    std::size_t blastBreach = 0;                 // where a stage's explosion plays
   };
 
   /// Another ship the sensors reach, as the delayed clock has it this frame.
@@ -168,7 +191,8 @@ private:
   [[nodiscard]] const SizedEffects& EffectsFor(ShipClass _shipClass) const noexcept;
 
   /// Whether the HUD takes a click at _cursorWindowPixels: a click on a HUD panel is the HUD's, and the world under it is not
-  /// picked. The one place the HUD is asked; step 5's Miners panel answers here and selects through m_selection.
+  /// picked. The one place the HUD is asked: the Miners panel selects through m_selection, and the skip offer's buttons answer
+  /// through m_story.
   [[nodiscard]] bool HudClaimsClick(Neuron::PixelPoint _cursorWindowPixels, Neuron::MouseButton _button, bool _shift);
 
   /// The class of _shipId, for an event: the own ship's, or the delayed timeline's word, or a Frigate if neither knows.
@@ -206,6 +230,13 @@ private:
   Neuron::SpritePickMask m_minerPickMask;
   Neuron::SpriteAsset m_damageAsset;
   Neuron::SpriteAsset m_debrisAsset;
+  Neuron::SpriteAsset m_stationDamageAsset;      // the stations' breaches (StationStates.md §3)
+  Neuron::SpriteAsset m_stationDamageSmallAsset; // and on 1 x 1 buildings
+  Neuron::SpriteAsset m_stationBlastAsset;       // a stage's explosion
+  Neuron::SpriteAsset m_stationWreckBlastAsset;  // a station's destruction
+#if defined(_DEBUG)
+  std::size_t m_reviewStep = 0; // F10's place in its walk through the states
+#endif
   std::array<SizedEffects, SHIP_CLASSES.size()> m_sizedEffects; // by ShipClass
   std::vector<OtherShip> m_others;                              // in the order they were first drawn
   ShipEngineAnimation m_shipAnimation;
@@ -265,6 +296,8 @@ private:
   std::optional<OrderMarker> m_orderMarker;
   std::optional<std::uint32_t> m_stockpileOre;
   std::vector<MinerRow> m_minerRows; // the Miners panel's, from the newest snapshot
+  StoryTeller m_story;               // what the objectives and comms panels show
+  std::optional<StoryRequest> m_storyRequest;
 #if defined(_DEBUG)
   ShotDiagnostics m_shotDiagnostics; // F9's, in a Debug build only
 #endif

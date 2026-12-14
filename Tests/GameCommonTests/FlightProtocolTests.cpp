@@ -305,7 +305,9 @@ public:
     Assert::IsTrue(Game::KindOf(Game::Encode(Game::Hello{})) == Game::MessageKind::Hello);
     Assert::IsTrue(Game::KindOf(Game::Encode(Game::Stockpile{})) == Game::MessageKind::Stockpile);
     Assert::IsTrue(Game::KindOf(Game::Encode(Game::OrderRequest{})) == Game::MessageKind::OrderRequest);
-    Assert::IsFalse(Game::KindOf(std::vector<std::byte>{std::byte{6}}).has_value());
+    Assert::IsTrue(Game::KindOf(Game::Encode(Game::StoryStatus{})) == Game::MessageKind::StoryStatus);
+    Assert::IsTrue(Game::KindOf(Game::Encode(Game::StoryRequest{})) == Game::MessageKind::StoryRequest);
+    Assert::IsFalse(Game::KindOf(std::vector<std::byte>{std::byte{8}}).has_value());
   }
 
   TEST_METHOD(AnOrderRequestRoundTripsAndIsStrict)
@@ -355,6 +357,47 @@ public:
     Assert::AreEqual(7u, untouched.ore);
     Game::SectorSnapshot snapshot;
     Assert::IsFalse(Game::Decode(bytes, snapshot));
+  }
+
+  TEST_METHOD(AStoryStatusRoundTripsAndIsStrict)
+  {
+    const std::vector<std::byte> bytes = Game::Encode(Game::StoryStatus{Game::StoryStep::DeliverOre});
+    Assert::AreEqual(std::size_t{1 + 1}, bytes.size()); // kind, step
+    Game::StoryStatus received;
+    Assert::IsTrue(Game::Decode(bytes, received));
+    Assert::IsTrue(received.step == Game::StoryStep::DeliverOre);
+    Assert::IsTrue(Game::Decode(Game::Encode(Game::StoryStatus{Game::StoryStep::Done}), received));
+    Assert::IsTrue(received.step == Game::StoryStep::Done);
+
+    Game::StoryStatus untouched{Game::StoryStep::Contact};
+    std::vector<std::byte> pastDone = bytes;
+    pastDone[1] = std::byte{9};
+    Assert::IsFalse(Game::Decode(pastDone, untouched));
+    Assert::IsFalse(Game::Decode(std::vector<std::byte>(bytes.begin(), bytes.end() - 1), untouched));
+    std::vector<std::byte> longer = bytes;
+    longer.push_back(std::byte{0});
+    Assert::IsFalse(Game::Decode(longer, untouched));
+    Assert::IsFalse(Game::Decode(Game::Encode(Game::StoryRequest{}), untouched));
+    Assert::IsTrue(untouched.step == Game::StoryStep::Contact);
+  }
+
+  TEST_METHOD(AStoryRequestRoundTripsAndIsStrict)
+  {
+    const std::vector<std::byte> bytes = Game::Encode(Game::StoryRequest{Game::StoryChoice::Skip});
+    Assert::AreEqual(std::size_t{1 + 1}, bytes.size()); // kind, choice
+    Game::StoryRequest received;
+    Assert::IsTrue(Game::Decode(bytes, received));
+    Assert::IsTrue(received.choice == Game::StoryChoice::Skip);
+
+    Game::StoryRequest untouched{Game::StoryChoice::Skip};
+    std::vector<std::byte> unknown = Game::Encode(Game::StoryRequest{Game::StoryChoice::GoOn});
+    unknown[1] = std::byte{2};
+    Assert::IsFalse(Game::Decode(unknown, untouched));
+    std::vector<std::byte> longer = bytes;
+    longer.push_back(std::byte{0});
+    Assert::IsFalse(Game::Decode(longer, untouched));
+    Assert::IsFalse(Game::Decode(Game::Encode(Game::StoryStatus{}), untouched));
+    Assert::IsTrue(untouched.choice == Game::StoryChoice::Skip);
   }
 
   TEST_METHOD(AMessageOfTheWrongKindIsRejected)

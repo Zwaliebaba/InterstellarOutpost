@@ -583,6 +583,64 @@ public:
     Assert::IsFalse(hud.HitTest({first.x + 1, first.y + 1}));
     Assert::IsFalse(hud.MinerShipAt({first.x + 1, first.y + 1}).has_value());
   }
+
+  TEST_METHOD(TheStoryPanelsHangUnderTheTopBarAndTheirButtonsTakeClicks)
+  {
+    const Neuron::GlyphAtlas font = TestFont();
+    const Game::HudArt art = ReadTestArt();
+    Game::Hud hud;
+    hud.SetArt(art);
+    hud.SetFonts({&font, FONT_SLOT}, {&font, FONT_SLOT});
+    constexpr int SCALE = 3;
+    const int panelTop = (art.topBar.texelRect.height + Game::HUD_MARGIN_ART_PIXELS) * SCALE;
+    const Neuron::PixelPoint inObjectives{(Game::HUD_MARGIN_ART_PIXELS + 1) * SCALE, panelTop + SCALE};
+    // Down the column of a button's middle, from the objectives panel to the window's middle: the top of the button, or -1.
+    const auto findChoiceTop = [&hud, panelTop](int _xPixels, Game::StoryChoice _choice)
+    {
+      for (int yPixels = panelTop; yPixels < 540; ++yPixels)
+      {
+        if (hud.StoryChoiceAt({_xPixels, yPixels}) == _choice)
+        {
+          return yPixels;
+        }
+      }
+      return -1;
+    };
+    const int skipX = (Game::HUD_MARGIN_ART_PIXELS + 6 + 20) * SCALE;
+    const int goOnX = (Game::HUD_MARGIN_ART_PIXELS + 6 + 44 + 20) * SCALE;
+
+    // Before the server has said, there are no panels, and the world under them takes the click.
+    Game::HudFrame frame;
+    Neuron::OverlayBatch none(SCALE);
+    hud.Build(frame, {1920, 1080}, none);
+    Assert::IsFalse(hud.HitTest(inObjectives));
+    const std::size_t panelPieces = InstancesOf(none, art.panel).size();
+
+    Game::StoryPanels story;
+    story.shown = true;
+    story.chapter = "Chapter 1: Arrival";
+    story.lines = {{"Contact. Navy hull, colonial transponder. Hello.", 1.0f},
+                   {"If you've done this before, I can skip the introductions.", 1.0f}};
+    story.offerShown = true;
+    frame.story = &story;
+    Neuron::OverlayBatch offer(SCALE);
+    hud.Build(frame, {1920, 1080}, offer);
+    Assert::IsTrue(hud.HitTest(inObjectives));
+    Assert::IsTrue(InstancesOf(offer, art.panel).size() > panelPieces); // the objectives and the comms panels
+    const Neuron::PixelPoint skip{skipX, findChoiceTop(skipX, Game::StoryChoice::Skip)};
+    const Neuron::PixelPoint goOn{goOnX, findChoiceTop(goOnX, Game::StoryChoice::GoOn)};
+    Assert::IsTrue(skip.y > panelTop);
+    Assert::AreEqual(skip.y, goOn.y); // side by side
+    Assert::IsTrue(hud.HitTest(skip));
+
+    // Answered, the buttons go, and nothing chooses.
+    story.offerShown = false;
+    Neuron::OverlayBatch answered(SCALE);
+    hud.Build(frame, {1920, 1080}, answered);
+    Assert::IsFalse(hud.StoryChoiceAt(skip).has_value());
+    Assert::IsFalse(hud.StoryChoiceAt(goOn).has_value());
+    Assert::AreEqual(InstancesOf(answered, art.well).size() + 2, InstancesOf(offer, art.well).size()); // a well each
+  }
 };
 
 } // namespace GameAppTests

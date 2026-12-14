@@ -59,6 +59,9 @@
     <ClCompile Include="StationFieldTests.cpp">
       <Filter>Sector</Filter>
     </ClCompile>
+    <ClCompile Include="StationStateTests.cpp">
+      <Filter>Sector</Filter>
+    </ClCompile>
     <ClCompile Include="pch.cpp">
       <Filter>Build</Filter>
     </ClCompile>

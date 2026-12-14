@@ -25,6 +25,9 @@
     <Filter Include="Mining">
       <UniqueIdentifier>{dcbba153-8dc6-5a36-814f-9a6cb8c52824}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Story">
+      <UniqueIdentifier>{aeea14f8-962f-4ded-8190-7dbc093fa56c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AsteroidBelt.h">
@@ -63,8 +66,14 @@
     <ClInclude Include="StationField.h">
       <Filter>Sector</Filter>
     </ClInclude>
+    <ClInclude Include="StationState.h">
+      <Filter>Sector</Filter>
+    </ClInclude>
     <ClInclude Include="pch.h">
       <Filter>Build</Filter>
+    </ClInclude>
+    <ClInclude Include="StoryStep.h">
+      <Filter>Story</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -93,6 +102,9 @@
       <Filter>Flight</Filter>
     </ClCompile>
     <ClCompile Include="StationField.cpp">
+      <Filter>Sector</Filter>
+    </ClCompile>
+    <ClCompile Include="StationState.cpp">
       <Filter>Sector</Filter>
     </ClCompile>
     <ClCompile Include="pch.cpp">

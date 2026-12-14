@@ -1,4 +1,4 @@
-# ADR-034 — A ship in a safe zone does not fire, the HUD says so, and the rewind cap is 500 ms
+# ADR-037 — A ship in a safe zone does not fire, the HUD says so, and the rewind cap is 500 ms
 
 **Status:** accepted, 2026-12-13, on the owner's decisions that day. Follows [ADR-017](ADR-017-safe-zone.md)'s safe zone and [ADR-033](ADR-033-hull-boxes-and-rewound-shots.md)'s rewound shots, and amends the cap ADR-033 chose. Changes nothing on the wire.
 

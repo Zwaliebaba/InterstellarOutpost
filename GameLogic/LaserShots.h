@@ -120,6 +120,12 @@ public:
   {
     return m_ended;
   }
+  /// The player who fired each shot of Ended(), index for index; NO_PLAYER for a shot nobody controls, a drone's. The story
+  /// credits a player with a drone their shot struck (ADR-035).
+  [[nodiscard]] const std::vector<PlayerId>& EndedShooters() const noexcept
+  {
+    return m_endedShooters;
+  }
 
 private:
   /// Moves _shot from where it is to _toWorld; false when it hit something, and is gone.
@@ -128,6 +134,7 @@ private:
   std::vector<ShotState> m_shots;
   std::vector<int> m_ticksLeft; // beside m_shots, index for index
   std::vector<ShotEnded> m_ended;
+  std::vector<PlayerId> m_endedShooters; // beside m_ended, index for index
   std::uint32_t m_nextId = 1;
   ShotBounds m_ownBounds; // for a scene that brings none: forgotten at each call
 };

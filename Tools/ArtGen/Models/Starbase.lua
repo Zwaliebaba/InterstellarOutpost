@@ -21,20 +21,26 @@ local function hangar(t, along, door)
   if along == "x" then
     t[#t + 1] = {"rbox", 78, 94, 39, 57, 3, 16, R, "station"}
     t[#t + 1] = {"box", 93.4, 94.4, 41.5, 54.5, 4.5, 13.5, "dark"}
-    t[#t + 1] = {"box", 93.8, 94.7, 42.5, 53.5, 5.5, 12.5, door}
-    for _, z in ipairs({7.5, 10}) do t[#t + 1] = {"box", 94.2, 94.9, 42.5, 53.5, z, z + 0.7, "hot"} end
+    t[#t + 1] = {"box", 93.8, 94.7, 42.5, 53.5, 5.5, 12.5, door, wake = 0.92}
+    for _, z in ipairs({7.5, 10}) do t[#t + 1] = {"box", 94.2, 94.9, 42.5, 53.5, z, z + 0.7, "hot", wake = 0.92} end
     t[#t + 1] = {"box", 80, 92, 56.6, 57.4, 10, 12, "amber"}
   else
     t[#t + 1] = {"rbox", 39, 57, 78, 94, 3, 16, R, "station"}
     t[#t + 1] = {"box", 41.5, 54.5, 93.4, 94.4, 4.5, 13.5, "dark"}
-    t[#t + 1] = {"box", 42.5, 53.5, 93.8, 94.7, 5.5, 12.5, door}
-    for _, z in ipairs({7.5, 10}) do t[#t + 1] = {"box", 42.5, 53.5, 94.2, 94.9, z, z + 0.7, "hot"} end
+    t[#t + 1] = {"box", 42.5, 53.5, 93.8, 94.7, 5.5, 12.5, door, wake = 0.92}
+    for _, z in ipairs({7.5, 10}) do t[#t + 1] = {"box", 42.5, 53.5, 94.2, 94.9, z, z + 0.7, "hot", wake = 0.92} end
     t[#t + 1] = {"box", 56.6, 57.4, 80, 92, 10, 12, "amber"}
   end
 end
 
 local model = {
   mode = "station", a = 6, b = 6, up = 58, frames = FRAMES, duration = 0.12, seams = true,
+  -- The states (Design/StationStates.md): where damage strikes, in order, on the front-right hangar, the ring's front,
+  -- the tower, the left hangar and the ring's back. Dark keeps the main mast's lamp blinking slowly: the Steward is
+  -- awake. PowerUp lights the lamps, then the windows from the bottom up, then the hangar doors, over about two seconds.
+  breaches = {{86, 48, 16}, {67.4, 67.4, 13}, {55, 45, 28}, {48, 86, 16}, {22.2, 38.6, 13}},
+  darkFrames = {1.0, 1.0},
+  powerUp = {frames = 12, duration = 0.16},
   parts = function(frame)
     frame = frame or 1
     local t = {}
@@ -123,7 +129,7 @@ local model = {
     end
     add({"cylz", C, C, 5, 33, 37, "station"})
     add({"rbox", C - 3, C + 3, C - 3, C + 3, 37, 40, 0.8, "station"})
-    add({"rod", C, C, 40, C, C, 56, 0.6, "dark"}); add({"sphere", C, C, 56.6, 1.2, lamp(1)})
+    add({"rod", C, C, 40, C, C, 56, 0.6, "dark"}); add({"sphere", C, C, 56.6, 1.2, lamp(1), darkBlink = true})
     add({"rod", C - 4, C + 3, 33, C - 4, C + 3, 47, 0.45, "dark"}); add({"sphere", C - 4, C + 3, 47.5, 1, lamp(3)})
     add({"rod", C + 3, C - 4, 33, C + 3, C - 4, 45, 0.45, "dark"}); add({"sphere", C + 3, C - 4, 45.5, 1, lamp(5)})
     return t

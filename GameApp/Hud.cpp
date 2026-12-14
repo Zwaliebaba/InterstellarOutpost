@@ -69,6 +69,23 @@ constexpr std::string_view MINER_PANEL_TITLE = "Miners";
 constexpr std::string_view MINER_HULL_LABEL = "HULL";
 constexpr std::string_view MINER_HOLD_LABEL = "HOLD";
 
+// The story's panels (Design/Story.md §2, ADR-036), one under the other below the top bar's left end, in art pixels from each
+// panel's top-left. Text wraps inside the padding; each Steward's line starts a little below the one before.
+constexpr int STORY_PANEL_WIDTH_ART = 180;
+constexpr int STORY_PADDING_ART = 6;
+constexpr int STORY_PANEL_GAP_ART = 4;
+constexpr int STORY_HEADING_BASELINE_ART = 11;
+constexpr int STORY_FIRST_BASELINE_ART = 22;
+constexpr int STORY_LINE_PITCH_ART = 8;
+constexpr int STORY_PARAGRAPH_GAP_ART = 2;
+constexpr int STORY_DESCENT_ART = 6; // from the last baseline to the panel's bottom edge
+constexpr int STORY_BUTTON_WIDTH_ART = 40;
+constexpr int STORY_BUTTON_HEIGHT_ART = 13;
+constexpr int STORY_BUTTON_GAP_ART = 4;
+constexpr int STORY_BUTTON_BASELINE_ART = 9;         // from the button's top
+constexpr std::uint32_t TEXT_MET_BGRA = 0xFF55FF55u; // #55ff55: a goal just met, in place of a tick the fonts lack
+constexpr std::array STORY_CHOICES{StoryChoice::Skip, StoryChoice::GoOn};
+
 constexpr wchar_t HUD_FONT_FAMILY[] = L"Segoe UI";
 constexpr int HEADING_WEIGHT = 700; // bold
 constexpr int BODY_WEIGHT = 600;    // semibold
@@ -104,6 +121,13 @@ std::uint32_t ActivityBgra(MinerActivity _activity) noexcept
     break;
   }
   return TEXT_BRIGHT_BGRA;
+}
+
+/// _colorBgra with its alpha scaled by _opacity: how a line fades.
+std::uint32_t Faded(std::uint32_t _colorBgra, float _opacity) noexcept
+{
+  const auto alpha = static_cast<std::uint32_t>(std::lround(std::clamp(_opacity, 0.0f, 1.0f) * static_cast<float>(_colorBgra >> 24)));
+  return (_colorBgra & 0x00FFFFFFu) | (alpha << 24);
 }
 
 /// _artPixels from _originPixels, at _scale.
@@ -354,6 +378,7 @@ void Hud::Build(const HudFrame& _frame, Neuron::PixelSize _windowPixels, Neuron:
   BuildMinimap(_frame, _windowPixels, _batch);
   BuildShipPanel(_frame, _windowPixels, _batch);
   BuildMinerPanel(_frame, _windowPixels, _batch);
+  BuildStoryPanels(_frame, _batch);
 
   // What a click lands on: the top bar and every panel.
   const int scale = _batch.Scale();
@@ -367,6 +392,7 @@ void Hud::Build(const HudFrame& _frame, Neuron::PixelSize _windowPixels, Neuron:
                      cornerPixels(HudAnchor::BottomLeft, MINIMAP_SIZE_ART),
                      cornerPixels(HudAnchor::BottomRight, SHIP_PANEL_SIZE_ART),
                      m_minerPanel.panelPixels};
+  m_coveredPixels.insert(m_coveredPixels.end(), m_storyPixels.begin(), m_storyPixels.end());
 }
 
 bool Hud::HitTest(Neuron::PixelPoint _windowPixels) const noexcept
@@ -383,6 +409,13 @@ std::optional<EntityId> Hud::MinerShipAt(Neuron::PixelPoint _windowPixels) const
     return std::nullopt;
   }
   return m_minerRowShips[*row];
+}
+
+std::optional<StoryChoice> Hud::StoryChoiceAt(Neuron::PixelPoint _windowPixels) const noexcept
+{
+  const auto button = std::ranges::find_if(m_storyButtons, [_windowPixels](const StoryButton& _button)
+                                           { return RectContains(_button.windowPixels, _windowPixels); });
+  return button != m_storyButtons.end() ? std::optional(button->choice) : std::nullopt;
 }
 
 int Hud::AddText(const HudFont& _font, std::string_view _text, Neuron::PixelPoint _baselinePixels, std::uint32_t _colorBgra,
@@ -627,6 +660,98 @@ void Hud::BuildMinerPanel(const HudFrame& _frame, Neuron::PixelSize _windowPixel
             ActivityBgra(row.activity), _batch);
     addBar(MINER_HULL_TRACK_LEFT_ART, trackTopArt, m_art.hullFill, BarFillArtPixels(row.hullPercent, MINER_TRACK_LENGTH_ART - 2));
     addBar(MINER_HOLD_TRACK_LEFT_ART, trackTopArt, m_art.holdFill, HoldFillArtPixels(row.cargoOre, MINER_TRACK_LENGTH_ART - 2));
+  }
+}
+
+void Hud::BuildStoryPanels(const HudFrame& _frame, Neuron::OverlayBatch& _batch)
+{
+  m_storyPixels.clear();
+  m_storyButtons.clear();
+  if (_frame.story == nullptr || !_frame.story->shown)
+  {
+    return;
+  }
+  const StoryPanels& story = *_frame.story;
+  const int scale = _batch.Scale();
+  const int textWidthPixels = (STORY_PANEL_WIDTH_ART - 2 * STORY_PADDING_ART) * scale;
+  const auto measure = [this](std::string_view _text) { return TextAdvancePixels(m_body, _text); };
+
+  // Each panel is laid out first, as the art-pixel baselines of its text, so its height is known before its backing is drawn.
+  struct PlacedText
+  {
+    std::string_view text;
+    int baselineArt = 0;
+    std::uint32_t colorBgra = TEXT_BRIGHT_BGRA;
+  };
+  const auto place = [&](std::string_view _text, int& _baselineArt, std::uint32_t _colorBgra, std::vector<PlacedText>& _outPlaced)
+  {
+    for (const std::string_view line : WrapWords(_text, textWidthPixels, measure))
+    {
+      _outPlaced.push_back({line, _baselineArt, _colorBgra});
+      _baselineArt += STORY_LINE_PITCH_ART;
+    }
+  };
+  const auto drawPanel = [&](Neuron::PixelPoint _topLeft, int _heightArt, std::string_view _heading, std::span<const PlacedText> _placed)
+  {
+    const Neuron::PixelRect rect = AtRect(_topLeft, {0, 0, STORY_PANEL_WIDTH_ART, _heightArt}, scale);
+    _batch.AddNineSlice(m_art.panel, rect);
+    m_storyPixels.push_back(rect);
+    AddText(m_heading, _heading, At(_topLeft, {STORY_PADDING_ART, STORY_HEADING_BASELINE_ART}, scale), TEXT_BRIGHT_BGRA, _batch);
+    for (const PlacedText& placed : _placed)
+    {
+      AddText(m_body, placed.text, At(_topLeft, {STORY_PADDING_ART, placed.baselineArt}, scale), placed.colorBgra, _batch);
+    }
+  };
+
+  // Objectives: the chapter, the goal, and its hint once it is due.
+  std::vector<PlacedText> objectives;
+  int baselineArt = STORY_FIRST_BASELINE_ART;
+  if (!story.goal.empty())
+  {
+    place(story.goal, baselineArt, Faded(story.goalMet ? TEXT_MET_BGRA : TEXT_BRIGHT_BGRA, story.goalOpacity), objectives);
+  }
+  if (!story.hint.empty())
+  {
+    place(story.hint, baselineArt, TEXT_MUTED_BGRA, objectives);
+  }
+  const int objectivesHeightArt =
+    objectives.empty() ? STORY_HEADING_BASELINE_ART + STORY_DESCENT_ART : baselineArt - STORY_LINE_PITCH_ART + STORY_DESCENT_ART;
+  const Neuron::PixelPoint objectivesTopLeft{HUD_MARGIN_ART_PIXELS * scale,
+                                             (m_art.topBar.texelRect.height + HUD_MARGIN_ART_PIXELS) * scale};
+  drawPanel(objectivesTopLeft, objectivesHeightArt, story.chapter, objectives);
+
+  // Comms: the Steward's lines, each fading on its own, and the skip offer's buttons under them.
+  if (story.lines.empty() && !story.offerShown)
+  {
+    return;
+  }
+  std::vector<PlacedText> comms;
+  baselineArt = STORY_FIRST_BASELINE_ART;
+  for (const CommsLine& line : story.lines)
+  {
+    place(line.text, baselineArt, Faded(TEXT_SOFT_BGRA, line.opacity), comms);
+    baselineArt += STORY_PARAGRAPH_GAP_ART;
+  }
+  const int textBottomArt = comms.empty() ? STORY_HEADING_BASELINE_ART : baselineArt - STORY_LINE_PITCH_ART - STORY_PARAGRAPH_GAP_ART;
+  const int buttonsTopArt = textBottomArt + STORY_DESCENT_ART;
+  const int commsHeightArt = story.offerShown ? buttonsTopArt + STORY_BUTTON_HEIGHT_ART + STORY_PADDING_ART : buttonsTopArt;
+  const Neuron::PixelPoint commsTopLeft{objectivesTopLeft.x, objectivesTopLeft.y + (objectivesHeightArt + STORY_PANEL_GAP_ART) * scale};
+  drawPanel(commsTopLeft, commsHeightArt, CommsTitle(), comms);
+  if (!story.offerShown)
+  {
+    return;
+  }
+  int buttonLeftArt = STORY_PADDING_ART;
+  for (const StoryChoice choice : STORY_CHOICES)
+  {
+    const Neuron::PixelRect rect =
+      AtRect(commsTopLeft, {buttonLeftArt, buttonsTopArt, STORY_BUTTON_WIDTH_ART, STORY_BUTTON_HEIGHT_ART}, scale);
+    _batch.AddNineSlice(m_art.well, rect);
+    m_storyButtons.push_back({rect, choice});
+    const std::string_view label = StoryChoiceLabel(choice);
+    AddText(m_body, label, {rect.x + (rect.width - TextAdvancePixels(m_body, label)) / 2, rect.y + STORY_BUTTON_BASELINE_ART * scale},
+            TEXT_BRIGHT_BGRA, _batch);
+    buttonLeftArt += STORY_BUTTON_WIDTH_ART + STORY_BUTTON_GAP_ART;
   }
 }
 

@@ -42,6 +42,16 @@ constexpr std::string_view DEBRIS_SPRITE = "Effects/Effect-Debris";
 constexpr std::string_view ARRIVAL_SPRITE = "Effects/Effect-FTL-";
 constexpr std::string_view JUMP_IN_TAG = "JumpIn";
 
+// The stations' states (Design/StationStates.md): the breaches' fire and smoke, anchored on their Breach slice, and the
+// explosions of a stage and of destruction.
+constexpr std::string_view STATION_DAMAGE_SPRITE = "Effects/Effect-StationDamage";
+constexpr std::string_view STATION_DAMAGE_SMALL_SPRITE = "Effects/Effect-StationDamage-Small";
+constexpr std::string_view STATION_DAMAGE_ANCHOR = "Breach";
+constexpr std::string_view STATION_BLAST_SPRITE = "Effects/Effect-Explosion-Small";
+constexpr std::string_view STATION_WRECK_BLAST_SPRITE = "Effects/Effect-Explosion-Large";
+// Breaches start their loops this far apart, so five fires on one station do not flicker in step.
+constexpr std::uint64_t BREACH_PHASE_MS = 230;
+
 // Draw ids stay the same from frame to frame, so equal keys never swap: the ship, then the stations in placement order,
 // then other ships by entity id, shots by the server's id or the command that fired them, and effects by the order they
 // started in.
@@ -91,8 +101,8 @@ Neuron::PixelPoint SlicePoint(const Neuron::SpriteSheet& _sheet, const std::stri
 /// its gun and, on a Miner cutting a rock, the sparks at its cutter head.
 struct Drawable
 {
-  std::optional<Neuron::SpriteInstance> sprite; // nothing for an empty frame
-  std::array<std::optional<Neuron::SpriteInstance>, 4> overlays;
+  std::optional<Neuron::SpriteInstance> sprite;                  // nothing for an empty frame
+  std::array<std::optional<Neuron::SpriteInstance>, 6> overlays; // a station's are its five breaches and an explosion
 };
 
 } // namespace
@@ -163,7 +173,11 @@ bool FlightScene::Load(Neuron::SpriteRenderer& _renderer, const std::filesystem:
 
   std::vector<std::tuple<Neuron::SpriteAsset*, std::string, std::vector<std::string_view>>> effects = {
     {&m_damageAsset, std::string(DAMAGE_SPRITE), {LIGHT_DAMAGE_TAG, HEAVY_DAMAGE_TAG}},
-    {&m_debrisAsset, std::string(DEBRIS_SPRITE), {DEBRIS_TAGS.begin(), DEBRIS_TAGS.end()}}};
+    {&m_debrisAsset, std::string(DEBRIS_SPRITE), {DEBRIS_TAGS.begin(), DEBRIS_TAGS.end()}},
+    {&m_stationDamageAsset, std::string(STATION_DAMAGE_SPRITE), {LIGHT_DAMAGE_TAG, HEAVY_DAMAGE_TAG}},
+    {&m_stationDamageSmallAsset, std::string(STATION_DAMAGE_SMALL_SPRITE), {LIGHT_DAMAGE_TAG, HEAVY_DAMAGE_TAG}},
+    {&m_stationBlastAsset, std::string(STATION_BLAST_SPRITE), {EXPLODE_TAG}},
+    {&m_stationWreckBlastAsset, std::string(STATION_WRECK_BLAST_SPRITE), {EXPLODE_TAG}}};
   for (const ShipClass shipClass : SHIP_CLASSES)
   {
     SizedEffects& sized = m_sizedEffects[static_cast<std::size_t>(shipClass)];
@@ -185,6 +199,16 @@ bool FlightScene::Load(Neuron::SpriteRenderer& _renderer, const std::filesystem:
         _outError = std::string(spritePath) + " has no tag " + std::string(tag);
         return false;
       }
+    }
+  }
+
+  for (const auto& [asset, spritePath] :
+       {std::pair{&m_stationDamageAsset, STATION_DAMAGE_SPRITE}, std::pair{&m_stationDamageSmallAsset, STATION_DAMAGE_SMALL_SPRITE}})
+  {
+    if (asset->Sheet().FindSlice(STATION_DAMAGE_ANCHOR) == nullptr)
+    {
+      _outError = std::string(spritePath) + " has no slice " + std::string(STATION_DAMAGE_ANCHOR);
+      return false;
     }
   }
 
@@ -298,6 +322,19 @@ void FlightScene::SetStockpileOre(std::optional<std::uint32_t> _ore) noexcept
   m_stockpileOre = _ore;
 }
 
+void FlightScene::SetStory(std::optional<StoryStep> _step)
+{
+  if (_step.has_value())
+  {
+    m_story.Hear(*_step, m_clientTick);
+  }
+}
+
+std::optional<StoryRequest> FlightScene::TakeStoryRequest() noexcept
+{
+  return std::exchange(m_storyRequest, std::nullopt);
+}
+
 void FlightScene::Tick(const ShipCommand& _command)
 {
   ++m_clientTick;
@@ -331,7 +368,20 @@ void FlightScene::ApplySnapshot(const SectorSnapshot& _snapshot, std::span<const
   {
     StartEffect(m_rockPuffAsset, ROCK_PUFF_TAG, puffWorld);
   }
-  m_minerRows = MinerRows(_snapshot.minerSlots, _snapshot.ships);
+  // The Steward speaks of a Miner lost, and of the first drone the sensors reach (Design/Story.md §4).
+  std::vector<MinerRow> minerRows = MinerRows(_snapshot.minerSlots, _snapshot.ships);
+  for (std::size_t index = 0; index < std::min(minerRows.size(), m_minerRows.size()); ++index)
+  {
+    if (minerRows[index].activity == MinerActivity::Destroyed && m_minerRows[index].activity != MinerActivity::Destroyed)
+    {
+      m_story.NoteMinerLost(m_clientTick);
+    }
+  }
+  m_minerRows = std::move(minerRows);
+  if (std::ranges::any_of(_snapshot.ships, [](const SensedShip& _sensed) { return _sensed.faction == ENEMY_FACTION; }))
+  {
+    m_story.NoteDroneSensed(m_clientTick);
+  }
 
   // The own ship's shots, which the client fired already: the server's is matched to the prediction by the command that
   // fired it. The ship may have been lost since, so the one it was counts too.
@@ -390,6 +440,10 @@ void FlightScene::ApplySnapshot(const SectorSnapshot& _snapshot, std::span<const
   const auto ownSensed = std::ranges::find(_snapshot.ships, _snapshot.ownShipId, &SensedShip::id);
   if (ownSensed != _snapshot.ships.end())
   {
+    if (ownSensed->id == m_ownShipId && m_ownShieldPercent > 0 && ownSensed->shieldPercent == 0)
+    {
+      m_story.NoteShieldsDown(m_clientTick);
+    }
     m_ownHullPercent = ownSensed->hullPercent;
     m_ownShieldPercent = ownSensed->shieldPercent;
     m_ownShipClass = ownSensed->shipClass;
@@ -411,7 +465,11 @@ void FlightScene::ApplySnapshot(const SectorSnapshot& _snapshot, std::span<const
   }
   else if (_snapshot.ownShipId != m_ownShipId)
   {
-    // A new ship starts where the server put it, with nothing to blend from.
+    // A new ship starts where the server put it, with nothing to blend from. One after another is the Frigate back from its loss.
+    if (m_ownShipId != 0 || !m_ownShipPresent)
+    {
+      m_story.NoteFrigateBack(m_clientTick);
+    }
     m_ownShipPresent = true;
     m_prediction = ShipPrediction(_snapshot.ownShip, _snapshot.ownLaserCooldownTicks, MvpSafeZones());
     for (const ShipCommand& command : _unapplied)
@@ -586,15 +644,69 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
   }
 
   std::uint32_t drawId = SHIP_DRAW_ID + 1;
-  for (const Station& station : m_stations)
+  // Each station in its state (StationStates.md §3): the state's tag, or a building without states its one animation; the
+  // fire and smoke at its breaches; and the explosion of its latest damage while it plays.
+  for (Station& station : m_stations)
   {
     const Neuron::SpriteSheet& sheet = station.asset.Sheet();
     const Neuron::PixelPoint anchorPixels = Neuron::ProjectTile(station.placement.columnTiles, station.placement.rowTiles);
     const Neuron::PixelPoint originPixels = anchorPixels - cameraPixels - station.topCornerPixels;
-    const Neuron::AnimationPosition position = Neuron::FrameAt(sheet, sheet.WholeSheet(), m_renderClockMs, Neuron::PlayMode::Loop);
+    std::optional<Neuron::AnimationPosition> position;
+    if (station.powerUpStartMs.has_value())
+    {
+      const Neuron::AnimationPosition up =
+        Neuron::FrameAt(sheet, *sheet.FindTag(POWER_UP_TAG), m_renderClockMs - *station.powerUpStartMs, Neuron::PlayMode::Hold);
+      if (up.finished)
+      {
+        station.powerUpStartMs.reset();
+      }
+      else
+      {
+        position = up;
+      }
+    }
+    if (!position.has_value())
+    {
+      const Neuron::SpriteTag* tag = sheet.FindTag(StationStateTag(station.state));
+      position = Neuron::FrameAt(sheet, tag != nullptr ? *tag : sheet.WholeSheet(), m_renderClockMs, Neuron::PlayMode::Loop);
+    }
     const bool starbase = station.placement.spritePath == STARBASE_SPRITE_PATH;
-    add(station.asset, position.frameIndex, originPixels, FootprintWorld(station.placement), drawId++,
-        starbase ? PickTarget{PickKind::Starbase, 0} : PickTarget{}, starbase ? &m_starbasePickMask : nullptr);
+    Drawable& drawn = add(station.asset, position->frameIndex, originPixels, FootprintWorld(station.placement), drawId++,
+                          starbase ? PickTarget{PickKind::Starbase, 0} : PickTarget{}, starbase ? &m_starbasePickMask : nullptr);
+
+    const bool smouldering = m_renderClockMs - station.changedMs < WRECK_SMOULDER_MS;
+    const std::array<BreachOverlay, STATION_BREACH_COUNT> overlays = BreachOverlays(station.state.stage, smouldering);
+    const Neuron::SpriteAsset& damage = station.placement.sizeXTiles == 1 ? m_stationDamageSmallAsset : m_stationDamageAsset;
+    const Neuron::SpriteSheet& damageSheet = damage.Sheet();
+    const Neuron::PixelPoint damageAnchorPixels = SlicePoint(damageSheet, std::string(STATION_DAMAGE_ANCHOR));
+    for (std::size_t breach = 0; breach < STATION_BREACH_COUNT; ++breach)
+    {
+      const Neuron::SpriteSlice* point = sheet.FindSlice("Breach_" + std::to_string(breach + 1));
+      if (overlays[breach] == BreachOverlay::None || point == nullptr)
+      {
+        continue;
+      }
+      const Neuron::SpriteTag& tag = *damageSheet.FindTag(overlays[breach] == BreachOverlay::Heavy ? HEAVY_DAMAGE_TAG : LIGHT_DAMAGE_TAG);
+      const Neuron::AnimationPosition burn =
+        Neuron::FrameAt(damageSheet, tag, m_renderClockMs + breach * BREACH_PHASE_MS, Neuron::PlayMode::Loop);
+      const Neuron::PixelPoint atPixels = originPixels + Neuron::PixelPoint{point->boundsPixels.x, point->boundsPixels.y};
+      Neuron::SpriteInstance instance;
+      if (damage.FrameInstance(burn.frameIndex, atPixels - damageAnchorPixels, instance))
+      {
+        drawn.overlays[breach] = instance;
+      }
+    }
+
+    // A stage's explosion at its newest breach, or the destruction's over the footprint's middle.
+    const Neuron::SpriteSlice* blastPoint =
+      station.blastLarge ? nullptr : sheet.FindSlice("Breach_" + std::to_string(station.blastBreach + 1));
+    const Neuron::PixelPoint middlePixels =
+      station.topCornerPixels + Neuron::PixelPoint{8 * (station.placement.sizeXTiles - station.placement.sizeYTiles),
+                                                   4 * (station.placement.sizeXTiles + station.placement.sizeYTiles)};
+    const Neuron::PixelPoint blastPixels =
+      originPixels + (blastPoint != nullptr ? Neuron::PixelPoint{blastPoint->boundsPixels.x, blastPoint->boundsPixels.y} : middlePixels);
+    overlayOnce(station.blastLarge ? m_stationWreckBlastAsset : m_stationBlastAsset, EXPLODE_TAG, blastPixels, station.blastStartMs,
+                drawn.overlays[STATION_BREACH_COUNT]);
   }
 
   // The rocks, on the own ship's tick, as it is drawn between its last two: a ship resting against one stays against it on
@@ -807,6 +919,9 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
   hud.selectedShipIds = m_selection.Selected();
   const std::vector<DrawnRock> hudRocks = m_rocks.RocksAt(rockTick);
   hud.rocks = hudRocks;
+  m_story.NoteMinerSelection(!m_selection.Selected().empty(), m_clientTick);
+  const StoryPanels story = m_story.Panels(m_clientTick);
+  hud.story = &story;
   Neuron::OverlayBatch overlay(_renderer.Layout().standardScale);
   m_hud.Build(hud, _renderer.Layout().windowPixels, overlay);
   _renderer.DrawOverlays(overlay.Instances());
@@ -829,19 +944,26 @@ std::vector<OrderRequest> FlightScene::Click(Neuron::MouseButton _button, Neuron
   return std::move(outcome.orders);
 }
 
-// Until the Miners panel lands (MVP-Mining.md §9, step 5), nothing of the HUD takes a click: every click reaches the world.
 bool FlightScene::HudClaimsClick(Neuron::PixelPoint _cursorWindowPixels, Neuron::MouseButton _button, bool _shift)
 {
   if (!m_hud.HitTest(_cursorWindowPixels))
   {
     return false;
   }
-  // A left-click on a Miner's row selects it as a click on its sprite would; anything else on a panel is swallowed.
+  // A left-click on a Miner's row selects it as a click on its sprite would, and one on the skip offer's buttons answers it;
+  // anything else on a panel is swallowed.
   if (_button == Neuron::MouseButton::Left)
   {
     if (const std::optional<EntityId> shipId = m_hud.MinerShipAt(_cursorWindowPixels))
     {
       m_selection.Click(*shipId, _shift);
+    }
+    else if (const std::optional<StoryChoice> choice = m_hud.StoryChoiceAt(_cursorWindowPixels))
+    {
+      if (const std::optional<StoryChoice> chosen = m_story.Choose(*choice, m_clientTick))
+      {
+        m_storyRequest = StoryRequest{*chosen};
+      }
     }
   }
   return true;
@@ -991,6 +1113,56 @@ bool FlightScene::WasOwnShip(EntityId _shipId) const noexcept
 {
   return std::ranges::find(m_ownShipIds, _shipId) != m_ownShipIds.end();
 }
+
+void FlightScene::SetStationState(std::size_t _index, StationState _state)
+{
+  if (_index >= m_stations.size() || m_stations[_index].state == _state)
+  {
+    return;
+  }
+  Station& station = m_stations[_index];
+  const StationState was = station.state;
+  station.state = _state;
+  station.changedMs = m_renderClockMs;
+  station.powerUpStartMs.reset();
+  if (_state.stage == StationStage::Destroyed && was.stage != StationStage::Destroyed)
+  {
+    station.blastStartMs = m_renderClockMs;
+    station.blastLarge = true;
+  }
+  else if (_state.stage > was.stage && _state.stage != StationStage::Destroyed)
+  {
+    station.blastStartMs = m_renderClockMs;
+    station.blastLarge = false;
+    station.blastBreach = NewestBreach(_state.stage);
+  }
+  else if (_state.stage == StationStage::Intact && was.stage == StationStage::Intact && _state.powered && !was.powered &&
+           station.asset.Sheet().FindTag(POWER_UP_TAG) != nullptr)
+  {
+    station.powerUpStartMs = m_renderClockMs;
+  }
+}
+
+#if defined(_DEBUG)
+void FlightScene::StepStationStatesForReview()
+{
+  using enum StationStage;
+  constexpr std::array<StationState, 9> STEPS = {{{Intact, true},
+                                                  {Intact, false},
+                                                  {Intact, true},
+                                                  {Damaged1, true},
+                                                  {Damaged2, true},
+                                                  {Damaged3, true},
+                                                  {Damaged4, true},
+                                                  {Damaged5, true},
+                                                  {Destroyed, true}}};
+  m_reviewStep = (m_reviewStep + 1) % STEPS.size();
+  for (std::size_t index = 0; index < m_stations.size(); ++index)
+  {
+    SetStationState(index, STEPS[m_reviewStep]);
+  }
+}
+#endif
 
 void FlightScene::StartEffect(const Neuron::SpriteAsset& _asset, std::string_view _tag, Neuron::WorldVector _positionWorld,
                               Neuron::WorldVector _velocityTilesPerSecond, const Neuron::SpriteTag* _followTag,

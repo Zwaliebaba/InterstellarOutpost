@@ -90,6 +90,8 @@
     <ClInclude Include="SegmentSweep.h" />
     <ClInclude Include="ShipFlight.h" />
     <ClInclude Include="StationField.h" />
+    <ClInclude Include="StationState.h" />
+    <ClInclude Include="StoryStep.h" />
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
@@ -102,6 +104,7 @@
     <ClCompile Include="SegmentSweep.cpp" />
     <ClCompile Include="ShipFlight.cpp" />
     <ClCompile Include="StationField.cpp" />
+    <ClCompile Include="StationState.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>

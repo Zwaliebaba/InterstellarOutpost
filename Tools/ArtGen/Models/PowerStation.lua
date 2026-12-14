@@ -55,6 +55,8 @@ end
 
 local model = {
   mode = "station", a = 5, b = 5, up = 40, frames = FRAMES, duration = 0.12, seams = true,
+  -- Where damage strikes, in order (Design/StationStates.md): the battery block, the front row, the dome, the left module and the tall module at the back.
+  breaches = {{68, 27, 12}, {37, 69, 8}, {46.7, 46.7, 17.2}, {13, 50, 12}, {19, 15, 22}},
   parts = function(frame)
     frame = frame or 1
     local pulse = PULSE[frame]

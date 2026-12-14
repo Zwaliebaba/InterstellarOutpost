@@ -214,6 +214,35 @@ public:
     Assert::AreEqual(0, static_cast<int>(client.MinerSlots()[0].respawnTicks));
   }
 
+  TEST_METHOD(TheClientKeepsTheStoryAndAnswersTheOfferToSkip)
+  {
+    Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();
+    Game::FlightClient client(std::move(pair.client));
+    Assert::IsFalse(client.Story().has_value());
+
+    // The story's step comes on its own, as the stockpile does, and is kept whatever follows it.
+    Assert::IsTrue(pair.server->Send(Game::Encode(Game::StoryStatus{Game::StoryStep::Contact})));
+    Assert::IsTrue(pair.server->Send(Game::Encode(Game::SectorSnapshot{})));
+    Game::SectorSnapshot arrived;
+    Assert::IsTrue(client.Receive(arrived));
+    Assert::IsTrue(client.Story() == Game::StoryStep::Contact);
+    Assert::IsTrue(pair.server->Send(Game::Encode(Game::StoryStatus{Game::StoryStep::Done})));
+    Assert::IsFalse(client.Receive(arrived)); // no snapshot, and the connection is still open
+    Assert::IsTrue(client.IsConnected());
+    Assert::IsTrue(client.Story() == Game::StoryStep::Done);
+
+    Assert::IsTrue(client.SendStoryRequest({Game::StoryChoice::Skip}));
+    std::vector<std::byte> message;
+    Assert::IsTrue(pair.server->Receive(message));
+    Game::StoryRequest received;
+    Assert::IsTrue(Game::Decode(message, received));
+    Assert::IsTrue(received.choice == Game::StoryChoice::Skip);
+    Assert::AreEqual(0u, client.LastSequence()); // not a command
+
+    pair.server->Close();
+    Assert::IsFalse(client.SendStoryRequest({Game::StoryChoice::GoOn}));
+  }
+
   TEST_METHOD(AMalformedSnapshotClosesTheConnection)
   {
     Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();

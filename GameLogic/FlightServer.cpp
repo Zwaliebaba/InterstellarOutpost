@@ -10,6 +10,7 @@
 #include "StationField.h"
 
 #include <algorithm>
+#include <cmath>
 #include <iterator>
 #include <limits>
 #include <utility>
@@ -107,6 +108,14 @@ constexpr float SEPARATION_MARGIN_TILES = 1.0e-3f;
   return {_flight.PositionWorld(), _flight.Facing()};
 }
 
+/// How far _pointWorld is from _rectWorld: 0 inside it or on its edge.
+[[nodiscard]] float DistanceToRectTiles(const Neuron::WorldRect& _rectWorld, Neuron::WorldVector _pointWorld) noexcept
+{
+  const float offsetX = std::max({_rectWorld.minX - _pointWorld.x, 0.0f, _pointWorld.x - _rectWorld.maxX});
+  const float offsetY = std::max({_rectWorld.minY - _pointWorld.y, 0.0f, _pointWorld.y - _rectWorld.maxY});
+  return std::sqrt(offsetX * offsetX + offsetY * offsetY);
+}
+
 template <typename T> void Append(std::vector<T>& _to, const std::vector<T>& _from)
 {
   _to.insert(_to.end(), _from.begin(), _from.end());
@@ -123,14 +132,18 @@ FlightServer::FlightServer(int _snapshotIntervalTicks, ZoneKind _zone, SafeZones
   for (const StationPlacement& placement : STATION_PLACEMENTS)
   {
     m_obstaclesWorld.push_back(FootprintWorld(placement));
+    if (placement.spritePath == STARBASE_SPRITE_PATH)
+    {
+      m_starbaseWorld = FootprintWorld(placement);
+    }
   }
 }
 
 Neuron::ConnectionId FlightServer::Connect(std::unique_ptr<Neuron::Transport> _transport, Neuron::WorldVector _arrivalWorld,
-                                           Faction _faction)
+                                           Faction _faction, bool _tutorial)
 {
   const Neuron::ConnectionId connection = m_connections.Add(std::move(_transport));
-  m_pending.push_back({connection, _arrivalWorld, _faction});
+  m_pending.push_back({connection, _arrivalWorld, _faction, _tutorial});
   return connection;
 }
 
@@ -149,6 +162,7 @@ bool FlightServer::Admit(const PendingConnection& _waiting, const Hello& _hello)
     const PlayerRecord& kept = absent->second;
     pilot.faction = kept.faction;
     pilot.arrivalWorld = kept.arrivalWorld;
+    pilot.story = StoryProgress(kept.story); // before the ships, which stand as newcomers by it
     if (kept.frigate.destroyed)
     {
       pilot.lostWorld = kept.frigate.flight.positionWorld;
@@ -169,6 +183,7 @@ bool FlightServer::Admit(const PendingConnection& _waiting, const Hello& _hello)
   {
     pilot.faction = _waiting.faction;
     pilot.arrivalWorld = _waiting.arrivalWorld;
+    pilot.story = _waiting.tutorial ? StoryProgress::Tutorial() : StoryProgress();
     ArriveFrigate(pilot);
     for (std::size_t index = 0; index < pilot.miners.size(); ++index)
     {
@@ -184,12 +199,13 @@ void FlightServer::ArriveMiner(Pilot& _pilot, std::size_t _minerIndex)
   const EntityId shipId = m_nextEntityId++;
   const Neuron::WorldVector dockWorld = MinerDockWorld(_minerIndex);
   PlaceShip({shipId,
-             {_pilot.faction, _pilot.playerId},
+             CombatantOf(_pilot),
              ShipClass::Miner,
              ShipFlight(dockWorld, SHIP_START_FACING, ShipHalfExtentTiles(ShipClass::Miner)),
              FullDurability(ShipClass::Miner),
              0,
-             LASER_COOLDOWN_TICKS});
+             LASER_COOLDOWN_TICKS,
+             {}});
   _pilot.miners[_minerIndex].shipId = shipId;
   m_events.arrived.push_back({0, shipId, dockWorld});
 }
@@ -207,12 +223,13 @@ void FlightServer::ReturnMiner(Pilot& _pilot, std::size_t _minerIndex, const Min
   }
   const EntityId shipId = m_nextEntityId++;
   Ship ship{shipId,
-            {_pilot.faction, _pilot.playerId},
+            CombatantOf(_pilot),
             ShipClass::Miner,
             ShipFlight(_kept.ship.flight, ShipHalfExtentTiles(ShipClass::Miner)),
             FullDurability(ShipClass::Miner),
             0,
-            LASER_COOLDOWN_TICKS};
+            LASER_COOLDOWN_TICKS,
+            {}};
   ship.durability.Restore(_kept.ship.hull, _kept.ship.shield);
   PlaceShip(ship);
   miner.shipId = shipId;
@@ -234,12 +251,13 @@ EntityId FlightServer::ArriveFrigate(Pilot& _pilot)
 {
   const EntityId shipId = m_nextEntityId++;
   PlaceShip({shipId,
-             {_pilot.faction, _pilot.playerId},
+             CombatantOf(_pilot),
              ShipClass::Frigate,
              ShipFlight(_pilot.arrivalWorld, SHIP_START_FACING, ShipHalfExtentTiles(ShipClass::Frigate)),
              FullDurability(ShipClass::Frigate),
              0,
-             LASER_COOLDOWN_TICKS});
+             LASER_COOLDOWN_TICKS,
+             {}});
   _pilot.shipId = shipId;
   m_events.arrived.push_back({0, shipId, _pilot.arrivalWorld});
   return shipId;
@@ -249,12 +267,13 @@ EntityId FlightServer::ReturnFrigate(Pilot& _pilot, const ShipRecord& _kept)
 {
   const EntityId shipId = m_nextEntityId++;
   Ship ship{shipId,
-            {_pilot.faction, _pilot.playerId},
+            CombatantOf(_pilot),
             ShipClass::Frigate,
             ShipFlight(_kept.flight, ShipHalfExtentTiles(ShipClass::Frigate)),
             FullDurability(ShipClass::Frigate),
             0,
-            LASER_COOLDOWN_TICKS};
+            LASER_COOLDOWN_TICKS,
+            {}};
   ship.durability.Restore(_kept.hull, _kept.shield);
   PlaceShip(ship);
   _pilot.shipId = shipId;
@@ -274,7 +293,8 @@ EntityId FlightServer::ArriveDrone(Drone& _drone)
              ShipFlight(startWorld, RouteFacing(_drone.patrolWorld), ShipHalfExtentTiles(ShipClass::Destroyer)),
              FullDurability(ShipClass::Destroyer),
              0,
-             DRONE_LASER_COOLDOWN_TICKS});
+             DRONE_LASER_COOLDOWN_TICKS,
+             {}});
   _drone.shipId = shipId;
   _drone.pilot.SetOrder(PatrolOrder{_drone.patrolWorld, 1});
   m_events.arrived.push_back({0, shipId, startWorld});
@@ -296,7 +316,7 @@ void FlightServer::Tick()
   std::vector<ShotTarget> targets = ShotTargets();
   m_shots.Step({m_obstaclesWorld, targets, m_zone, Rocks(), &m_poses, m_tick});
   std::vector<ShotEnded> ended = m_shots.Ended();
-  StrikeShips(ended);
+  StrikeShips(ended, m_shots.EndedShooters());
   Append(m_events.ended, ended);
   RemoveDestroyed();
 
@@ -354,6 +374,7 @@ void FlightServer::Tick()
     ship.durability.Tick(SHIELD_RECHARGE_PER_SECOND);
   }
   RemoveDestroyed();
+  UpdateStory();
 
   // From here to the end of the tick no ship moves, so what the sides reach is worked out once, if it is asked at all. Where
   // they stand is what this tick's snapshot carries, and what a shot rewound to this tick meets.
@@ -386,6 +407,7 @@ std::vector<std::pair<EntityId, ShipCommand>> FlightServer::WorkMiners()
       {
         pilot.stockpileOre = AddOre(pilot.stockpileOre, step.deliveredOre);
         pilot.stockpileSent = false;
+        pilot.story.NoteDelivery();
       }
       commands.emplace_back(miner.shipId, step.command);
     }
@@ -415,6 +437,51 @@ void FlightServer::ReturnShips()
     {
       ArriveDrone(drone);
     }
+  }
+}
+
+Combatant FlightServer::CombatantOf(const Pilot& _pilot) noexcept
+{
+  return {_pilot.faction, _pilot.playerId, false, _pilot.story.IsNewcomer()};
+}
+
+void FlightServer::MarkNewcomer(const Pilot& _pilot) noexcept
+{
+  const bool newcomer = _pilot.story.IsNewcomer();
+  if (_pilot.shipId != 0)
+  {
+    ShipWithId(_pilot.shipId).combatant.newcomer = newcomer;
+  }
+  for (const Miner& miner : _pilot.miners)
+  {
+    if (miner.shipId != 0)
+    {
+      ShipWithId(miner.shipId).combatant.newcomer = newcomer;
+    }
+  }
+}
+
+void FlightServer::UpdateStory()
+{
+  for (Pilot& pilot : m_pilots)
+  {
+    StoryView view;
+    if (pilot.shipId != 0)
+    {
+      const ShipFlight& frigate = ShipWithId(pilot.shipId).flight;
+      const Neuron::WorldVector frigateWorld = frigate.PositionWorld();
+      if (!m_safeZones.InSafeZone(frigateWorld))
+      {
+        pilot.story.NoteOutsideSafeZone();
+      }
+      view = {true, DistanceToRectTiles(m_starbaseWorld, frigateWorld), frigate.SpeedTilesPerSecond()};
+    }
+    if (pilot.story.Advance(view))
+    {
+      pilot.storySent = false;
+    }
+    // A delivery this tick, or the last goal met, ends the protection on every ship the player has.
+    MarkNewcomer(pilot);
   }
 }
 
@@ -465,14 +532,30 @@ std::vector<ShotHull> FlightServer::DebugShotHulls(std::uint32_t _frameTick) con
   return hulls;
 }
 
-void FlightServer::StrikeShips(std::span<ShotEnded> _ended)
+void FlightServer::StrikeShips(std::span<ShotEnded> _ended, std::span<const PlayerId> _shooters)
 {
-  for (ShotEnded& shot : _ended)
+  for (std::size_t index = 0; index < _ended.size(); ++index)
   {
+    ShotEnded& shot = _ended[index];
     Ship* target = shot.targetId != 0 ? FindShip(shot.targetId) : nullptr;
-    if (target != nullptr)
+    if (target == nullptr)
     {
-      shot.reason = target->durability.TakeDamage(LASER_DAMAGE) == HitKind::Shield ? ShotEndReason::Shield : ShotEndReason::Hull;
+      continue;
+    }
+    shot.reason = target->durability.TakeDamage(LASER_DAMAGE) == HitKind::Shield ? ShotEndReason::Shield : ShotEndReason::Hull;
+    // A player's strike on a drone is kept, for the credit when it is destroyed. Only lasers count: a ram is no way to take one.
+    const PlayerId shooter = index < _shooters.size() ? _shooters[index] : NO_PLAYER;
+    if (target->combatant.playerId == NO_PLAYER && shooter != NO_PLAYER)
+    {
+      const auto strike = std::ranges::find(target->strikes, shooter, &Strike::playerId);
+      if (strike != target->strikes.end())
+      {
+        strike->tick = m_tick;
+      }
+      else
+      {
+        target->strikes.push_back({shooter, m_tick});
+      }
     }
   }
 }
@@ -482,7 +565,7 @@ void FlightServer::Fly(Ship& _ship, const ShipCommand& _command, std::span<const
   _ship.flight.Step(_command.throttle, _command.turn, m_obstaclesWorld, Rocks());
 
   _ship.laserCooldownTicks = std::max(0, _ship.laserCooldownTicks - 1);
-  // A ship in a safe zone holds fire (ADR-034): its cooldown has counted down, and it fires the first tick it is out, if ready.
+  // A ship in a safe zone holds fire (ADR-037): its cooldown has counted down, and it fires the first tick it is out, if ready.
   if (!_command.fire || _ship.laserCooldownTicks > 0 || m_safeZones.InSafeZone(_ship.flight.PositionWorld()))
   {
     return;
@@ -499,7 +582,7 @@ void FlightServer::Fly(Ship& _ship, const ShipCommand& _command, std::span<const
     {0, shotId, _ship.id, _command.sequence, shipWorld + Neuron::DirectionVector(heading) * LASER_MUZZLE_TILES, heading});
   // A station or a ship inside the muzzle ends the shot in the tick it was fired.
   std::vector<ShotEnded> ended(m_shots.Ended().begin() + static_cast<std::ptrdiff_t>(endedBefore), m_shots.Ended().end());
-  StrikeShips(ended);
+  StrikeShips(ended, std::span(m_shots.EndedShooters()).subspan(endedBefore));
   Append(m_events.ended, ended);
   _ship.laserCooldownTicks = _ship.laserIntervalTicks;
 }
@@ -727,6 +810,15 @@ void FlightServer::RemoveDestroyed()
     {
       drone->shipId = 0;
       drone->returnTick = m_tick + DRONE_RESPAWN_TICKS;
+      // Every player who struck it lately destroyed it, for their story, whoever struck last.
+      for (const Strike& strike : ship.strikes)
+      {
+        const auto striker = std::ranges::find(m_pilots, strike.playerId, &Pilot::playerId);
+        if (striker != m_pilots.end() && m_tick - strike.tick <= STORY_KILL_CREDIT_TICKS)
+        {
+          striker->story.NoteSentryDestroyed();
+        }
+      }
     }
   }
   std::erase_if(m_ships, [](const Ship& _ship) { return _ship.durability.IsDestroyed(); });
@@ -833,7 +925,15 @@ bool FlightServer::OrderMiner(const PlayerId& _playerId, EntityId _shipId, const
   {
     return false;
   }
-  return miner->work.SetOrder(_order);
+  if (!miner->work.SetOrder(_order))
+  {
+    return false;
+  }
+  if (mine != nullptr)
+  {
+    pilot->story.NoteMinerSent(static_cast<std::size_t>(miner - pilot->miners.begin()));
+  }
+  return true;
 }
 
 std::uint32_t FlightServer::StockpileOre(const PlayerId& _playerId) const
@@ -844,6 +944,16 @@ std::uint32_t FlightServer::StockpileOre(const PlayerId& _playerId) const
   }
   const auto absent = m_absent.find(_playerId);
   return absent != m_absent.end() ? absent->second.stockpileOre : 0;
+}
+
+StoryStep FlightServer::StoryStepOf(const PlayerId& _playerId) const
+{
+  if (const Pilot* pilot = FindPilot(_playerId); pilot != nullptr)
+  {
+    return pilot->story.Step();
+  }
+  const auto absent = m_absent.find(_playerId);
+  return absent != m_absent.end() ? absent->second.story.step : StoryStep::Done;
 }
 
 void FlightServer::RefreshCoverage()
@@ -1150,6 +1260,12 @@ void FlightServer::SendSnapshots()
       static_cast<void>(m_connections.Send(pilot.connection, Encode(Stockpile{pilot.stockpileOre})));
       pilot.stockpileSent = true;
     }
+    // So does the story's step, after the player's Hello and on the tick it changed.
+    if (!pilot.storySent)
+    {
+      static_cast<void>(m_connections.Send(pilot.connection, Encode(StoryStatus{pilot.story.Step()})));
+      pilot.storySent = true;
+    }
   }
 }
 
@@ -1194,6 +1310,22 @@ void FlightServer::ReadCommands()
       else if (!OrderMiner(pilot->playerId, request.shipId, OrderOf(request.order)))
       {
         ++m_droppedOrders;
+      }
+      continue;
+    }
+    // The answer to the offer to skip: taken on Contact, and ignored on any other step, where the offer is no longer made.
+    if (KindOf(message.bytes) == MessageKind::StoryRequest)
+    {
+      StoryRequest request;
+      if (!Decode(message.bytes, request))
+      {
+        m_connections.Close(message.connection);
+        rejected.push_back(message.connection);
+      }
+      else if (pilot->story.Choose(request.choice))
+      {
+        pilot->storySent = false;
+        MarkNewcomer(*pilot);
       }
       continue;
     }
@@ -1244,7 +1376,7 @@ ShipRecord FlightServer::RecordOf(const Ship& _ship) noexcept
 
 PlayerRecord FlightServer::RecordOf(const Pilot& _pilot) const
 {
-  PlayerRecord record{_pilot.playerId, _pilot.faction, _pilot.arrivalWorld, {}, _pilot.stockpileOre, {}};
+  PlayerRecord record{_pilot.playerId, _pilot.faction, _pilot.arrivalWorld, {}, _pilot.stockpileOre, {}, _pilot.story.Record()};
   if (_pilot.shipId != 0)
   {
     // Ships are added with ever larger ids and never reordered, so they are sorted by id.
@@ -1368,7 +1500,8 @@ void FlightServer::RestoreDrone(Drone& _drone, const ShipRecord& _kept)
             ShipFlight(_kept.flight, ShipHalfExtentTiles(ShipClass::Destroyer)),
             FullDurability(ShipClass::Destroyer),
             0,
-            DRONE_LASER_COOLDOWN_TICKS};
+            DRONE_LASER_COOLDOWN_TICKS,
+            {}};
   ship.durability.Restore(_kept.hull, _kept.shield);
   PlaceShip(ship);
   _drone.shipId = shipId;

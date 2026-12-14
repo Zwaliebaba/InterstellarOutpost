@@ -28,7 +28,7 @@ class ShipPrediction
 {
 public:
   /// A ship with no history: _state, its gun _laserCooldownTicks from ready, and nothing to blend. Its gun holds fire inside
-  /// _safeZones, the sector's, which the server holds it by too (ADR-034); the default has none.
+  /// _safeZones, the sector's, which the server holds it by too (ADR-037); the default has none.
   ShipPrediction(const ShipFlightState& _state, int _laserCooldownTicks, SafeZones _safeZones = {}) noexcept;
 
   /// One tick of _command, as the server's Fly runs it: fly among _rocks where they are on the server tick that will apply

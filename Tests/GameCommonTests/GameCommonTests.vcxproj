@@ -111,6 +111,7 @@
     <ClCompile Include="SafeZonesTests.cpp" />
     <ClCompile Include="SegmentSweepTests.cpp" />
     <ClCompile Include="StationFieldTests.cpp" />
+    <ClCompile Include="StationStateTests.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>

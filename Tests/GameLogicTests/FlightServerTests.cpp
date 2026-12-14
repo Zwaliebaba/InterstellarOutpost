@@ -70,11 +70,11 @@ struct TestPilot
   }
 
   TestPilot(Game::FlightServer& _server, Game::PlayerId _playerId, Neuron::WorldVector _arrivalWorld = Game::SHIP_START_WORLD,
-            Game::Faction _faction = Game::PLAYER_FACTION)
+            Game::Faction _faction = Game::PLAYER_FACTION, bool _tutorial = false)
     : playerId(_playerId)
   {
     Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();
-    _server.Connect(std::move(pair.server), _arrivalWorld, _faction);
+    _server.Connect(std::move(pair.server), _arrivalWorld, _faction, _tutorial);
     transport = std::move(pair.client);
     Assert::IsTrue(transport->Send(Game::Encode(Game::Hello{Game::FLIGHT_PROTOCOL_VERSION, playerId})));
   }
@@ -86,7 +86,7 @@ struct TestPilot
     Assert::IsTrue(transport->Send(Game::Encode(_command)));
   }
 
-  /// Every snapshot that has arrived, oldest first, passing over the stockpile. Fails the test on anything else, or if nothing
+  /// Every snapshot that has arrived, oldest first, passing over the stockpile and the story. Fails the test on anything else, or if nothing
   /// has arrived.
   [[nodiscard]] std::vector<Game::SectorSnapshot> Drain() const
   {
@@ -94,6 +94,12 @@ struct TestPilot
     std::vector<std::byte> message;
     while (transport->Receive(message))
     {
+      if (Game::KindOf(message) == Game::MessageKind::StoryStatus)
+      {
+        Game::StoryStatus story;
+        Assert::IsTrue(Game::Decode(message, story));
+        continue;
+      }
       if (Game::KindOf(message) == Game::MessageKind::Stockpile)
       {
         Game::Stockpile stockpile;
@@ -361,6 +367,40 @@ void AssertSameButIds(const Game::SectorSnapshot& _expected, const Game::SectorS
   const auto player = std::ranges::find(_universe.players, _id, &Game::PlayerRecord::id);
   Assert::IsTrue(player != _universe.players.end());
   return *player;
+}
+
+/// Every StoryStatus that has arrived for _pilot, oldest first, passing over everything else, which must be well formed too.
+[[nodiscard]] std::vector<Game::StoryStep> DrainStories(const TestPilot& _pilot)
+{
+  std::vector<Game::StoryStep> steps;
+  std::vector<std::byte> message;
+  while (_pilot.transport->Receive(message))
+  {
+    if (Game::KindOf(message) == Game::MessageKind::StoryStatus)
+    {
+      Game::StoryStatus story;
+      Assert::IsTrue(Game::Decode(message, story));
+      steps.push_back(story.step);
+    }
+    else
+    {
+      Assert::IsTrue(Game::KindOf(message).has_value());
+    }
+  }
+  return steps;
+}
+
+/// A TickUntil condition: ship _droneId was destroyed.
+[[nodiscard]] auto DroneDestroyed(Game::EntityId _droneId)
+{
+  return [_droneId](const Game::SectorSnapshot& _snapshot)
+  { return std::ranges::find(_snapshot.destroyed, _droneId, &Game::ShipDestroyed::shipId) != _snapshot.destroyed.end(); };
+}
+
+/// A player starting the tutorial story: a new id, arriving at _arrivalWorld.
+[[nodiscard]] TestPilot TutorialPilot(Game::FlightServer& _server, Neuron::WorldVector _arrivalWorld = Game::SHIP_START_WORLD)
+{
+  return TestPilot(_server, NewTestPlayerId(), _arrivalWorld, Game::PLAYER_FACTION, true);
 }
 
 /// The hull box of ship _id among _hulls, which must hold it.
@@ -1300,7 +1340,7 @@ public:
         }
       }
     }
-    Assert::AreEqual(0, shots); // the gun holds fire in the zone (ADR-034)
+    Assert::AreEqual(0, shots); // the gun holds fire in the zone (ADR-037)
     Assert::IsFalse(struck);
   }
 
@@ -1917,6 +1957,163 @@ public:
     Assert::IsTrue(Game::Decode(message, first));
     AssertTheWholeBelt(server.Belt(), first.rocksEntered);
     Assert::IsTrue(first.rocksChanged.empty() && first.rocksGone.empty());
+  }
+
+  TEST_METHOD(ATutorialPlayerFliesInAndStopsAndIsToldEachStep)
+  {
+    // Arriving 2.5 tiles off the Starbase's east face, inside its safe zone: setting a speed goes on from Contact and is already
+    // near the Starbase, and stopping there is alongside.
+    Game::FlightServer server(1);
+    TestPilot pilot = TutorialPilot(server, {45.5f, 25.0f});
+    const TestPilot veteran(server);
+    server.Tick();
+    Assert::IsTrue(server.StoryStepOf(pilot.playerId) == Game::StoryStep::Contact);
+    Assert::IsTrue(DrainStories(pilot) == std::vector{Game::StoryStep::Contact});
+    Assert::IsTrue(DrainStories(veteran) == std::vector{Game::StoryStep::Done}); // a player without it is told Done, once
+
+    pilot.Send(FULL_AHEAD);
+    server.Tick();
+    Assert::IsTrue(server.StoryStepOf(pilot.playerId) == Game::StoryStep::StopAlongside);
+    pilot.Send(ALL_STOP);
+    TickTimes(server, 30);
+    Assert::IsTrue(server.StoryStepOf(pilot.playerId) == Game::StoryStep::LeaveSafeZone);
+    // Each step it moved on to, once, on the tick it changed; nothing while it held.
+    Assert::IsTrue(DrainStories(pilot) == std::vector{Game::StoryStep::StopAlongside, Game::StoryStep::LeaveSafeZone});
+    Assert::IsTrue(DrainStories(veteran).empty());
+    Assert::IsTrue(server.StoryStepOf(veteran.playerId) == Game::StoryStep::Done);
+    Assert::IsTrue(server.StoryStepOf(NewTestPlayerId()) == Game::StoryStep::Done); // never seen
+  }
+
+  TEST_METHOD(ANewcomerIsOutOfOtherPlayersReachUntilTheySkip)
+  {
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones());
+    TestPilot shooter(server);
+    TestPilot newcomer = TutorialPilot(server, {Game::SHIP_START_WORLD.x, Game::SHIP_START_WORLD.y + 8.0f});
+    server.Tick();
+    const Game::EntityId newcomerId = newcomer.Latest().ownShipId;
+    static_cast<void>(shooter.Drain());
+
+    // The shot passes through the newcomer, as through a ship in a safe zone.
+    const auto struckNewcomer = [newcomerId](const Game::SectorSnapshot& _snapshot)
+    { return std::ranges::find(_snapshot.shotsEnded, newcomerId, &Game::ShotEnded::targetId) != _snapshot.shotsEnded.end(); };
+    shooter.Send(FIRE);
+    shooter.Send(HOLD);
+    for (int tick = 0; tick < 60; ++tick)
+    {
+      server.Tick();
+      Assert::IsFalse(std::ranges::any_of(shooter.Drain(), struckNewcomer));
+    }
+
+    // Skipping the tutorial ends it, and the protection with it, on the tick the answer is read.
+    Assert::IsTrue(newcomer.transport->Send(Game::Encode(Game::StoryRequest{Game::StoryChoice::Skip})));
+    server.Tick();
+    Assert::IsTrue(server.StoryStepOf(newcomer.playerId) == Game::StoryStep::Done);
+    Assert::IsTrue(DrainStories(newcomer) == std::vector{Game::StoryStep::Done}); // Contact went with the first snapshot
+    shooter.Send(FIRE);
+    shooter.Send(HOLD);
+    static_cast<void>(TickUntil(server, shooter, 60, struckNewcomer));
+
+    // An answer on any other step is ignored, and is not malformed.
+    Assert::IsTrue(newcomer.transport->Send(Game::Encode(Game::StoryRequest{Game::StoryChoice::GoOn})));
+    server.Tick();
+    Assert::IsTrue(server.StoryStepOf(newcomer.playerId) == Game::StoryStep::Done);
+    Assert::IsTrue(newcomer.transport->IsOpen());
+  }
+
+  TEST_METHOD(AMalformedStoryRequestClosesTheConnection)
+  {
+    Game::FlightServer server(1);
+    TestPilot pilot = TutorialPilot(server);
+    server.Tick();
+    std::vector<std::byte> request = Game::Encode(Game::StoryRequest{Game::StoryChoice::Skip});
+    request[1] = std::byte{2}; // no such choice
+    Assert::IsTrue(pilot.transport->Send(request));
+    TickTimes(server, 2);
+    Assert::IsFalse(pilot.transport->IsOpen());
+    Assert::AreEqual(std::size_t{0}, server.ShipCount());
+  }
+
+  TEST_METHOD(EveryPlayerWhoStruckADroneLatelyDestroyedIt)
+  {
+    // Two newcomers, one behind the other, both firing at a drone: the shots of the one behind pass through the one in front, and
+    // whoever strikes last, both destroyed it. A player without the tutorial notes nothing.
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones());
+    TestPilot front = TutorialPilot(server);
+    TestPilot behind = TutorialPilot(server, {Game::SHIP_START_WORLD.x, Game::SHIP_START_WORLD.y - 2.0f});
+    TestPilot veteran(server, {Game::SHIP_START_WORLD.x - 3.0f, Game::SHIP_START_WORLD.y});
+    const Game::EntityId droneId = server.AddDrone(NEAR_PATROL);
+    front.Send(FIRE);
+    behind.Send(FIRE);
+    static_cast<void>(TickUntil(server, front, 10 * 60, DroneDestroyed(droneId)));
+    const Game::UniverseRecord universe = server.Capture();
+    Assert::IsTrue(RecordOf(universe, front.playerId).story.destroyedSentry);
+    Assert::IsTrue(RecordOf(universe, behind.playerId).story.destroyedSentry);
+    Assert::IsFalse(RecordOf(universe, veteran.playerId).story.destroyedSentry);
+  }
+
+  TEST_METHOD(AStrikeLongBeforeTheDroneIsDestroyedEarnsNoCredit)
+  {
+    // One shot, then nothing for longer than the credit lasts; another player's drone kill later is theirs alone.
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones());
+    TestPilot early = TutorialPilot(server);
+    const Game::EntityId droneId = server.AddDrone(NEAR_PATROL);
+    early.Send(FIRE);
+    early.Send(HOLD);
+    TickTimes(server, Game::STORY_KILL_CREDIT_TICKS + 30);
+    Assert::IsFalse(RecordOf(server.Capture(), early.playerId).story.destroyedSentry);
+    // Behind the first on the drone's line, firing through them: both are newcomers.
+    TestPilot finisher = TutorialPilot(server, {Game::SHIP_START_WORLD.x, Game::SHIP_START_WORLD.y - 2.0f});
+    finisher.Send(FIRE);
+    static_cast<void>(TickUntil(server, finisher, 10 * 60, DroneDestroyed(droneId)));
+    const Game::UniverseRecord universe = server.Capture();
+    Assert::IsTrue(RecordOf(universe, finisher.playerId).story.destroyedSentry);
+    Assert::IsFalse(RecordOf(universe, early.playerId).story.destroyedSentry);
+  }
+
+  TEST_METHOD(AMineOrderIsNotedForTheStoryAndADockOrderIsNot)
+  {
+    Game::FlightServer server(1);
+    TestPilot pilot = TutorialPilot(server);
+    server.Tick();
+    Assert::IsFalse(server.Belt().Rocks().empty());
+    const Game::RockId rockId = server.Belt().Rocks().front().id;
+    const std::vector<Game::EntityId> minerIds = server.MinerShips(pilot.playerId);
+    Assert::IsTrue(server.OrderMiner(pilot.playerId, minerIds[1], Game::DockOrder{}));
+    Assert::IsFalse(server.OrderMiner(pilot.playerId, minerIds[1], Game::MineOrder{0xFFFFFFFFu})); // no such rock
+    Assert::IsTrue(server.OrderMiner(pilot.playerId, minerIds[0], Game::MineOrder{rockId}));
+    const Game::StoryRecord story = RecordOf(server.Capture(), pilot.playerId).story;
+    Assert::IsTrue(story.minerSent[0]);
+    Assert::IsFalse(story.minerSent[1]);
+  }
+
+  TEST_METHOD(APlayerWhoComesBackTakesUpTheirStory)
+  {
+    Game::FlightServer server(1);
+    std::optional<TestPilot> pilot;
+    pilot.emplace(server, NewTestPlayerId(), Game::SHIP_START_WORLD, Game::PLAYER_FACTION, true);
+    const Game::PlayerId playerId = pilot->playerId;
+    Assert::IsTrue(pilot->transport->Send(Game::Encode(Game::StoryRequest{Game::StoryChoice::GoOn})));
+    server.Tick();
+    Assert::IsTrue(server.StoryStepOf(playerId) == Game::StoryStep::FlyToStarbase);
+
+    pilot.reset();
+    TickTimes(server, 2);
+    Assert::IsTrue(server.StoryStepOf(playerId) == Game::StoryStep::FlyToStarbase); // kept while away
+    pilot.emplace(server, playerId); // without the tutorial asked for: they take up their own
+    server.Tick();
+    Assert::IsTrue(server.StoryStepOf(playerId) == Game::StoryStep::FlyToStarbase);
+    Assert::IsTrue(DrainStories(*pilot) == std::vector{Game::StoryStep::FlyToStarbase});
+
+    // A player who never had it doesn't get it by coming back with the tutorial asked for.
+    std::optional<TestPilot> veteran;
+    veteran.emplace(server);
+    const Game::PlayerId veteranId = veteran->playerId;
+    server.Tick();
+    veteran.reset();
+    server.Tick();
+    veteran.emplace(server, veteranId, Game::SHIP_START_WORLD, Game::PLAYER_FACTION, true);
+    server.Tick();
+    Assert::IsTrue(server.StoryStepOf(veteranId) == Game::StoryStep::Done);
   }
 };
 

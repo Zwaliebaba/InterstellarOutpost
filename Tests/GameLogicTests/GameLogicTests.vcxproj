@@ -113,6 +113,7 @@
     <ClCompile Include="PoseHistoryTests.cpp" />
     <ClCompile Include="SensorRangeTests.cpp" />
     <ClCompile Include="SpatialGridTests.cpp" />
+    <ClCompile Include="StoryProgressTests.cpp" />
     <ClCompile Include="UniverseRecordTests.cpp" />
     <ClCompile Include="UniverseStoreTests.cpp" />
     <ClCompile Include="pch.cpp">
