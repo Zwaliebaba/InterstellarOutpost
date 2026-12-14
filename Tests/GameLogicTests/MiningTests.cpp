@@ -50,7 +50,8 @@ struct MiningPilot
   std::unique_ptr<Neuron::LoopbackTransport> transport;
   Game::PlayerId playerId;
   Game::SectorSnapshot latest;
-  std::vector<std::uint32_t> stockpiles; // every Stockpile message's ore, in order
+  std::vector<std::uint32_t> stockpiles;  // every Stockpile message's ore, in order
+  std::vector<Game::StoryStatus> stories; // and every StoryStatus
   std::vector<Game::SectorSnapshot> snapshots;
 
   MiningPilot(Game::FlightServer& _server, Game::PlayerId _playerId, Neuron::WorldVector _arrivalWorld = Game::SHIP_START_WORLD,
@@ -73,6 +74,7 @@ struct MiningPilot
       {
         Game::StoryStatus story;
         Assert::IsTrue(Game::Decode(message, story));
+        stories.push_back(story);
         continue;
       }
       if (Game::KindOf(message) == Game::MessageKind::Stockpile)
@@ -337,6 +339,11 @@ public:
     Assert::IsTrue(story.deliveredOre);
     Assert::IsTrue(story.minerSent[0]);
     Assert::IsTrue(story.step == Game::StoryStep::Contact); // the goal is where it was: nothing else moved it on
+    // The delivery lights the Starbase ahead of chapter 3, and the player is told on the tick it did (Design/Story.md §5).
+    pilot.Drain();
+    Assert::IsTrue(pilot.stories.front() == Game::StoryStatus{Game::StoryStep::Contact, false});
+    Assert::IsTrue(pilot.stories.back() == Game::StoryStatus{Game::StoryStep::Contact, true});
+    Assert::AreEqual(std::size_t{2}, pilot.stories.size());
   }
 
   TEST_METHOD(ARockGoneMidCutSendsTheMinerHomeWithWhatItCutAndThenToTheNextRock)
@@ -588,7 +595,7 @@ public:
 
   TEST_METHOD(InTheSafeZoneAMinerTakesNoDamage)
   {
-    // A rival Frigate inside the Starbase's zone, facing the first berth, holds the trigger: its gun holds fire there (ADR-037).
+    // A rival Frigate inside the Starbase's zone, facing the first berth, holds the trigger: its gun holds fire there (ADR-038).
     Game::FlightServer server(1);
     MiningPilot owner(server, MiningPlayerId(16));
     MiningPilot rival(server, MiningPlayerId(17), {Game::MinerDockWorld(0).x, Game::MinerDockWorld(0).y - 6.0f}, Game::Faction{2});

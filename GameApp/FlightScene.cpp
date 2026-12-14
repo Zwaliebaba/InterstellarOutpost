@@ -217,6 +217,7 @@ bool FlightScene::Load(Neuron::SpriteRenderer& _renderer, const std::filesystem:
   {
     Station station;
     station.placement = placement;
+    station.state = placement.startState; // as it has been since long before the session: a wreck is cold, not smouldering
     // The Starbase is where Miners dock: a right-click on it orders them home, so a click needs its shape.
     Neuron::SpritePickMask* pickMask = placement.spritePath == STARBASE_SPRITE_PATH ? &m_starbasePickMask : nullptr;
     if (!Neuron::SpriteAsset::Load(_renderer, SidecarPath(_spritesFolder, placement.spritePath), station.asset, _outError, pickMask))
@@ -322,12 +323,32 @@ void FlightScene::SetStockpileOre(std::optional<std::uint32_t> _ore) noexcept
   m_stockpileOre = _ore;
 }
 
-void FlightScene::SetStory(std::optional<StoryStep> _step)
+void FlightScene::SetStory(std::optional<StoryStatus> _status)
 {
-  if (_step.has_value())
+  if (!_status.has_value())
   {
-    m_story.Hear(*_step, m_clientTick);
+    return;
   }
+  m_story.Hear(_status->step, m_clientTick);
+  if (m_starbaseLit == _status->starbaseLit)
+  {
+    return;
+  }
+  const auto starbase =
+    std::ranges::find(m_stations, STARBASE_SPRITE_PATH, [](const Station& _station) { return _station.placement.spritePath; });
+  if (starbase != m_stations.end())
+  {
+    const StationState state{StationStage::Intact, _status->starbaseLit};
+    if (m_starbaseLit.has_value())
+    {
+      SetStationState(static_cast<std::size_t>(starbase - m_stations.begin()), state); // lights up with its PowerUp
+    }
+    else
+    {
+      starbase->state = state; // as it was before the session: no PowerUp for a Starbase lit long ago
+    }
+  }
+  m_starbaseLit = _status->starbaseLit;
 }
 
 std::optional<StoryRequest> FlightScene::TakeStoryRequest() noexcept
@@ -674,7 +695,7 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
     Drawable& drawn = add(station.asset, position->frameIndex, originPixels, FootprintWorld(station.placement), drawId++,
                           starbase ? PickTarget{PickKind::Starbase, 0} : PickTarget{}, starbase ? &m_starbasePickMask : nullptr);
 
-    const bool smouldering = m_renderClockMs - station.changedMs < WRECK_SMOULDER_MS;
+    const bool smouldering = station.changedMs.has_value() && m_renderClockMs - *station.changedMs < WRECK_SMOULDER_MS;
     const std::array<BreachOverlay, STATION_BREACH_COUNT> overlays = BreachOverlays(station.state.stage, smouldering);
     const Neuron::SpriteAsset& damage = station.placement.sizeXTiles == 1 ? m_stationDamageSmallAsset : m_stationDamageAsset;
     const Neuron::SpriteSheet& damageSheet = damage.Sheet();

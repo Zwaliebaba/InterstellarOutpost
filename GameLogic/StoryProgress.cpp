@@ -17,6 +17,11 @@ bool StoryProgress::IsNewcomer() const noexcept
   return m_record.step != StoryStep::Done && !m_record.deliveredOre;
 }
 
+bool StoryProgress::StarbaseLit() const noexcept
+{
+  return m_record.step == StoryStep::Done || m_record.deliveredOre;
+}
+
 void StoryProgress::NoteOutsideSafeZone() noexcept
 {
   m_record.leftSafeZone = m_record.leftSafeZone || m_record.step != StoryStep::Done;

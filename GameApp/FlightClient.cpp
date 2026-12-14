@@ -51,7 +51,7 @@ bool FlightClient::Receive(SectorSnapshot& _outSnapshot)
     StoryStatus story;
     if (KindOf(message) == MessageKind::StoryStatus && Decode(message, story))
     {
-      m_story = story.step;
+      m_story = story;
       continue;
     }
     // Anything else, a command included, is never something a server sends.

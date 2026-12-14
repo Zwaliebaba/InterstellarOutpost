@@ -26,7 +26,7 @@ struct ReferenceShip
 {
   Game::ShipFlight flight{Game::SHIP_START_WORLD, Game::SHIP_START_FACING};
   int laserCooldownTicks = 0;
-  Game::SafeZones zones; // where its gun holds fire (ADR-037)
+  Game::SafeZones zones; // where its gun holds fire (ADR-038)
 
   bool Fly(const Game::ShipCommand& _command, std::span<const Neuron::WorldRect> _obstaclesWorld)
   {

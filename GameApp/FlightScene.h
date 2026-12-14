@@ -70,8 +70,10 @@ public:
   /// The player's ore as the server last said (FlightClient::StockpileOre), for the HUD's top bar; nothing before it has.
   void SetStockpileOre(std::optional<std::uint32_t> _ore) noexcept;
 
-  /// The story's step as the server last said (FlightClient::Story), for the objectives and comms panels; nothing before it has.
-  void SetStory(std::optional<StoryStep> _step);
+  /// The story as the server last said (FlightClient::Story); nothing before it has. Its step is for the objectives and comms
+  /// panels; whether the Starbase is lit sets the Starbase dark or lit, at once on the first word and with its PowerUp after
+  /// (Design/Story.md §3, ADR-037).
+  void SetStory(std::optional<StoryStatus> _status);
 
   /// The answer to the skip offer that a click on its buttons gave since the last call, for the client to send; nothing if none.
   [[nodiscard]] std::optional<StoryRequest> TakeStoryRequest() noexcept;
@@ -134,7 +136,7 @@ private:
     Neuron::SpriteAsset asset;
     Neuron::PixelPoint topCornerPixels; // the footprint's top corner on the canvas
     StationState state;
-    std::uint64_t changedMs = 0;                 // when the state last changed, on the render clock
+    std::optional<std::uint64_t> changedMs;      // when the state last changed, on the render clock; none for its start state
     std::optional<std::uint64_t> powerUpStartMs; // while its PowerUp plays
     std::optional<std::uint64_t> blastStartMs;   // while the explosion of its latest damage plays
     bool blastLarge = false;                     // the large explosion of its destruction, not a stage's small one
@@ -297,6 +299,7 @@ private:
   std::optional<std::uint32_t> m_stockpileOre;
   std::vector<MinerRow> m_minerRows; // the Miners panel's, from the newest snapshot
   StoryTeller m_story;               // what the objectives and comms panels show
+  std::optional<bool> m_starbaseLit; // as the server last said; nothing before its first word
   std::optional<StoryRequest> m_storyRequest;
 #if defined(_DEBUG)
   ShotDiagnostics m_shotDiagnostics; // F9's, in a Debug build only

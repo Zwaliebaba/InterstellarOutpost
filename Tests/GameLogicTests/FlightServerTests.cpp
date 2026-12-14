@@ -70,11 +70,12 @@ struct TestPilot
   }
 
   TestPilot(Game::FlightServer& _server, Game::PlayerId _playerId, Neuron::WorldVector _arrivalWorld = Game::SHIP_START_WORLD,
-            Game::Faction _faction = Game::PLAYER_FACTION, bool _tutorial = false)
+            Game::Faction _faction = Game::PLAYER_FACTION, bool _tutorial = false,
+            std::optional<Neuron::WorldVector> _firstArrivalWorld = std::nullopt)
     : playerId(_playerId)
   {
     Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();
-    _server.Connect(std::move(pair.server), _arrivalWorld, _faction, _tutorial);
+    _server.Connect(std::move(pair.server), _arrivalWorld, _faction, _tutorial, _firstArrivalWorld);
     transport = std::move(pair.client);
     Assert::IsTrue(transport->Send(Game::Encode(Game::Hello{Game::FLIGHT_PROTOCOL_VERSION, playerId})));
   }
@@ -370,9 +371,9 @@ void AssertSameButIds(const Game::SectorSnapshot& _expected, const Game::SectorS
 }
 
 /// Every StoryStatus that has arrived for _pilot, oldest first, passing over everything else, which must be well formed too.
-[[nodiscard]] std::vector<Game::StoryStep> DrainStories(const TestPilot& _pilot)
+[[nodiscard]] std::vector<Game::StoryStatus> DrainStatuses(const TestPilot& _pilot)
 {
-  std::vector<Game::StoryStep> steps;
+  std::vector<Game::StoryStatus> statuses;
   std::vector<std::byte> message;
   while (_pilot.transport->Receive(message))
   {
@@ -380,13 +381,21 @@ void AssertSameButIds(const Game::SectorSnapshot& _expected, const Game::SectorS
     {
       Game::StoryStatus story;
       Assert::IsTrue(Game::Decode(message, story));
-      steps.push_back(story.step);
+      statuses.push_back(story);
     }
     else
     {
       Assert::IsTrue(Game::KindOf(message).has_value());
     }
   }
+  return statuses;
+}
+
+/// The steps of DrainStatuses, alone.
+[[nodiscard]] std::vector<Game::StoryStep> DrainStories(const TestPilot& _pilot)
+{
+  std::vector<Game::StoryStep> steps;
+  std::ranges::transform(DrainStatuses(_pilot), std::back_inserter(steps), &Game::StoryStatus::step);
   return steps;
 }
 
@@ -1340,7 +1349,7 @@ public:
         }
       }
     }
-    Assert::AreEqual(0, shots); // the gun holds fire in the zone (ADR-037)
+    Assert::AreEqual(0, shots); // the gun holds fire in the zone (ADR-038)
     Assert::IsFalse(struck);
   }
 
@@ -2008,7 +2017,8 @@ public:
     Assert::IsTrue(newcomer.transport->Send(Game::Encode(Game::StoryRequest{Game::StoryChoice::Skip})));
     server.Tick();
     Assert::IsTrue(server.StoryStepOf(newcomer.playerId) == Game::StoryStep::Done);
-    Assert::IsTrue(DrainStories(newcomer) == std::vector{Game::StoryStep::Done}); // Contact went with the first snapshot
+    // Contact went with the first snapshot; the skip lights the Starbase (Design/Story.md §5).
+    Assert::IsTrue(DrainStatuses(newcomer) == std::vector{Game::StoryStatus{Game::StoryStep::Done, true}});
     shooter.Send(FIRE);
     shooter.Send(HOLD);
     static_cast<void>(TickUntil(server, shooter, 60, struckNewcomer));
@@ -2018,6 +2028,28 @@ public:
     server.Tick();
     Assert::IsTrue(server.StoryStepOf(newcomer.playerId) == Game::StoryStep::Done);
     Assert::IsTrue(newcomer.transport->IsOpen());
+  }
+
+  TEST_METHOD(ANewCommanderFirstArrivesFacingTheDarkStarbaseAndComesBackAtTheStart)
+  {
+    Game::FlightServer server(1);
+    TestPilot pilot(server, NewTestPlayerId(), Game::SHIP_START_WORLD, Game::PLAYER_FACTION, true, Game::STORY_ARRIVAL_WORLD);
+    const TestPilot veteran(server);
+    server.Tick();
+    const Game::SectorSnapshot first = pilot.Latest();
+    Assert::AreEqual(Game::STORY_ARRIVAL_WORLD.x, first.ownShip.positionWorld.x);
+    Assert::AreEqual(Game::STORY_ARRIVAL_WORLD.y, first.ownShip.positionWorld.y);
+    // The Starbase is due west: (37, 22) to (43, 28), whose middle is on the arrival's row.
+    Assert::IsTrue(first.ownShip.facing == Game::FacingToward({-1.0f, 0.0f}, Game::SHIP_START_FACING));
+    Assert::IsTrue(first.ownShip.facing != Game::SHIP_START_FACING);
+    const auto arrived = std::ranges::find(first.arrived, first.ownShipId, &Game::ShipArrived::shipId);
+    Assert::IsTrue(arrived != first.arrived.end());
+    Assert::AreEqual(Game::STORY_ARRIVAL_WORLD.x, arrived->positionWorld.x);
+    // Its arrival point stays the start: where it comes back after destruction, and where a record keeps it.
+    Assert::AreEqual(Game::SHIP_START_WORLD.x, server.Capture().players[0].arrivalWorld.x);
+    Assert::AreEqual(Game::SHIP_START_WORLD.y, server.Capture().players[0].arrivalWorld.y);
+    // A player without the tutorial is not moved, and their Starbase is lit.
+    Assert::IsTrue(DrainStatuses(veteran) == std::vector{Game::StoryStatus{Game::StoryStep::Done, true}});
   }
 
   TEST_METHOD(AMalformedStoryRequestClosesTheConnection)

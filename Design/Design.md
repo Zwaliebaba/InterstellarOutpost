@@ -25,7 +25,7 @@ Each decision carries the date it was taken. To change one, edit it here and giv
 |---|---|---|
 | Player control | **Both, layered.** The player pilots their own ship directly and also commands other ships. | 2026-12-12 |
 | Core of play | **Both, layered**: the player flies their own ship (as the MVP does) **and** builds an outpost, gathers resources, researches and commands fleets in real time from it, as the sample screen's HUD shows (resources, objectives, fleets, build, research). | 2026-12-12 |
-| Combat | **PvE and PvP, by zone.** Each player's starbase has a **safe zone** around it; **everywhere else in a sector is open PvP**. The server enforces the zones. **Inside a safe zone guns do not fire**, and the HUD says so with a "Safe zone" label, after the owner shot at drones from inside the Starbase's zone and saw shots vanish on them with no hit (2026-12-13; [ADR-037](ADR/ADR-037-no-fire-in-safe-zones.md)). Replaces "PvE by default, PvP only in marked zones". | 2026-12-12; no fire inside 2026-12-13 |
+| Combat | **PvE and PvP, by zone.** Each player's starbase has a **safe zone** around it; **everywhere else in a sector is open PvP**. The server enforces the zones. **Inside a safe zone guns do not fire**, and the HUD says so with a "Safe zone" label, after the owner shot at drones from inside the Starbase's zone and saw shots vanish on them with no hit (2026-12-13; [ADR-038](ADR/ADR-038-no-fire-in-safe-zones.md)). Replaces "PvE by default, PvP only in marked zones". | 2026-12-12; no fire inside 2026-12-13 |
 | Session shape | **A persistent universe.** What a player owns survives logging off, and **everything persists**: ships, stations, cargo, resources and research progress, per player. | 2026-12-12 |
 | Scale | **Hundreds of players** on one server at once. | 2026-12-12 |
 | Universe shape | **Sectors**: the universe is divided into star systems, and **space has no edge**: a ship can fly as far as it likes in any direction, with no wall to stop it. The **battlefield** is the sector a player is in. Replaces "bounded star systems", the first answer. | 2026-12-12 |
@@ -125,7 +125,7 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 
 ### Story
 
-The story is also the tutorial. Design in [`Story.md`](Story.md); the server's story state is built ([ADR-035](ADR/ADR-035-story-state-on-the-server.md)), and so are the objectives and comms panels with the story's text ([ADR-036](ADR/ADR-036-story-panels.md)).
+The story is also the tutorial. Design in [`Story.md`](Story.md); the server's story state is built ([ADR-035](ADR/ADR-035-story-state-on-the-server.md)), and so are the objectives and comms panels with the story's text ([ADR-036](ADR/ADR-036-story-panels.md)) and the scene of chapters 1 to 3: dark ruins, two wrecks, the dark Starbase that lights up, and the first arrival ([ADR-037](ADR/ADR-037-tutorial-scene.md)).
 
 | Decision | Detail | Decided |
 |---|---|---|

@@ -451,6 +451,7 @@ std::vector<std::byte> Encode(const StoryStatus& _status)
   Neuron::ByteWriter writer;
   writer.WriteUint8(static_cast<std::uint8_t>(MessageKind::StoryStatus));
   writer.WriteUint8(static_cast<std::uint8_t>(_status.step));
+  writer.WriteUint8(_status.starbaseLit ? 1 : 0);
   return writer.TakeBytes();
 }
 
@@ -560,10 +561,13 @@ bool Decode(std::span<const std::byte> _message, StoryStatus& _outStatus) noexce
 {
   Neuron::ByteReader reader(_message);
   StoryStatus status;
-  if (!ReadKind(reader, MessageKind::StoryStatus) || !ReadEnum(reader, STORY_STEP_COUNT, status.step) || !reader.IsComplete())
+  std::uint8_t lit = 0;
+  if (!ReadKind(reader, MessageKind::StoryStatus) || !ReadEnum(reader, STORY_STEP_COUNT, status.step) || !reader.ReadUint8(lit) ||
+      lit > 1 || !reader.IsComplete())
   {
     return false;
   }
+  status.starbaseLit = lit == 1;
   _outStatus = status;
   return true;
 }

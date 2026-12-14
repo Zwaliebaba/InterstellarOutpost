@@ -221,15 +221,15 @@ public:
     Assert::IsFalse(client.Story().has_value());
 
     // The story's step comes on its own, as the stockpile does, and is kept whatever follows it.
-    Assert::IsTrue(pair.server->Send(Game::Encode(Game::StoryStatus{Game::StoryStep::Contact})));
+    Assert::IsTrue(pair.server->Send(Game::Encode(Game::StoryStatus{Game::StoryStep::Contact, false})));
     Assert::IsTrue(pair.server->Send(Game::Encode(Game::SectorSnapshot{})));
     Game::SectorSnapshot arrived;
     Assert::IsTrue(client.Receive(arrived));
-    Assert::IsTrue(client.Story() == Game::StoryStep::Contact);
-    Assert::IsTrue(pair.server->Send(Game::Encode(Game::StoryStatus{Game::StoryStep::Done})));
+    Assert::IsTrue(client.Story() == Game::StoryStatus{Game::StoryStep::Contact, false});
+    Assert::IsTrue(pair.server->Send(Game::Encode(Game::StoryStatus{Game::StoryStep::Done, true})));
     Assert::IsFalse(client.Receive(arrived)); // no snapshot, and the connection is still open
     Assert::IsTrue(client.IsConnected());
-    Assert::IsTrue(client.Story() == Game::StoryStep::Done);
+    Assert::IsTrue(client.Story() == Game::StoryStatus{Game::StoryStep::Done, true});
 
     Assert::IsTrue(client.SendStoryRequest({Game::StoryChoice::Skip}));
     std::vector<std::byte> message;

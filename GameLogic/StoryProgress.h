@@ -73,6 +73,10 @@ public:
   /// their Miners work.
   [[nodiscard]] bool IsNewcomer() const noexcept;
 
+  /// The player's Starbase is lit (Design/Story.md §3, §5): from their first delivery of ore, or once they are on Done, by
+  /// finishing the tutorial, skipping it or never having had it.
+  [[nodiscard]] bool StarbaseLit() const noexcept;
+
   /// The facts, latched. A player on Done has nothing left to note, so these change nothing there, and the record of a player
   /// who never had the tutorial stays as it started.
   void NoteOutsideSafeZone() noexcept;

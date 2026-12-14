@@ -65,8 +65,9 @@ public:
     return m_stockpileOre;
   }
 
-  /// The goal of the tutorial story the player is on, as the server last said; nothing before it has said (ADR-035).
-  [[nodiscard]] std::optional<StoryStep> Story() const noexcept
+  /// The goal of the tutorial story the player is on, and whether their Starbase is lit, as the server last said; nothing before
+  /// it has said (ADR-035, ADR-037).
+  [[nodiscard]] std::optional<StoryStatus> Story() const noexcept
   {
     return m_story;
   }
@@ -103,7 +104,7 @@ private:
   std::vector<SensedShip> m_ownMiners;
   std::vector<MinerSlot> m_minerSlots;
   std::optional<std::uint32_t> m_stockpileOre;
-  std::optional<StoryStep> m_story;
+  std::optional<StoryStatus> m_story;
   std::uint32_t m_lastSequence = 0;
 };
 
