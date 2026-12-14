@@ -31,6 +31,9 @@ Each decision carries the date it was taken. To change one, edit it here and giv
 | Universe shape | **Sectors**: the universe is divided into star systems, and **space has no edge**: a ship can fly as far as it likes in any direction, with no wall to stop it. The **battlefield** is the sector a player is in. Replaces "bounded star systems", the first answer. | 2026-12-12 |
 | Travel between sectors | A sector is **a star system** with one planet backdrop. A ship changes sector by **FTL jump from anywhere**, after a charge-up, shown with the shared jump effects. | 2026-12-12 |
 | Sensors | A player sees the whole sector's map, its stations included, but **only the ships within their own or their allies' sensor range**. The Electronic Warfare ship's radar sweep extends it. The server sends a player only what their sensors reach. **Allies who share sensors are a smaller group the player is in, such as a fleet or a squad, not the whole faction.** Replaces "allies" as the whole faction, the reading [ADR-010](ADR/ADR-010-entities-and-sector-snapshot.md) built. How a group forms and how large it may be is open (§2). | 2026-12-12; the group 2026-12-13 |
+| Ramming | **Ramming does damage.** Ships that can damage each other collide, stop and both take damage from the speed they met at. Ships that can't, pass through each other. ([`MVP-Combat.md`](MVP-Combat.md) §0, 5) | 2026-12-12 |
+| Miners and ramming | **Miners of different players do not ram each other**: they pass through each other and take no damage from each other. Drones and Frigates still ram and damage Miners. ([`MVP-Mining.md`](MVP-Mining.md) §0, 17) | 2026-12-13 |
+| The belt on the minimap | **The minimap shows the whole belt**, every rock, whether or not a ship of the player's senses it. ([`MVP-Mining.md`](MVP-Mining.md) §0, 18) | 2026-12-13 |
 
 ### Factions
 
@@ -142,14 +145,57 @@ The story is also the tutorial. Design in [`Story.md`](Story.md); the server's s
 | First arrival | A new commander's Frigate first arrives **eleven tiles east of the Starbase's deck**, at (54, 25) in today's field, facing it, so the dark Starbase is on screen with a flight to make. Every later arrival and respawn uses the usual start. | 2026-12-13 |
 | The Steward | **Unnumbered**: every claim's AI is simply *the Steward*. | 2026-12-13 |
 
+### The first finished version
+
+Settled on 2026-12-14, from the questions of the design review ([`DesignReview-2026-12-14.md`](../DesignReview-2026-12-14.md), §6). A row marked **v1** narrows an older row until v1 is finished: what the older row promises beyond it is **parked**, which means kept in the design and its art, and not built before then. The other rows are rules of the game from now on. The order they are built in is in [`Roadmap.md`](Roadmap.md).
+
+| Decision | Detail | Decided |
+|---|---|---|
+| Finished, v1 | **The claim is reclaimed, with friends.** v1 is finished when the owner and at least two friends have played four weekly sessions in a row on one universe that was never wiped, and each of them has reclaimed a claim. Everything not needed for that is parked. | 2026-12-14 |
+| The goal | **Reclaim the claim.** After chapter 3 the standing goal is to restore every ruin on the claim. When the last is restored the Steward marks the claim as reclaimed, and play goes on in the same universe. | 2026-12-14 |
+| Scope, v1 | **Ships: the Frigate, the Miner and the Destroyer. Weapons: the laser. No research, one sector with no FTL, no aliens.** The nine other classes, the three other weapons, the class abilities, research, the other sectors and the aliens are parked, not cut. Narrows *Core of play*, *Universe shape*, *Aliens*, *Weapons* and *Class abilities*. | 2026-12-14 |
+| Resources, v1 | **Ore only.** Other stores wait until v1 is finished. | 2026-12-14 |
+| Spending | **Ore restores the claim.** Each ruin has a price in ore and is restored at once when paid. A third and a fourth Miner are bought the same way. Prices are tuned by play. | 2026-12-14 |
+| Loss and repair | **A lost Miner or escort is bought again for ore; the player's own Frigate always returns free.** A player with no Miner and too little ore for one gets one back free, so nobody is stuck. Hull is repaired at the player's own Starbase for ore, and no longer by being destroyed. Amends [`MVP-Mining.md`](MVP-Mining.md) §0, 9. | 2026-12-14 |
+| Drones, growing | **The sentries grow with the claim they watch**: more drones, and heavier ones, as its ruins are restored. Restoring must give a player more than the growth takes. | 2026-12-14 |
+| Drone firing cone | **±2.8125° today**, half a facing step, since the move to 64 facings; it was ±11.25° when [ADR-011](ADR/ADR-011-orders-and-drones.md) was written. The owner sets the value after playing against the drones, and until then it stays. | 2026-12-14 |
+| Joining | **The owner's game hosts, and a friend joins with a code.** A Host switch lets the server inside the game listen beyond its own machine. The code carries the server's address and the fingerprint of a certificate the server keeps between starts. A client of another version is refused with a message that names both versions. Players reach the host over **an overlay network** that each of them installs, so the host is not open to the internet. A friend needs **Windows 11** (the transport, [ADR-005](ADR/ADR-005-nuget-packages.md)) and a processor with AVX2, and the game says so. | 2026-12-14 |
+| Scale, v1 | **16 players, hosted from the owner's game**, is who must fit. The Release measurement on Windows is made at that count, and the bandwidth figure follows it ([`MVP-Network.md`](MVP-Network.md) §0, 6). *Scale*'s hundreds stays as a rule of architecture: the server is the authority and sends a player only what their sensors reach. | 2026-12-14 |
+| Claims, placement | **The server places each new claim on a grid**, in the next free slot beside the last, so friends are neighbours. *Claims*' "just beyond sensor range" is measured between the claims' edges and starts at **28 tiles**, tuned by feel. | 2026-12-14 |
+| Allies | **A group shares sensors, and its members' weapons do not damage each other.** Everyone outside it is hostile outside a safe zone. A faction is a colour and a story, not an alliance. In v1 a universe has **one group**: every player starts in it and may leave it. Groups by invitation come later. | 2026-12-14 |
+| Absence | **An absent player's claim cannot be damaged and earns nothing.** Its ships are out of the sector and its Miners stand still. A ship outside a safe zone stays in the world for 15 to 30 seconds after its player disconnects, tuned by feel. | 2026-12-14 |
+| Safe zone, after a fight | **A ship that has damaged another player's ship has no safe-zone protection for 30 seconds**, so a raider cannot strike and then shelter. Amends *Combat*. | 2026-12-14 |
+| The belt | **Another player's Miners may mine the belt beside a claim.** Rocks belong to nobody. | 2026-12-14 |
+| Finding each other | **A commander's name, a name tag on other players' ships, and markers at the minimap's edge for known claims, with their distance.** A claim is known to its owner's group from the start, and to anyone else once seen. | 2026-12-14 |
+| Command at a distance | **The claim and the fleet are commanded from HUD panels, wherever the Frigate is.** The camera still follows the ship. An order that needs a place is limited to what the screen or the minimap shows. | 2026-12-14 |
+| Sample screen | **Sorted.** *Never:* pause and game speed, since nothing pauses a shared universe. *After v1:* the other stores, population, the research and logistics tabs, ship names. *In v1:* a claim panel where the build tab is, and move and attack buttons for escorts. Its hourly figures are style, not a rule: **income is earned while playing.** Narrows *Art direction* and *HUD*. | 2026-12-14 |
+| Sound and the front door | **In v1, late.** About a dozen sounds through XAudio2, made by the owner or generated by a script under `Tools/`, none from a third-party pack. A start screen with Host, Join and volume. A Release build the owner makes for friends, with the licence notices its packages call for, which [ADR-005](ADR/ADR-005-nuget-packages.md) leaves to the owner to settle before a release. | 2026-12-14 |
+| Frozen | **The palette, the 64 facings, the tile, the tick and the direction numbering** change only if the owner reopens them. | 2026-12-14 |
+| Saves | **Wipes are free until the first universe in which a friend holds a claim.** From then on an older universe must load in every later build, and the game keeps a dated copy before it opens one. Amends *MVP 4*'s "never migrated", from that universe on. | 2026-12-14 |
+
+### How it is built and recorded
+
+| Decision | Detail | Decided |
+|---|---|---|
+| Seen before next | **A slice is built when it is merged, and seen when the owner has run its "Done means" list and dated each item.** No slice starts while the last is unseen, and one slice is open at a time. Amends [`MVP-Mining.md`](MVP-Mining.md) §0, 15. | 2026-12-14 |
+| Tuned numbers | **A number marked "tuned by feel" is changed only by the owner**, in its tuning header. A document names the constant and says what it is for; an agent does not change one unasked. | 2026-12-14 |
+| Where a decision is recorded | **Game-wide decisions are rows in this file; a slice's own decisions are in its build document's §0**, as [`MVP-Flight.md`](MVP-Flight.md) says. | 2026-12-14 |
+| Build documents | **A build document stays the plan as written.** A change that makes one of its passages stale adds a dated note at that passage, in the same commit. Freezing or rewriting them is looked at again when a fifth build document is started. | 2026-12-14 |
+| Rows of this file | **A row that changes holds the current rule and its date**; the earlier reading is in git and the ADR. Older rows are trimmed only when next edited, and the art record stays in this file for now. | 2026-12-14 |
+| What the owner reads | **This file, and the owner's block that opens each pull request**: what changed for the player, what the owner must look at, and what was decided without them, which should be nothing. The rest is for agents and for the record. | 2026-12-14 |
+
 ---
 
 ## 2. Open
 
 These have come up and are not decided. Don't build on them until they move to §1.
 
-- **Sectors.** How many there are, and how long an FTL charge-up takes (§1 settles what a sector is and how ships travel). A safe zone **starts at 12 tiles** from its starbase's deck and is tuned by feel (2026-12-13, [`MVP-Network.md`](MVP-Network.md) §4). Whether one server process hosts every sector or one each is open too.
-- **Sensor groups.** How a group of allies who share sensors forms (a fleet or a squad, §1 Sensors), how large it may be, and how a player joins or leaves one (2026-12-13).
-- **Bandwidth.** The bytes-per-player-per-second target is set after the owner's Release measurement on Windows, not before ([`MVP-Network.md`](MVP-Network.md) §0; 2026-12-13).
-- **Story.** The names and lines drafted in [`Story.md`](Story.md), chapters 4–6 (which wait on the genre details below and on sectors), and how a new claim's place is chosen (2026-12-13).
-- **Genre details.** Which resources there are beyond ore (MVP 4's only one), what the stockpile is spent on, the research tree and what building costs (§1, Core of play).
+- **Sectors.** How many there are, and how long an FTL charge-up takes (§1 settles what a sector is and how ships travel). A safe zone **starts at 12 tiles** from its starbase's deck and is tuned by feel (2026-12-13, [`MVP-Network.md`](MVP-Network.md) §4). Whether one server process hosts every sector or one each is open too. Sectors beyond the first are parked until v1 is finished (§1, *Scope, v1*; 2026-12-14).
+- **Groups.** v1 has one group per universe (§1, *Allies*). Open: how a player who has left it comes back, and how smaller groups of allies (a fleet or a squad, §1 *Sensors*) form by invitation, how large one may be, and how a player joins or leaves one (2026-12-13; 2026-12-14).
+- **Bandwidth.** The bytes-per-player-per-second target is set after the owner's Release measurement on Windows, not before ([`MVP-Network.md`](MVP-Network.md) §0; 2026-12-13). The measurement is made at 16 players (§1, *Scale, v1*; 2026-12-14).
+- **Story.** The names and lines drafted in [`Story.md`](Story.md), the Steward's words for a reclaimed claim (§1, *The goal*), and chapters 4–6, which wait on the genre details below and on sectors, and so until v1 is finished (2026-12-13; 2026-12-14).
+- **Spending and loss.** The price of each ruin, of a Miner, of an escort and of a repair; **which restored buildings do something a player feels, and what**; and the state a destroyed Frigate returns in, since one that returns whole makes being destroyed the cheapest repair (§1, *Spending*, *Loss and repair*; 2026-12-14).
+- **Escorts.** Which class an escort is (§1, *Scope, v1* leaves the Destroyer or a second Frigate), how many a player may hold, and which orders they take (2026-12-14).
+- **Drones.** How the sentries grow: how many more, how much heavier, and at which ruins. And the firing cone's value, after play (§1, *Drones, growing*, *Drone firing cone*; 2026-12-14).
+- **Safe zone, after a fight.** Whether a zone's owner may fire from inside it at a ship that has lost its protection; §1 *Combat* says guns do not fire inside (2026-12-14).
+- **Genre details.** Which resources there are beyond ore, the research tree and what building costs (§1, Core of play). All three wait until v1 is finished (§1, *Scope, v1*; 2026-12-14).
